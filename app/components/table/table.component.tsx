@@ -23,11 +23,14 @@ const Table = <TableData extends TableRow>({
 
   return (
     <div className="overflow-x-auto">
-      <table className="mr-auto ml-auto">
+      <table className="mr-auto ml-auto border-collapse text-sm">
         <thead>
-          <tr>
+          <tr className="border-foreground/20 border-b">
             {columns.map((column) => (
-              <td className="p-2" key={column.key}>
+              <td
+                className="text-foreground/60 p-2 text-xs font-semibold tracking-wider uppercase"
+                key={column.key}
+              >
                 {column.title}
               </td>
             ))}
@@ -35,7 +38,10 @@ const Table = <TableData extends TableRow>({
         </thead>
         <tbody>
           {data.map((row) => (
-            <tr key={row.id}>
+            <tr
+              key={row.id}
+              className="border-foreground/10 hover:bg-foreground/5 border-b transition-colors last:border-b-0"
+            >
               {columns.map((column) => (
                 <td className="p-2" key={`${row.id}-${column.key}`}>
                   {column.value(row)}

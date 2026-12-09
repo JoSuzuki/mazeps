@@ -5,10 +5,11 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useRouteLoaderData,
 } from 'react-router'
 import type { Route } from './+types/root'
-import NotFoundPage from '~/components/not-found-page/not-found-page.component'
 import { useNonce } from './services/nonce'
+import NotFoundPage from '~/components/not-found-page/not-found-page.component'
 import './app.css'
 
 export const links: Route.LinksFunction = () => [
@@ -22,16 +23,60 @@ export const links: Route.LinksFunction = () => [
     rel: 'stylesheet',
     href: 'https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap',
   },
-  {
-    rel: 'stylesheet',
-    href: 'https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,100..900;1,100..900&display=swap',
-  },
 ]
+
+/** Endereço público do site, para as prévias de link (WhatsApp, Instagram...). */
+export const loader = ({ request }: Route.LoaderArgs) => {
+  const origin =
+    process.env.APP_URL?.replace(/\/$/, '') || new URL(request.url).origin
+  return { origin }
+}
+
+const SITE_NAME = 'Mazeps'
+const SITE_TITLE = 'Mazeps - Seu Labirinto Lúdico'
+const SITE_DESCRIPTION =
+  'Eventos, jogos online, enigmas e podcasts da comunidade Mazeps. Venha jogar com a gente!'
+
+/** Prévia de link + ícones de app. Fica no <head> de todas as páginas. */
+function SiteHeadTags() {
+  const data = useRouteLoaderData<typeof loader>('root')
+  const origin = data?.origin ?? ''
+  const image = `${origin}/og-image.png`
+  return (
+    <>
+      <meta name="theme-color" content="#1d2c2a" />
+      <link rel="icon" href="/favicon.ico" sizes="48x48" />
+      <link
+        rel="icon"
+        type="image/png"
+        sizes="192x192"
+        href="/icons/icon-192.png"
+      />
+      <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+      <link rel="manifest" href="/site.webmanifest" />
+      <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content={SITE_NAME} />
+      <meta property="og:locale" content="pt_BR" />
+      <meta property="og:title" content={SITE_TITLE} />
+      <meta property="og:description" content={SITE_DESCRIPTION} />
+      {origin && <meta property="og:url" content={origin} />}
+      <meta property="og:image" content={image} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content="Mazeps - Seu Labirinto Lúdico" />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={SITE_TITLE} />
+      <meta name="twitter:description" content={SITE_DESCRIPTION} />
+      <meta name="twitter:image" content={image} />
+    </>
+  )
+}
 
 export const meta = ({}: Route.MetaArgs) => {
   return [
     { title: 'Mazeps' },
-    { name: 'description', content: 'Bem vindo ao Mazeps!' },
+    { name: 'description', content: SITE_DESCRIPTION },
   ]
 }
 
@@ -48,6 +93,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
+        <SiteHeadTags />
         <Links />
         <script
           nonce={nonce}

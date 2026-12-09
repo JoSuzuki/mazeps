@@ -266,6 +266,7 @@ const STATUS_STYLES = {
   [EventStatus.SECRETO]: 'bg-amber-100 text-amber-800 border-amber-200',
   [EventStatus.ABERTO]: 'bg-green-100 text-green-800 border-green-200',
   [EventStatus.ENCERRADO]: 'bg-red-100 text-red-800 border-red-200',
+  [EventStatus.EM_BREVE]: 'bg-accent text-on-accent border-accent',
 } as const
 
 function getInitials(name: string) {
@@ -578,7 +579,9 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                     ? 'Secreto'
                     : event.status === EventStatus.ABERTO
                       ? 'Aberto'
-                      : 'Encerrado'}
+                      : event.status === EventStatus.EM_BREVE
+                        ? 'Em breve'
+                        : 'Encerrado'}
                 </span>
                 {event.type === EventType.TOURNAMENT && (
                   <span className="rounded-full border border-foreground/20 bg-foreground/5 px-4 py-1.5 text-sm font-medium uppercase tracking-wider">
@@ -656,6 +659,10 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                 <fetcher.Form method="post" action={`/events/${params.eventId}/check-in`}>
                   <Button type="submit">Fazer check-in</Button>
                 </fetcher.Form>
+              ) : event.status === EventStatus.EM_BREVE ? (
+                <p className="text-foreground/70">
+                  Em breve! O check-in abre mais perto da data do evento. Fique de olho.
+                </p>
               ) : (
                 <p className="text-foreground/60">
                   As inscrições para este evento estão encerradas.

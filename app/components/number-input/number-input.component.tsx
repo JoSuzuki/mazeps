@@ -1,3 +1,5 @@
+import { UI_INPUT } from '~/components/ui/ui-styles'
+
 interface NumberInputProps {
   id: string
   name: string
@@ -19,11 +21,11 @@ const NumberInput = ({
 }: NumberInputProps): React.ReactElement => {
   return (
     <>
-      <label className="block" htmlFor={id}>
+      <label className="mb-1 block text-sm font-medium" htmlFor={id}>
         {label}
       </label>
       <input
-        className="w-full rounded-md border-1 p-1"
+        className={UI_INPUT}
         id={id}
         type="number"
         min={min}

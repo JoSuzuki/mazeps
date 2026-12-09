@@ -194,6 +194,7 @@ export default function Route({
                       label: 'Secreto',
                       desc: 'Só admins veem',
                     },
+                    { value: EventStatus.EM_BREVE, label: 'Em breve', desc: 'Na home, sem check-in' },
                     {
                       value: EventStatus.ABERTO,
                       label: 'Aberto',
@@ -370,6 +371,7 @@ export async function action({ request, context, params }: Route.ActionArgs) {
     EventStatus.SECRETO,
     EventStatus.ABERTO,
     EventStatus.ENCERRADO,
+    EventStatus.EM_BREVE,
   ]
   const status = validStatuses.includes(statusRaw) ? statusRaw : event.status
   const eventId = Number(params.eventId)
