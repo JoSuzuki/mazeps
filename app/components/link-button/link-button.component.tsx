@@ -7,7 +7,7 @@ interface LinkProps extends ReactLinkProps {
 
 const MAP_CLASSES = {
   primary: 'bg-primary text-on-primary',
-  secondary: 'bg-secondary text-on-secondary border border-on-secondary',
+  secondary: 'bg-secondary text-on-secondary border border-on-secondary/40',
 }
 
 const LinkButton = (props: LinkProps): React.ReactElement => {
@@ -16,7 +16,7 @@ const LinkButton = (props: LinkProps): React.ReactElement => {
   return (
     <Link
       {...linkProps}
-      className={`${MAP_CLASSES[styleType]} active:pressed rounded-md p-2 text-center ${linkProps.className ?? ''}`}
+      className={`${MAP_CLASSES[styleType]} active:pressed rounded-xl p-2 text-center font-medium transition-transform hover:scale-[1.02] motion-reduce:transform-none ${linkProps.className ?? ''}`}
     />
   )
 }

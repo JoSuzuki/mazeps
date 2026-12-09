@@ -208,6 +208,7 @@ export default function Route({ actionData }: Route.ComponentProps) {
               <div className="flex flex-wrap gap-3">
                 {[
                   { value: EventStatus.SECRETO, label: 'Secreto', desc: 'Só admins veem' },
+                  { value: EventStatus.EM_BREVE, label: 'Em breve', desc: 'Na home, sem check-in' },
                   { value: EventStatus.ABERTO, label: 'Aberto', desc: 'Inscrições abertas' },
                   { value: EventStatus.ENCERRADO, label: 'Encerrado', desc: 'Inscrições fechadas' },
                 ].map((opt) => (
@@ -276,6 +277,7 @@ export async function action({ request, context }: Route.ActionArgs) {
     EventStatus.SECRETO,
     EventStatus.ABERTO,
     EventStatus.ENCERRADO,
+    EventStatus.EM_BREVE,
   ]
   const status = validStatuses.includes(statusRaw) ? statusRaw : EventStatus.ABERTO
 

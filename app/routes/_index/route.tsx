@@ -1,20 +1,40 @@
 import { useEffect, useLayoutEffect } from 'react'
-import { Link } from 'react-router'
 import type { Route } from './+types/route'
 import Board from '~/components/board/board.component'
+import EnigmaSpotlight from '~/components/home/enigma-spotlight'
+import HappeningNowCard from '~/components/home/happening-now-card'
+import HomeFooter from '~/components/home/home-footer'
+import { HeadphonesIcon } from '~/components/home/home-icons'
+import { HomeSectionHeading, Reveal } from '~/components/home/home-section'
+import NextEventsCard from '~/components/home/next-events-card'
+import ScrollTrail from '~/components/home/scroll-trail'
+import ShortcutsGrid from '~/components/home/shortcuts-grid'
+import SupportersMarquee from '~/components/home/supporters-marquee'
+import { useHomeReveal } from '~/components/home/use-home-reveal'
 import HomeThemeHint from '~/components/home-theme-hint/home-theme-hint.component'
-import Calendar from '~/components/calendar/calendar.component'
-import LinkButton from '~/components/link-button/link-button.component'
 import Title from '~/components/title/title.component'
-import {
-  parseThemeFromCookie,
-  tileIdFromTheme,
-} from '~/lib/theme-preference'
+import { loadHomeData } from '~/lib/home-data.server'
+import { parseThemeFromCookie, tileIdFromTheme } from '~/lib/theme-preference'
 
-export const loader = async ({ request }: Route.LoaderArgs) => {
+const EMPTY_HOME_DATA: Awaited<ReturnType<typeof loadHomeData>> = {
+  openRooms: [],
+  liveTournaments: [],
+  upcomingEvents: [],
+  featuredEnigma: null,
+  supporters: [],
+}
+
+export const loader = async ({ request, context }: Route.LoaderArgs) => {
   const theme = parseThemeFromCookie(request.headers.get('Cookie'))
+  // A home nunca deve quebrar por causa dos blocos dinâmicos.
+  const home = await loadHomeData(context.prisma).catch((error: unknown) => {
+    console.error('[home] falha ao carregar dados da home', error)
+    return EMPTY_HOME_DATA
+  })
   return {
     initialSelectedTileId: tileIdFromTheme(theme),
+    isLoggedIn: Boolean(context.currentUser),
+    ...home,
   }
 }
 
@@ -33,13 +53,15 @@ export default function Route({ loaderData }: Route.ComponentProps) {
     return () => cancelAnimationFrame(id)
   }, [])
 
+  useHomeReveal()
+
   return (
     <>
-      <div className="relative w-full sm:pb-20">
+      <div className="relative w-full sm:pb-8">
         <HomeThemeHint />
         <div className="mb-5 flex flex-col items-center px-4 sm:mb-6 md:mb-8">
           <Title />
-          <p className="font-albert-sans text-foreground mt-8 max-w-4xl text-center text-sm leading-snug text-balance font-normal tracking-normal sm:mt-10 sm:text-base md:mt-12 md:text-lg">
+          <p className="text-foreground mt-8 max-w-4xl text-center text-sm leading-snug font-normal tracking-normal text-balance sm:mt-10 sm:text-base md:mt-12 md:text-lg">
             Seu Labirinto Lúdico
           </p>
         </div>
@@ -47,150 +69,91 @@ export default function Route({ loaderData }: Route.ComponentProps) {
           <Board initialSelectedTileId={loaderData.initialSelectedTileId} />
         </div>
       </div>
-      {/* Bloco de frases mais compacto e lado a lado para o calendário aparecer sem scroll */}
-      <div className="mt-6 px-4 sm:mt-8">
-        <div className="mx-auto flex max-w-5xl flex-col gap-5 md:grid md:grid-cols-3">
-        {/* Frase 1: Instagram */}
-        <div className="flex flex-col items-center gap-3 text-center">
-          <p className="text-lg font-medium">
-            Nos acompanhe e fique por dentro dos nossos próximos eventos.
-          </p>
-          <a
-            href="https://www.instagram.com/mazeps.br/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="border-foreground/15 hover:border-foreground/40 hover:bg-foreground/5 inline-flex items-center gap-2 rounded-full border px-6 py-2.5 text-sm font-medium transition-colors"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-              <circle cx="12" cy="12" r="4" />
-              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-            </svg>
-            Seguir no Instagram
-          </a>
-        </div>
 
-        {/* Frase 2: Enigmas */}
-        <div className="flex flex-col items-center gap-3 text-center">
-          <p className="text-lg font-medium">
-            Venha se aventurar nos nossos enigmas!
-          </p>
-          <Link
-            to="/enigmas"
-            aria-label="Ir para a página de enigmas"
-            className="border-foreground/15 hover:border-foreground/40 hover:bg-foreground/5 inline-flex items-center gap-2 rounded-full border px-6 py-2.5 text-sm font-medium transition-colors"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-              <line x1="12" y1="17" x2="12.01" y2="17" />
-            </svg>
-            Enigmas
-          </Link>
-        </div>
-
-          {/* Frase 4: Em breve + YouTube */}
-          <div className="flex flex-col items-center gap-3 text-center">
-            <div className="flex items-center gap-2 text-lg text-foreground/70">
-              <span aria-hidden="true">⏳</span>
-              <span>Em breve...</span>
+      <ScrollTrail className="mt-2">
+        <div className="relative z-[1] mx-auto flex max-w-5xl flex-col gap-12 px-4 sm:gap-16">
+          {/* Apoie + apoiadores */}
+          <Reveal data-trail-stop="">
+            <div className="py-6 md:py-10">
+              <div className="relative">
+                <div className="border-on-background/15 relative z-0 overflow-visible rounded-3xl border bg-[color-mix(in_srgb,var(--color-on-background)_5%,var(--color-background))] px-4 py-3 sm:px-6 md:py-2.5 md:pr-[11.5rem] md:pl-8 lg:pr-[12rem]">
+                  <p className="text-center text-lg leading-snug font-medium sm:text-xl md:max-w-xl md:text-left">
+                    Gosta do nosso trabalho? Considere nos apoiar!
+                  </p>
+                </div>
+                {/* Cobre a borda da caixa na região do círculo (fica atrás do botão, na cor do fundo) */}
+                <div
+                  aria-hidden
+                  className="bg-background pointer-events-none absolute z-20 hidden rounded-full md:top-1/2 md:right-4 md:block md:h-[10.95rem] md:w-[10.95rem] md:-translate-y-1/2 lg:right-5 lg:h-[11.7rem] lg:w-[11.7rem]"
+                />
+                <a
+                  href="https://apoia.se/mazeps"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Apoiar o Mazeps no Apoia.se"
+                  className="border-primary/45 from-primary/15 to-accent/10 text-on-background ring-background relative z-30 mx-auto mt-4 flex h-32 w-32 flex-col items-center justify-center gap-0.5 rounded-full border-2 bg-gradient-to-br text-center shadow-lg ring-[5px] ring-offset-0 transition-[transform,box-shadow] hover:scale-[1.03] hover:shadow-xl active:scale-[0.98] sm:mt-5 sm:h-36 sm:w-36 md:absolute md:top-1/2 md:right-4 md:mx-0 md:mt-0 md:h-[10.25rem] md:w-[10.25rem] md:-translate-y-1/2 lg:right-5 lg:h-44 lg:w-44"
+                >
+                  <span className="font-brand text-xl tracking-wide sm:text-2xl md:text-[1.5rem] lg:text-[1.65rem]">
+                    Apoie
+                  </span>
+                  <span className="text-on-background/65 text-[0.6rem] font-semibold tracking-[0.2em] uppercase sm:text-[0.65rem]">
+                    Apoia.se
+                  </span>
+                </a>
+              </div>
             </div>
-            <a
-              href="https://www.youtube.com/@Mazeps-g5s"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="border-foreground/15 hover:border-foreground/40 hover:bg-foreground/5 inline-flex items-center gap-2 rounded-full border px-6 py-2.5 text-sm font-medium transition-colors"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-              </svg>
-              Nosso canal no YouTube
-            </a>
-          </div>
-        </div>
-      </div>
+            {/* ESBOÇO: faixa dos apoiadores — vamos refinar depois */}
+            <SupportersMarquee names={loaderData.supporters} />
+          </Reveal>
 
-      <div className="mx-auto mt-8 max-w-5xl px-4 py-6 sm:mt-10 md:py-10">
-        <div className="relative">
-          <div className="border-foreground/10 bg-foreground/[0.02] relative z-0 overflow-visible rounded-2xl border px-4 py-3 sm:px-6 md:py-2.5 md:pl-8 md:pr-[11.5rem] lg:pr-[12rem]">
-            <p className="text-center text-lg font-medium leading-snug sm:text-xl md:max-w-xl md:text-left">
-              Gosta do nosso trabalho? Considere nos apoiar!
-            </p>
-          </div>
-          {/* Cobre a borda da caixa na região do círculo (fica atrás do botão, na cor do fundo) */}
-          <div
-            aria-hidden
-            className="bg-background pointer-events-none absolute z-20 hidden rounded-full md:block md:right-4 md:top-1/2 md:h-[10.95rem] md:w-[10.95rem] md:-translate-y-1/2 lg:right-5 lg:h-[11.7rem] lg:w-[11.7rem]"
-          />
-          <a
-            href="https://apoia.se/mazeps"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Apoiar o Mazeps no Apoia.se"
-            className="border-primary/45 from-primary/15 to-accent/10 text-foreground ring-background relative z-30 mx-auto mt-4 flex h-32 w-32 flex-col items-center justify-center gap-0.5 rounded-full border-2 bg-gradient-to-br text-center shadow-lg ring-[5px] ring-offset-0 transition-[transform,box-shadow] hover:scale-[1.03] hover:shadow-xl active:scale-[0.98] sm:mt-5 sm:h-36 sm:w-36 md:absolute md:right-4 md:top-1/2 md:mx-0 md:mt-0 md:h-[10.25rem] md:w-[10.25rem] md:-translate-y-1/2 lg:right-5 lg:h-44 lg:w-44"
+          <Reveal data-trail-stop="">
+            <NextEventsCard events={loaderData.upcomingEvents} />
+          </Reveal>
+
+          <Reveal data-trail-stop="" aria-labelledby="home-atalhos">
+            <h2 id="home-atalhos" className="sr-only">
+              Atalhos
+            </h2>
+            <ShortcutsGrid isLoggedIn={loaderData.isLoggedIn} />
+          </Reveal>
+
+          <Reveal data-trail-stop="">
+            <HappeningNowCard
+              openRooms={loaderData.openRooms}
+              liveTournaments={loaderData.liveTournaments}
+            />
+          </Reveal>
+
+          <Reveal data-trail-stop="">
+            <EnigmaSpotlight enigma={loaderData.featuredEnigma} />
+          </Reveal>
+
+          <Reveal
+            data-trail-stop=""
+            id="podcast"
+            className="mx-auto w-full max-w-2xl scroll-mt-6"
           >
-            <span className="font-brand text-xl tracking-wide sm:text-2xl md:text-[1.5rem] lg:text-[1.65rem]">
-              Apoie
-            </span>
-            <span className="text-foreground/65 text-[0.6rem] font-semibold uppercase tracking-[0.2em] sm:text-[0.65rem]">
-              Apoia.se
-            </span>
-          </a>
-        </div>
-      </div>
+            <HomeSectionHeading
+              icon={<HeadphonesIcon className="h-5 w-5" />}
+              eyebrow="Podcast"
+              title="Ouça e faça parte da comunidade"
+            />
+            <iframe
+              title="Podcast do Mazeps no Spotify"
+              src="https://open.spotify.com/embed/show/4F5XP0krLmZIWJWxO2hftL?utm_source=generator&theme=0"
+              width="100%"
+              height="232"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+              className="rounded-2xl"
+            />
+          </Reveal>
 
-      <Calendar />
-      <div className="mt-8 flex justify-center px-4 sm:mt-10">
-        <LinkButton to="/mazeps" className="font-brand w-full max-w-xs py-3 text-xl tracking-wide sm:w-96 sm:text-2xl">
-          Sobre Nós
-        </LinkButton>
-      </div>
-      <div className="mx-auto mt-10 max-w-2xl px-4 pb-6 sm:mt-12 sm:px-6">
-        {/* Frase 3: acima do Spotify */}
-        <p className="mb-4 text-center text-lg text-foreground/80">
-          Ouça nossos podcasts e faça parte dessa comunidade.
-        </p>
-        <iframe
-          src="https://open.spotify.com/embed/show/4F5XP0krLmZIWJWxO2hftL?utm_source=generator&theme=0"
-          width="100%"
-          height="232"
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-          loading="lazy"
-          className="rounded-xl"
-        />
-        <p className="mt-8 text-center text-xs text-foreground/50">
-          Mazeps® - Seu Labirinto Lúdico - 2026
-        </p>
-      </div>
+          <footer data-trail-stop="">
+            <HomeFooter />
+          </footer>
+        </div>
+      </ScrollTrail>
     </>
   )
 }

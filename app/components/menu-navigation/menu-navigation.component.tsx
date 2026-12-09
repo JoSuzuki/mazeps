@@ -7,11 +7,14 @@ import useOutsideClick from '~/services/use-outside-click'
 import useTrapFocus from '~/services/use-trap-focus'
 
 interface MenuNavigationProps {
-  className?: string;
+  className?: string
   children: (closeMenu: () => void) => ReactNode
 }
 
-export default function MenuNavigation({ children, className }: MenuNavigationProps) {
+export default function MenuNavigation({
+  children,
+  className,
+}: MenuNavigationProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -51,7 +54,7 @@ export default function MenuNavigation({ children, className }: MenuNavigationPr
           stiffness: 500,
           damping: 30,
         }}
-        className={`bg-secondary text-on-secondary border border-on-secondary rounded-md p-2 hover:cursor-pointer ${className ?? ''}`}
+        className={`border-foreground/20 hover:bg-foreground/10 rounded-full border p-2 transition-colors hover:cursor-pointer ${className ?? ''}`}
       >
         <MenuIcon />
       </motion.button>
@@ -70,11 +73,11 @@ export default function MenuNavigation({ children, className }: MenuNavigationPr
               opacity: 0,
               filter: 'blur(8px)',
             }}
-            className="border-on-secondary bg-background text-on-background absolute top-4 right-4 left-auto z-[100] flex max-h-[min(70vh,calc(100dvh-5rem))] flex-col overflow-y-auto rounded-md border py-2 shadow-xl"
+            className="border-foreground/15 bg-background text-on-background absolute top-3 right-3 left-auto z-[100] flex max-h-[min(75vh,calc(100dvh-5rem))] min-w-60 flex-col gap-0.5 overflow-y-auto rounded-2xl border py-3 shadow-2xl"
           >
             <Button
               styleType="invisible"
-              className="ml-auto w-fit sr-only"
+              className="sr-only ml-auto w-fit"
               onClick={closeMenu}
             >
               <CloseIcon />

@@ -119,6 +119,7 @@ enum EventStatus {
   SECRETO   // Só ADMIN vê e edita
   ABERTO    // Inscrições abertas
   ENCERRADO // Inscrições encerradas
+  EM_BREVE  // Divulgado (aparece na home), mas ainda sem check-in/inscrição
 }
 
 enum EventType {

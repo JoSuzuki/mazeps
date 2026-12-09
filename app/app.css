@@ -19,6 +19,10 @@
   --color-*: initial;
   --color-background: var(--color-background);
   --color-on-background: var(--color-on-background);
+  /* Texto/bordas sobre o fundo (mesma cor de on-background). Ver docs/PADRAO-VISUAL.md */
+  --color-foreground: var(--color-foreground);
+  /* Superfície de cards: fundo levemente destacado */
+  --color-surface: var(--color-surface);
 
   --color-primary: var(--color-primary);
   --color-on-primary: var(--color-on-primary);
@@ -35,9 +39,6 @@
   --color-on-error: var(--color-on-error);
 
   --font-brand: 'Farmshow';
-  --font-albert-sans:
-    'Albert Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   --font-default:
     'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
     'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
@@ -138,6 +139,14 @@
 
     --color-tile-surface: var(--color-gray);
     --color-tile-step: var(--color-dark-gray);
+
+    /* Tokens derivados do tema ativo (valem para todos os temas) */
+    --color-foreground: var(--color-on-background);
+    --color-surface: color-mix(
+      in srgb,
+      var(--color-on-background) 6%,
+      var(--color-background)
+    );
   }
 
   [data-theme='flamingo'] {
@@ -217,123 +226,6 @@
 @utility pressed {
   transform: scale(0.98);
   transition: transform 150ms;
-}
-
-/* TipTap editor */
-.rich-text-editor .tiptap,
-.rich-text-editor .ProseMirror {
-  outline: none;
-}
-.rich-text-editor .tiptap p {
-  margin: 0.5em 0;
-}
-.rich-text-editor .tiptap h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 1em 0 0.5em;
-}
-.rich-text-editor .tiptap h2 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin: 1em 0 0.5em;
-}
-.rich-text-editor .tiptap h3 {
-  font-size: 1.1rem;
-  font-weight: 600;
-  margin: 0.75em 0 0.5em;
-}
-.rich-text-editor .tiptap ul,
-.rich-text-editor .tiptap ol {
-  padding-left: 1.5em;
-  margin: 0.5em 0;
-}
-.rich-text-editor .tiptap a {
-  color: var(--color-primary);
-  text-decoration: underline;
-}
-.rich-text-editor .tiptap blockquote {
-  border-left: 4px solid var(--color-foreground);
-  padding-left: 1em;
-  margin: 0.5em 0;
-  opacity: 0.8;
-}
-
-/* Caixas de texto na página de edição do blog: fundo branco, texto preto */
-.blog-editor-form input[type="text"],
-.blog-editor-form input[type="email"],
-.blog-editor-form textarea {
-  background: white !important;
-  color: black !important;
-}
-.blog-editor-form input::placeholder,
-.blog-editor-form textarea::placeholder {
-  color: rgba(0, 0, 0, 0.5);
-}
-
-/* Editor com fundo branco e texto preto (página de edição do blog) */
-.rich-text-editor-light .tiptap,
-.rich-text-editor-light .ProseMirror,
-.rich-text-editor-light .ProseMirror-focused,
-.rich-text-editor-light [data-editor="true"],
-.rich-text-editor-light .tiptap.ProseMirror,
-.rich-text-editor-light div[contenteditable="true"] {
-  background: white !important;
-  color: black !important;
-  min-height: 100%;
-}
-.rich-text-editor-light .tiptap p,
-.rich-text-editor-light .tiptap li,
-.rich-text-editor-light .tiptap span {
-  color: black;
-}
-.rich-text-editor-light .tiptap a {
-  color: #2563eb;
-}
-/* Área de conteúdo do editor - fundo branco em toda a extensão */
-.rich-text-editor-content {
-  background-color: white !important;
-  min-height: 100%;
-}
-.rich-text-editor-content .tiptap,
-.rich-text-editor-content .ProseMirror,
-.rich-text-editor-content [contenteditable="true"] {
-  background-color: white !important;
-  min-height: 100%;
-}
-
-/* Blog post view (TipTap HTML output) */
-.blog-post-content p {
-  margin: 0.5em 0;
-}
-.blog-post-content h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 1em 0 0.5em;
-}
-.blog-post-content h2 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin: 1em 0 0.5em;
-}
-.blog-post-content h3 {
-  font-size: 1.1rem;
-  font-weight: 600;
-  margin: 0.75em 0 0.5em;
-}
-.blog-post-content ul,
-.blog-post-content ol {
-  padding-left: 1.5em;
-  margin: 0.5em 0;
-}
-.blog-post-content a {
-  color: var(--color-primary);
-  text-decoration: underline;
-}
-.blog-post-content blockquote {
-  border-left: 4px solid var(--color-foreground);
-  padding-left: 1em;
-  margin: 0.5em 0;
-  opacity: 0.8;
 }
 
 @utility sr-only {
@@ -449,3 +341,198 @@
   background: #f28e7a;
 }
 
+/* ===== Home ===== */
+
+/* Entrada suave dos blocos (só depois de carregar; ver use-home-reveal.ts) */
+.home-reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.home-reveal-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Troca de evento no card "Próximo evento" */
+@keyframes home-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.home-slide-in {
+  animation: home-slide-in 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Bolinha "ao vivo" do card Acontecendo agora */
+@keyframes home-live-ping {
+  75%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.home-live-ping {
+  animation: home-live-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Anel tracejado girando no selo dos enigmas */
+@keyframes home-spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.home-spin-slow {
+  animation: home-spin-slow 24s linear infinite;
+}
+
+/* Faixa de apoiadores com rolagem automática */
+@keyframes home-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.home-marquee {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.home-marquee-track {
+  animation: home-marquee var(--marquee-duration, 30s) linear infinite;
+}
+.home-marquee:hover .home-marquee-track {
+  animation-play-state: paused;
+}
+
+/* ===== Tela de carregamento (page-loading.component.tsx) ===== */
+@keyframes page-loading-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.page-loading-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--color-foreground) 12%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: page-loading-shimmer 1.4s linear infinite;
+}
+@keyframes page-loading-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(3deg);
+  }
+}
+.page-loading-bob {
+  animation: page-loading-bob 1.6s ease-in-out infinite;
+}
+@keyframes page-loading-fade {
+  from {
+    opacity: 0;
+  }
+}
+.page-loading-fade {
+  animation: page-loading-fade 250ms ease-out;
+}
+.page-loading-message {
+  animation: home-slide-in 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ===== Transição suave entre páginas (View Transitions) ===== */
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+::view-transition-old(root) {
+  animation: page-out 160ms ease-in both;
+}
+::view-transition-new(root) {
+  animation: page-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ===== Páginas "Em construção" (under-construction.component.tsx) ===== */
+.under-construction-tape {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-accent) 0 18px,
+    var(--color-background) 18px 36px
+  );
+}
+@keyframes under-construction-wobble {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+.under-construction-wobble {
+  transform-origin: bottom center;
+  animation: under-construction-wobble 1.8s ease-in-out infinite;
+}
+.under-construction-bob {
+  animation: page-loading-bob 1.6s ease-in-out infinite;
+}
+
+/* ===== Carta coringa do Sabujo (team-card.tsx) ===== */
+@keyframes team-card-holo {
+  to {
+    background-position: 200% 50%;
+  }
+}
+.team-card-joker {
+  background: linear-gradient(
+    120deg,
+    var(--color-primary),
+    var(--color-accent),
+    #ff9079,
+    var(--color-primary),
+    var(--color-accent)
+  );
+  background-size: 200% 200%;
+  animation: team-card-holo 6s linear infinite;
+}
+@keyframes team-card-joker-shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+.team-card-joker-text {
+  background: linear-gradient(
+    100deg,
+    var(--color-on-primary) 0%,
+    var(--color-on-primary) 40%,
+    #ffffff 50%,
+    var(--color-on-primary) 60%,
+    var(--color-on-primary) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.35));
+  animation: team-card-joker-shine 2.4s linear infinite;
+}

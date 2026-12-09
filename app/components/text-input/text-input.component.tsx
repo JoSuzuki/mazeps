@@ -1,3 +1,5 @@
+import { UI_INPUT } from '~/components/ui/ui-styles'
+
 interface TextInputProps {
   id: string
   name: string
@@ -23,11 +25,11 @@ const TextInput = ({
 }: TextInputProps): React.ReactElement => {
   return (
     <>
-      <label className="block" htmlFor={id}>
+      <label className="mb-1 block text-sm font-medium" htmlFor={id}>
         {label}
       </label>
       <input
-        className={`w-full rounded-md border-1 p-1 ${inputClassName ?? ''}`}
+        className={`${UI_INPUT} ${inputClassName ?? ''}`}
         id={id}
         type={type}
         name={name}

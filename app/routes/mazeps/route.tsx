@@ -1,87 +1,175 @@
-import Center from '~/components/center/center.component'
+import { Link } from 'react-router'
+import type { Route } from './+types/route'
+import BoardTimeline from '~/components/about/board-timeline'
+import type { TimelineStop } from '~/components/about/board-timeline'
+import FlamingoEasterEgg from '~/components/about/flamingo-easter-egg'
+import TeamCard from '~/components/about/team-card'
+import type { TeamMember } from '~/components/about/team-card'
+import { CalendarIcon } from '~/components/home/home-icons'
+import {
+  UI_BUTTON_GHOST,
+  UI_BUTTON_PRIMARY,
+  UI_CARD,
+  UI_EYEBROW,
+  UI_ICON_BADGE,
+  UI_SECTION_TITLE,
+} from '~/components/ui/ui-styles'
+import { EventStatus } from '~/generated/prisma/enums'
 
-const ICON_CLASS = 'h-8 w-8 shrink-0 text-foreground/60'
-
-function HistoryIcon() {
-  return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-      <path d="M8 7h8" />
-      <path d="M8 11h8" />
-    </svg>
-  )
+export function meta() {
+  return [{ title: 'Sobre | Mazeps' }]
 }
 
-function UsersIcon() {
-  return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-    </svg>
-  )
+export async function loader({ context }: Route.LoaderArgs) {
+  const today = new Date()
+  today.setUTCHours(0, 0, 0, 0)
+  const nextEvent = await context.prisma.event
+    .findFirst({
+      where: { status: { not: EventStatus.SECRETO }, date: { gte: today } },
+      orderBy: { date: 'asc' },
+      select: { id: true, name: true, date: true },
+    })
+    .catch(() => null)
+  return { nextEvent }
 }
 
-function ShareIcon() {
-  return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="18" cy="5" r="3" />
-      <circle cx="6" cy="12" r="3" />
-      <circle cx="18" cy="19" r="3" />
-      <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
-      <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
-    </svg>
-  )
-}
+const HISTORY: TimelineStop[] = [
+  {
+    label: '2020',
+    title: 'Três amigos e um labirinto',
+    paragraphs: [
+      'Seja no tabuleiro, no TCG ou no RPG de mesa, a gente sempre soube: se divertir é a melhor forma de conectar as pessoas! O MAZEPS é o resultado da mistura de um sonho e de três amigos apaixonados por tudo que envolve regras, estratégia e competição, cada um com seu tantinho a adicionar.',
+      'Começamos propondo a visita ao nosso Labirinto para desvendar mistérios em um site de enigmas e logo percebemos que queríamos expandir algumas de nossas ideias.',
+    ],
+  },
+  {
+    label: '2023',
+    title: 'Nasce a CMBG',
+    paragraphs: [
+      'O que era um hobby se transformou em missão em 2023 e criamos a CMBG, nosso campeonato de Board Games para ajudar as pessoas a conhecerem mais jogos, lembrar de se divertir e provar que a atmosfera competitiva tem um valor insubstituível.',
+    ],
+  },
+  {
+    label: 'Hoje',
+    title: 'Um conjunto de experiências',
+    paragraphs: [
+      'Organizamos campeonatos, criamos comunidades e hoje queremos ser um conjunto de experiências: podcasts, conteúdo digital, eventos imersivos de RPG e noites de quiz que tiram todo mundo da rotina.',
+    ],
+  },
+  {
+    label: 'Nosso objetivo',
+    title: 'Diversão sem prazo de validade',
+    finish: true,
+    paragraphs: [
+      'Nosso objetivo é simples: ser um lembrete diário de que o que você gostava quando era criança não precisa ficar para trás e que pra se divertir ninguém precisa estar conectado nem em outro plano.',
+    ],
+  },
+]
 
-const TEAM = [
+/*
+ * EQUIPE — classes, atributos (1 a 20) e habilidades são RASCUNHOS para discutir.
+ */
+const TEAM: TeamMember[] = [
   {
     name: 'Pietro Coelho',
+    nickname: 'Bepis',
     role: 'CEM — Chief Executive Meeple',
     photo: '/team/pietro-coelho.jpeg',
-    bio: 'Fundador #1 do Mazeps',
+    rpgClass: 'Paladino Fundador',
+    attributes: {
+      forca: 16,
+      destreza: 7,
+      constituicao: 19,
+      inteligencia: 13,
+      sabedoria: 14,
+      carisma: 13,
+    },
   },
   {
     name: 'Ivan Cassane',
+    nickname: 'Maze',
     role: 'CCM — Chief Creative Meeple',
     photo: '/team/ivan-cassane.png',
-    bio: 'Fundador #2 do Mazeps',
+    rpgClass: 'Bardo Criativo',
+    attributes: {
+      forca: 18,
+      destreza: 11,
+      constituicao: 10,
+      inteligencia: 11,
+      sabedoria: 16,
+      carisma: 13,
+    },
   },
   {
     name: 'Thiago Fonseca',
+    nickname: 'Selton',
     role: 'CFM — Chief Financial Meeple',
     photo: '/team/thiago-fonseca.jpeg',
-    bio: 'Fundador #3 do Mazeps.',
+    rpgClass: 'Mago das Moedas',
+    attributes: {
+      forca: 11,
+      destreza: 11,
+      constituicao: 11,
+      inteligencia: 18,
+      sabedoria: 18,
+      carisma: 15,
+    },
   },
   {
     name: 'Sabujo',
+    nickname: 'Sabujo',
     role: 'CSM — Chief Sabujo Meeple',
     photo: '/team/sabujo.jpeg',
     photoPosition: 'object-[center_15%]',
     photoScale: 'scale-150',
-    bio: 'Sabujo',
+    rpgClass: 'Companheiro Lendário',
+    joker: true,
   },
   {
     name: 'Laura Bobik',
+    nickname: 'Law',
     role: 'CMM — Chief Marketing Meeple',
     photo: '/team/laura-bobik.jpeg',
-    bio: '',
+    rpgClass: 'Feiticeira das Cores',
+    attributes: {
+      forca: 8,
+      destreza: 16,
+      constituicao: 12,
+      inteligencia: 15,
+      sabedoria: 14,
+      carisma: 19,
+    },
   },
   {
     name: 'Pedro Casella',
+    nickname: 'Pella',
     role: 'COM — Chief Operations Meeple',
     photo: '/team/pedro-casella.jpeg',
-    bio: '',
+    rpgClass: 'Mestre Estrategista',
+    attributes: {
+      forca: 11,
+      destreza: 13,
+      constituicao: 14,
+      inteligencia: 16,
+      sabedoria: 19,
+      carisma: 17,
+    },
   },
   {
     name: 'Jonathan Suzuki',
+    nickname: 'Jo',
     role: 'CTM — Chief Technology Meeple',
     photo: '/team/jonathan-suzuki.jpeg',
     photoPosition: 'object-[top]',
-    gridClass: 'sm:col-start-2',
-    bio: '',
+    rpgClass: 'Artífice Digital',
+    attributes: {
+      forca: 9,
+      destreza: 13,
+      constituicao: 12,
+      inteligencia: 19,
+      sabedoria: 14,
+      carisma: 13,
+    },
   },
 ]
 
@@ -142,117 +230,98 @@ const SOCIALS = [
   },
 ]
 
-export default function Route() {
-  return (
-    <div className="mx-auto max-w-2xl px-6 py-10">
-      {/* Hero */}
-      <div className="mb-12 text-center">
-        <h1 className="font-brand mb-3 text-7xl tracking-wide">Mazeps</h1>
-        <p className="text-foreground/50 text-base uppercase tracking-widest">
-          Sobre nós
-        </p>
-      </div>
+const nextEventFormat = new Intl.DateTimeFormat('pt-BR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+})
 
-      {/* Nossa Historia */}
-      <section className="mb-12">
-        <h2 className="font-brand mb-6 flex items-center gap-3 text-3xl tracking-wide">
-          <HistoryIcon />
-          Nossa História Desde 2020
+export default function Route({ loaderData }: Route.ComponentProps) {
+  const { nextEvent } = loaderData
+  return (
+    <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
+      {/* Abertura */}
+      <header className="mb-14 flex flex-col items-center text-center">
+        <FlamingoEasterEgg />
+        <h1 className="font-brand mt-4 text-7xl tracking-wide sm:text-8xl">
+          Mazeps
+        </h1>
+        <p className={`${UI_EYEBROW} mt-2`}>Sobre nós</p>
+      </header>
+
+      {/* Nossa história em casas de tabuleiro */}
+      <section className="mb-20">
+        <h2 className={`${UI_SECTION_TITLE} mb-8 text-center`}>
+          Nossa história desde 2020
         </h2>
-        <div className="border-foreground/10 space-y-4 border-l-2 pl-5">
-          <p className="text-foreground/70 text-base leading-relaxed">
-            Seja no tabuleiro, no TCG ou no RPG de mesa, a gente sempre soube:
-            se divertir é a melhor forma de conectar as pessoas! O MAZEPS é o
-            resultado da mistura de um sonho e de três amigos apaixonados por
-            tudo que envolve regras, estratégia e competição, cada um com seu
-            tantinho a adicionar. Começamos propondo a visita ao nosso Labirinto
-            para desvendar mistérios em um site de enigmas e logo percebemos que
-            queríamos expandir algumas de nossas ideias.
-          </p>
-          <p className="text-foreground/70 text-base leading-relaxed">
-            O que era um hobby se transformou em missão em 2023 e criamos a
-            CMBG, nosso campeonato de Board Games para ajudar as pessoas a
-            conhecerem mais jogos, lembrar de se divertir e provar que a
-            atmosfera competitiva tem um valor insubstituível. Organizamos
-            campeonatos, criamos comunidades e hoje queremos ser um conjunto de
-            experiências: podcasts, blog, conteúdo digital, eventos imersivos de
-            RPG e noites de quiz que tiram todo mundo da rotina.
-          </p>
-          <p className="text-foreground/70 text-base leading-relaxed">
-            Nosso objetivo é simples: ser um lembrete diário de que o que você
-            gostava quando era criança não precisa ficar para trás e que pra se
-            divertir ninguém precisa estar conectado nem em outro plano.
-          </p>
-        </div>
+        <BoardTimeline stops={HISTORY} />
       </section>
 
-      {/* A Equipe */}
-      <section className="mb-12">
-        <h2 className="font-brand mb-6 flex items-center gap-3 text-3xl tracking-wide">
-          <UsersIcon />
-          A Equipe
-        </h2>
-        <ul className="flex flex-col gap-10 md:grid md:grid-cols-2 md:gap-8 lg:grid-cols-3">
-          {TEAM.map((member) => (
-            <li
-              key={member.name}
-              className={`flex w-full flex-col items-center text-center ${'gridClass' in member ? member.gridClass : ''}`}
-            >
-              <div className="ring-foreground/10 mb-3 h-32 w-32 overflow-hidden rounded-full ring-2 sm:h-40 sm:w-40">
-                {member.photo ? (
-                  <img
-                    src={member.photo}
-                    alt={member.name}
-                    className={`h-full w-full object-cover ${
-                      'photoPosition' in member ? `${member.photoPosition}` : ''
-                      } ${'photoScale' in member ? `${member.photoScale}` : ''}`}
-                  />
-                ) : (
-                  <div className="bg-foreground/10 flex h-full w-full items-center justify-center">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="32"
-                      height="32"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <circle cx="12" cy="8" r="4" />
-                      <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-                    </svg>
-                  </div>
-                )}
-              </div>
-              <p className="text-base font-semibold">{member.name}</p>
-              <p className="text-foreground/50 mt-0.5 text-sm">{member.role}</p>
-              {member.bio ? (
-                <p className="text-foreground/60 mt-2 text-sm leading-relaxed">
-                  {member.bio}
-                </p>
-              ) : null}
+      {/* A equipe em cartas */}
+      <section className="mb-20">
+        <div className="mb-8 text-center">
+          <h2 className={UI_SECTION_TITLE}>A equipe</h2>
+        </div>
+        <ul className="flex flex-wrap justify-center gap-6">
+          {TEAM.map((member, index) => (
+            <li key={member.name}>
+              <TeamCard member={member} number={index + 1} />
             </li>
           ))}
         </ul>
       </section>
 
-      {/* Redes Sociais */}
-      <section>
-        <h2 className="font-brand mb-6 flex items-center gap-3 text-3xl tracking-wide">
-          <ShareIcon />
-          Redes Sociais
+      {/* Fechamento */}
+      <section
+        className={`${UI_CARD} relative overflow-hidden p-6 text-center sm:p-10`}
+      >
+        <div
+          aria-hidden="true"
+          className="bg-accent/25 pointer-events-none absolute -top-20 -left-20 h-56 w-56 rounded-full blur-3xl"
+        />
+        <h2 className="font-brand relative text-4xl tracking-wide sm:text-5xl">
+          Venha jogar com a gente!
         </h2>
-        <div className="flex flex-wrap gap-3">
+        <p className="text-foreground/75 relative mx-auto mt-3 max-w-lg">
+          A próxima rodada está te esperando. Traga os amigos, escolha seu jogo
+          e entre no labirinto.
+        </p>
+
+        {nextEvent?.date ? (
+          <Link
+            to={`/events/${nextEvent.id}`}
+            viewTransition
+            className="border-primary/50 bg-background hover:border-primary relative mx-auto mt-6 flex max-w-md items-center gap-4 rounded-2xl border p-4 text-left transition-colors"
+          >
+            <span className={`${UI_ICON_BADGE} h-12 w-12`}>
+              <CalendarIcon className="h-6 w-6" />
+            </span>
+            <span className="min-w-0">
+              <span className="text-foreground/60 block text-xs font-semibold tracking-wider uppercase">
+                Próximo evento
+              </span>
+              <span className="block truncate font-semibold">
+                {nextEvent.name}
+              </span>
+              <span className="text-foreground/70 block text-sm capitalize">
+                {nextEventFormat.format(new Date(nextEvent.date))}
+              </span>
+            </span>
+          </Link>
+        ) : null}
+
+        <div className="relative mt-6 flex flex-wrap justify-center gap-3">
+          <Link to="/events" viewTransition className={UI_BUTTON_PRIMARY}>
+            Ver eventos
+          </Link>
           {SOCIALS.map((social) => (
             <a
               key={social.label}
               href={social.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="border-foreground/15 hover:border-foreground/40 hover:bg-foreground/5 flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors"
+              className={UI_BUTTON_GHOST}
             >
               {social.icon}
               {social.label}
