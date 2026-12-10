@@ -28,7 +28,10 @@ model User {
   password String?
   googleId String?
   role Role @default(USER)
-  isWriter Boolean @default(false)
+  /// Tag “Crítico”: pode publicar críticas no Prêmio BEPIS
+  isCritic Boolean @default(false)
+  /// Último pop-up da página inicial que a pessoa fechou (ex.: "quiz-night-2026")
+  homePopupSeen String?
   /// Tag “Apoiador” (sem permissões extras por enquanto; só exibição / futuras funções)
   isSupporter Boolean @default(false)
   instagram String?
@@ -51,6 +54,7 @@ model User {
   blogPosts BlogPost[]
   passwordResetTokens PasswordResetToken[]
   enigmaPhaseCertificateAwards EnigmaPhaseCertificateAward[]
+  bepisReviews BepisReview[]
 
   @@index([email])
 }
@@ -369,4 +373,40 @@ model DuoRegnaRoomPlayer {
 
   @@unique([roomId, userId])
   @@index([roomId, userId])
+}
+
+/// Prêmio BEPIS: a crítica de um crítico para um ano.
+model BepisReview {
+  id          Int         @id @default(autoincrement())
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  year        Int
+  critic      User        @relation(fields: [criticId], references: [id], onDelete: Cascade)
+  criticId    Int
+  /// false = rascunho (só o crítico vê)
+  published   Boolean     @default(false)
+  /// Ocultada por um admin (some da página pública)
+  hidden      Boolean     @default(false)
+  picks       BepisPick[]
+
+  @@unique([year, criticId])
+  @@index([year])
+}
+
+/// Prêmio BEPIS: o jogo escolhido por um crítico em uma categoria.
+model BepisPick {
+  id                 Int         @id @default(autoincrement())
+  review             BepisReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reviewId           Int
+  category           String
+  gameName           String
+  comment            String?     @db.Text
+  /// Menções honrosas, uma por linha
+  honorableMentions  String?     @db.Text
+  /// Jogo no IGDB (escolhido na busca do formulário)
+  igdbId             Int?
+  /// image_id da capa no IGDB (images.igdb.com/igdb/image/upload/t_cover_big/<id>.jpg)
+  coverImageId       String?
+
+  @@unique([reviewId, category])
 }

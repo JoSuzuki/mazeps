@@ -2,6 +2,7 @@ import type { Server, Socket } from 'socket.io'
 import type { SantoriniRoomPlayer } from '~/generated/prisma/client'
 import { SantoriniRoomStatus } from '~/generated/prisma/enums'
 import prisma from '~/lib/prisma'
+import { withRoomLock } from '~/lib/room-lock.server'
 import {
   applyActionsToGameState,
   canExecuteAction,
@@ -12,79 +13,115 @@ import {
 import type { Action, GameState } from '~/lib/santorini'
 import { deepClone } from '~/lib/utils'
 
+/**
+ * Executa a jogada na fila da sala e nunca deixa um erro derrubar o servidor
+ * (ex.: aba antiga aberta numa sala que já não existe).
+ */
+const safeRoomHandler =
+  <A extends unknown[]>(
+    socket: Socket,
+    name: string,
+    handler: (roomCode: string, ...args: A) => Promise<void>,
+  ) =>
+  (roomCode: unknown, ...args: A) => {
+    const code = String(roomCode)
+    void withRoomLock(`santorini:${code}`, () => handler(code, ...args)).catch(
+      (error: unknown) => {
+        console.error(`[santorini] ${name} falhou na sala ${code}`, error)
+        socket.emit('santorini_error', 'Não foi possível registrar a jogada.')
+      },
+    )
+  }
+
 export const registerSantoriniHandlers = (io: Server, socket: Socket) => {
   socket.on('join_room', async (roomCode) => {
-    await socket.join(roomCode)
-    io.to(roomCode).emit('room_joined', socket.id)
+    await socket.join(String(roomCode))
+    io.to(String(roomCode)).emit('room_joined', socket.id)
   })
 
   socket.on('leave_room', async (roomCode) => {
-    await socket.leave(roomCode)
-    io.to(roomCode).emit('room_left', socket.id)
+    await socket.leave(String(roomCode))
+    io.to(String(roomCode)).emit('room_left', socket.id)
   })
 
   socket.on(
     'add_action',
-    async (
-      roomCode,
-      actionType: Action['type'],
-      data: { x: number; y: number },
-    ) => {
-      const updatedRoom = await addActionToRoom(
+    safeRoomHandler(
+      socket,
+      'add_action',
+      async (
+        roomCode,
+        actionType: Action['type'],
+        data: { x: number; y: number },
+      ) => {
+        const updatedRoom = await addActionToRoom(
+          roomCode,
+          socket.data.currentUser.id,
+          {
+            type: actionType,
+            tile: data,
+          },
+        )
+
+        io.to(roomCode).emit('game_state_updated', updatedRoom.gameState)
+
+        if (verifyWinningMove(updatedRoom.gameState)) {
+          await finishGame(
+            roomCode,
+            socket.data.currentUser.id,
+            updatedRoom.gameState.currentTurn.playerId,
+          )
+          io.to(roomCode).emit('game_finished')
+        }
+      },
+    ),
+  )
+
+  socket.on(
+    'commit_actions',
+    safeRoomHandler(socket, 'commit_actions', async (roomCode) => {
+      const updatedRoom = await commitActionsToRoom(
         roomCode,
         socket.data.currentUser.id,
-        {
-          type: actionType,
-          tile: data,
-        },
       )
-
       io.to(roomCode).emit('game_state_updated', updatedRoom.gameState)
 
-      if (verifyWinningMove(updatedRoom.gameState)) {
+      if (
+        updatedRoom.status === SantoriniRoomStatus.PLAYING &&
+        !verifyCurrentPlayerCanAct(updatedRoom.gameState)
+      ) {
         await finishGame(
           roomCode,
           socket.data.currentUser.id,
-          updatedRoom.gameState.currentTurn.playerId,
+          getOtherPlayerId(
+            updatedRoom.players,
+            updatedRoom.gameState.currentTurn.playerId,
+          ),
         )
+
         io.to(roomCode).emit('game_finished')
       }
-    },
+    }),
   )
 
-  socket.on('commit_actions', async (roomCode) => {
-    const updatedRoom = await commitActionsToRoom(
-      roomCode,
-      socket.data.currentUser.id,
-    )
-    io.to(roomCode).emit('game_state_updated', updatedRoom.gameState)
+  socket.on(
+    'finish_game',
+    safeRoomHandler(socket, 'finish_game', async (roomCode) => {
+      await finishGame(roomCode, socket.data.currentUser.id)
+      io.to(roomCode).emit('game_finished')
+    }),
+  )
 
-    if (!verifyCurrentPlayerCanAct(updatedRoom.gameState)) {
-      await finishGame(
+  socket.on(
+    'undo_actions',
+    safeRoomHandler(socket, 'undo_actions', async (roomCode) => {
+      const updatedRoom = await undoActionsToRoom(
         roomCode,
         socket.data.currentUser.id,
-        getOtherPlayerId(
-          updatedRoom.players,
-          updatedRoom.gameState.currentTurn.playerId,
-        ),
       )
-
-      io.to(roomCode).emit('game_finished')
-    }
-  })
-
-  socket.on('finish_game', async (roomCode) => {
-    await finishGame(roomCode, socket.data.currentUser.id)
-    io.to(roomCode).emit('game_finished')
-  })
-
-  socket.on('undo_actions', async (roomCode) => {
-    const updatedRoom = await undoActionsToRoom(
-      roomCode,
-      socket.data.currentUser.id,
-    )
-    io.to(roomCode).emit('game_state_updated', updatedRoom.gameState)
-  })
+      io.to(roomCode).emit('game_state_updated', updatedRoom.gameState)
+    }),
+  )
 }
 
 const loadRoom = async (roomCode: string, userId: number) => {
@@ -115,6 +152,8 @@ const finishGame = async (
   winnerPlayerId?: number,
 ) => {
   const room = await loadRoom(roomCode, userId)
+  // Evita encerrar duas vezes (ex.: dois cliques em "Desistir").
+  if (room.status !== SantoriniRoomStatus.PLAYING) return room
   const actions = room.gameState.currentTurn.actions
   const currentPlayerId = room.players.find((p) => p.userId === userId)?.id!
 
@@ -220,6 +259,16 @@ const commitActionsToRoom = async (roomCode: string, userId: number) => {
 
   if (room.status !== SantoriniRoomStatus.PLAYING) {
     console.error('Jogo finalizado')
+    return room
+  }
+
+  // Só quem está na vez, com o turno completo, pode encerrar o turno.
+  const playerId = room.players.find((a) => a.userId === userId)?.id
+  if (
+    playerId === undefined ||
+    getNextActionType(room.gameState, playerId) !== 'commit_actions'
+  ) {
+    console.error('Não é possível encerrar o turno agora')
     return room
   }
 

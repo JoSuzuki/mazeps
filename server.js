@@ -15,6 +15,11 @@ const DEVELOPMENT = process.env.NODE_ENV === 'development'
 const PORT = Number.parseInt(process.env.PORT || '3000')
 
 const app = express()
+// Rede de segurança: um erro esquecido num evento de jogo não pode derrubar o site inteiro.
+process.on("unhandledRejection", (reason) => {
+  console.error("[unhandledRejection]", reason);
+});
+
 const httpServer = createServer(app);
 const io = new Server(httpServer);
 

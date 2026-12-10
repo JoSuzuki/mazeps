@@ -5,6 +5,7 @@ import EnigmaSpotlight from '~/components/home/enigma-spotlight'
 import HappeningNowCard from '~/components/home/happening-now-card'
 import HomeFooter from '~/components/home/home-footer'
 import { HeadphonesIcon } from '~/components/home/home-icons'
+import HomePopup from '~/components/home/home-popup'
 import { HomeSectionHeading, Reveal } from '~/components/home/home-section'
 import NextEventsCard from '~/components/home/next-events-card'
 import ScrollTrail from '~/components/home/scroll-trail'
@@ -34,8 +35,40 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
   return {
     initialSelectedTileId: tileIdFromTheme(theme),
     isLoggedIn: Boolean(context.currentUser),
+    seenPopupId: context.currentUser
+      ? ((
+          await context.prisma.user
+            .findUnique({
+              where: { id: context.currentUser.id },
+              select: { homePopupSeen: true },
+            })
+            .catch(() => null)
+        )?.homePopupSeen ?? null)
+      : null,
     ...home,
   }
+}
+
+/** Fechou o pop-up da home: não mostrar mais para este perfil. */
+export const action = async ({ request, context }: Route.ActionArgs) => {
+  const formData = await request.formData()
+  const popupId = String(formData.get('popupId') ?? '').slice(0, 64)
+  if (
+    formData.get('intent') === 'dismiss-popup' &&
+    popupId &&
+    context.currentUser
+  ) {
+    // Se falhar, só não lembra: a home nunca deve quebrar por causa do pop-up.
+    await context.prisma.user
+      .update({
+        where: { id: context.currentUser.id },
+        data: { homePopupSeen: popupId },
+      })
+      .catch((error: unknown) => {
+        console.error('[home] falha ao salvar pop-up visto', error)
+      })
+  }
+  return { ok: true }
 }
 
 export default function Route({ loaderData }: Route.ComponentProps) {
@@ -57,6 +90,10 @@ export default function Route({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
+      <HomePopup
+        isLoggedIn={loaderData.isLoggedIn}
+        seenPopupId={loaderData.seenPopupId}
+      />
       <div className="relative w-full sm:pb-8">
         <HomeThemeHint />
         <div className="mb-5 flex flex-col items-center px-4 sm:mb-6 md:mb-8">
@@ -77,7 +114,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
             <div className="py-6 md:py-10">
               <div className="relative">
                 <div className="border-on-background/15 relative z-0 overflow-visible rounded-3xl border bg-[color-mix(in_srgb,var(--color-on-background)_5%,var(--color-background))] px-4 py-3 sm:px-6 md:py-2.5 md:pr-[11.5rem] md:pl-8 lg:pr-[12rem]">
-                  <p className="text-center text-lg leading-snug font-medium sm:text-xl md:max-w-xl md:text-left">
+                  <p className="font-brand text-center text-2xl leading-tight tracking-wide sm:text-3xl md:max-w-xl md:text-left">
                     Gosta do nosso trabalho? Considere nos apoiar!
                   </p>
                 </div>
