@@ -11,6 +11,7 @@ import {
 import { getAvatarUrl } from '~/lib/avatar'
 import {
   categoryOrder,
+  groupByDecade,
   igdbCoverUrl,
   splitHonorableMentions,
 } from '~/lib/bepis'
@@ -181,6 +182,15 @@ export default function Route({ loaderData }: Route.ComponentProps) {
   const edition = editions.find(
     (item) => String(item.year) === searchParams.get('ano'),
   )
+  // Poucos anos: cartões grandes. Muitos: botões menores, agrupados por década.
+  const showDecades = editions.length > 6
+  const yearSize = edition
+    ? 'rounded-full px-5 py-1.5 text-lg'
+    : editions.length <= 4
+      ? 'rounded-3xl px-9 py-5 text-4xl shadow-lg sm:px-12 sm:text-5xl'
+      : editions.length <= 8
+        ? 'rounded-2xl px-6 py-3 text-3xl shadow-md sm:px-8'
+        : 'rounded-xl px-4 py-2 text-2xl shadow-sm'
   const critic = edition?.critics.find(
     (item) => item.nickname === searchParams.get('critico'),
   )
@@ -229,31 +239,40 @@ export default function Route({ loaderData }: Route.ComponentProps) {
               Escolha o ano
             </p>
           )}
-          <ul className="flex flex-wrap justify-center gap-3">
-            {editions.map((item) => {
-              const active = item.year === edition?.year
-              return (
-                <li key={item.year}>
-                  <Link
-                    to={`?ano=${item.year}`}
-                    preventScrollReset
-                    aria-current={active ? 'page' : undefined}
-                    className={`block border-2 text-center font-black tracking-tight transition-all hover:-translate-y-0.5 ${
-                      edition
-                        ? 'rounded-full px-5 py-1.5 text-lg'
-                        : 'rounded-3xl px-9 py-5 text-4xl shadow-lg sm:px-12 sm:text-5xl'
-                    } ${
-                      active
-                        ? 'border-accent bg-accent text-on-accent shadow-lg'
-                        : 'border-foreground/20 bg-surface hover:border-accent'
-                    }`}
-                  >
-                    {item.year}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
+          <div className="space-y-5">
+            {groupByDecade(editions, (item) => item.year).map((group) => (
+              <div key={group.decade}>
+                {showDecades && (
+                  <p className={`${UI_EYEBROW} mb-2 text-center`}>
+                    Anos {group.decade}
+                  </p>
+                )}
+                <ul
+                  className={`flex flex-wrap justify-center ${edition ? 'gap-2' : 'gap-3'}`}
+                >
+                  {group.items.map((item) => {
+                    const active = item.year === edition?.year
+                    return (
+                      <li key={item.year}>
+                        <Link
+                          to={`?ano=${item.year}`}
+                          preventScrollReset
+                          aria-current={active ? 'page' : undefined}
+                          className={`block border-2 text-center font-black tracking-tight transition-all hover:-translate-y-0.5 ${yearSize} ${
+                            active
+                              ? 'border-accent bg-accent text-on-accent shadow-lg'
+                              : 'border-foreground/20 bg-surface hover:border-accent'
+                          }`}
+                        >
+                          {item.year}
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
         </nav>
       )}
 

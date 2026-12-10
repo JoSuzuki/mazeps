@@ -24,7 +24,7 @@ export const BEPIS_CATEGORIES = [
 export type BepisCategory = (typeof BEPIS_CATEGORIES)[number]
 
 /** Primeiro ano em que críticas podem ser escritas. */
-export const BEPIS_FIRST_YEAR = 2023
+export const BEPIS_FIRST_YEAR = 2010
 
 /** Anos disponíveis para escrever, do mais recente para o mais antigo. */
 export function bepisWritableYears(now = new Date()): number[] {
@@ -37,6 +37,21 @@ export function bepisWritableYears(now = new Date()): number[] {
   const years: number[] = []
   for (let year = current; year >= BEPIS_FIRST_YEAR; year--) years.push(year)
   return years
+}
+
+/** Agrupa anos por década (mais recente primeiro), mantendo a ordem recebida. */
+export function groupByDecade<T>(
+  items: T[],
+  yearOf: (item: T) => number,
+): { decade: number; items: T[] }[] {
+  const groups: { decade: number; items: T[] }[] = []
+  for (const item of items) {
+    const decade = Math.floor(yearOf(item) / 10) * 10
+    const group = groups.find((g) => g.decade === decade)
+    if (group) group.items.push(item)
+    else groups.push({ decade, items: [item] })
+  }
+  return groups
 }
 
 /** Menções honrosas são guardadas uma por linha. */
