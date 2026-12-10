@@ -5,6 +5,7 @@ import Button from '~/components/button/button.component'
 import SupporterNameDisplay from '~/components/supporter-name-display/supporter-name-display.component'
 import { DuoRegnaRoomStatus } from '~/generated/prisma/enums'
 import { useSocket } from '~/services/socket-context'
+import { expireIdleRooms } from '~/lib/idle-rooms.server'
 
 const ICON_CLASS = 'h-5 w-5 shrink-0 text-foreground/50'
 
@@ -67,6 +68,7 @@ function ChevronRightIcon() {
 
 export const loader = async ({ context }: Route.LoaderArgs) => {
   if (!context.currentUser) return redirect('/login')
+  await expireIdleRooms(context.prisma)
 
   const playingRooms = await context.prisma.duoRegnaRoom.findFirst({
     where: {
