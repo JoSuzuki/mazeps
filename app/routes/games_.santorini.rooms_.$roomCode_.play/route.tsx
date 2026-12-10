@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { redirect, useRevalidator } from 'react-router'
 import type { Route } from './+types/route'
 import Button from '~/components/button/button.component'
+import SantoriniRules from '~/components/game-rules/santorini-rules'
 import SupporterNameDisplay from '~/components/supporter-name-display/supporter-name-display.component'
 import Santorini from '~/components/santorini/santorini.component'
 import { SantoriniRoomStatus } from '~/generated/prisma/enums'
@@ -149,6 +150,9 @@ export default function Route({ loaderData }: Route.ComponentProps) {
           </Button>
         </div>
       )}
+      <div className="absolute bottom-0 left-0 z-10 p-8">
+        <SantoriniRules />
+      </div>
       <div className="absolute right-0 bottom-0 flex flex-col gap-4 p-8">
         {canPerformActions &&
           gameState.currentTurn.actions.length > 0 &&

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useFetcher, useNavigate, useRevalidator } from 'react-router'
 import Button from '~/components/button/button.component'
 import LinkButton from '~/components/link-button/link-button.component'
+import DuoRegnaRules from '~/components/game-rules/duo-regna-rules'
 import SupporterNameDisplay from '~/components/supporter-name-display/supporter-name-display.component'
 import type { DuoRegnaCardValue, DuoRegnaClientState } from '~/lib/duo-regna'
 import { useSocket } from '~/services/socket-context'
@@ -335,6 +336,8 @@ export default function DuoRegnaPlay({
       {!state && !finished && (
         <p className="text-center text-sm text-foreground/50">A carregar estado…</p>
       )}
+
+      <DuoRegnaRules />
     </div>
   )
 }
