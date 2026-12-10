@@ -103,9 +103,9 @@ export async function loader({ context, params }: Route.LoaderArgs) {
       if (!isPrismaMissingDbColumnError(e)) throw e
       const u = await context.prisma.user.findUniqueOrThrow({
         where: { id: userId },
-        omit: { isSupporter: true, isWriter: true },
+        omit: { isSupporter: true, isCritic: true },
       })
-      return { ...u, isSupporter: false, isWriter: false }
+      return { ...u, isSupporter: false, isCritic: false }
     }
   })()
 
@@ -239,9 +239,9 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                   <span className="rounded-full bg-foreground/10 px-2.5 py-0.5 text-xs font-medium">
                     {ROLE_LABELS[user.role]}
                   </span>
-                  {user.isWriter && (
+                  {user.isCritic && (
                     <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
-                      Escritor
+                      Crítico
                     </span>
                   )}
                   {user.isSupporter && (

@@ -400,7 +400,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         </pre>
       )}
       <p className="mt-4 text-sm text-gray-600">
-        Se o erro mencionar &quot;column does not exist&quot;, &quot;isWriter&quot; ou &quot;isSupporter&quot;, a base
+        Se o erro mencionar &quot;column does not exist&quot;, &quot;isCritic&quot; ou &quot;isSupporter&quot;, a base
         pode estar atrás do schema do código.
         {import.meta.env.DEV ? (
           <>

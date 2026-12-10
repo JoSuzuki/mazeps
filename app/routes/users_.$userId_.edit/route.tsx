@@ -32,9 +32,9 @@ export async function loader({ context, params }: Route.LoaderArgs) {
     if (!isPrismaMissingDbColumnError(e)) throw e
     const u = await context.prisma.user.findUniqueOrThrow({
       where: { id: userId },
-      omit: { isSupporter: true, isWriter: true },
+      omit: { isSupporter: true, isCritic: true },
     })
-    user = { ...u, isSupporter: false, isWriter: false }
+    user = { ...u, isSupporter: false, isCritic: false }
   }
 
   return { user, currentUser: context.currentUser }
@@ -168,12 +168,12 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                   </div>
                   <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-foreground/10 px-4 py-3 transition-colors hover:bg-foreground/5">
                     <ThemedCheckbox
-                      name="isWriter"
+                      name="isCritic"
                       value="on"
-                      defaultChecked={user.isWriter}
+                      defaultChecked={user.isCritic}
                     />
                     <span className="text-sm">
-                      Escritor (pode publicar no blog)
+                      Crítico (pode escrever e publicar no Prêmio BEPIS)
                     </span>
                   </label>
                   <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-foreground/10 px-4 py-3 transition-colors hover:bg-foreground/5">
@@ -372,7 +372,7 @@ export async function action({ context, request, params }: Route.ActionArgs) {
   const adminExtras = actorIsAdmin
     ? {
         role: formData.get('role') as Role,
-        isWriter: formData.get('isWriter') === 'on',
+        isCritic: formData.get('isCritic') === 'on',
         isSupporter: formData.get('isSupporter') === 'on',
         newsletterSubscribed: formData.get('newsletterSubscribed') === 'on',
       }
