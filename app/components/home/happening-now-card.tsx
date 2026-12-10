@@ -57,13 +57,13 @@ export default function HappeningNowCard({
           </Link>
         </div>
       ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {openRooms.map((room) => (
             <li
               key={`${room.game}-${room.roomCode}`}
-              className="border-on-background/15 bg-background flex items-center gap-3 rounded-2xl border p-3 pl-4"
+              className="border-on-background/15 bg-background flex min-w-0 items-center gap-3 rounded-2xl border p-3 sm:pl-4"
             >
-              <span className="bg-accent text-on-accent flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+              <span className="bg-accent text-on-accent flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10">
                 <DiceIcon className="h-5 w-5" />
               </span>
               <div className="min-w-0 flex-1">
@@ -73,22 +73,25 @@ export default function HappeningNowCard({
                     #{room.roomCode}
                   </span>
                 </p>
-                <p className="text-on-background/65 flex items-center gap-1.5 text-xs">
+                <p className="text-on-background/65 flex min-w-0 items-center gap-1.5 text-xs">
                   <UsersIcon className="h-3.5 w-3.5 shrink-0" />
-                  <span>{room.players}/2 ·</span>
+                  <span className="shrink-0 whitespace-nowrap">
+                    {room.players}/2 ·
+                  </span>
                   <SupporterNameDisplay
                     name={`@${room.creatorNickname}`}
                     isSupporter={room.creatorIsSupporter}
                     className="min-w-0 truncate"
+                    nameClassName="truncate"
                   />
-                  <span className="shrink-0">esperando</span>
+                  <span className="hidden shrink-0 sm:inline">esperando</span>
                 </p>
               </div>
               <Form method="post" action={room.joinAction} className="shrink-0">
                 <input type="hidden" name="roomCode" value={room.roomCode} />
                 <button
                   type="submit"
-                  className="bg-primary text-on-primary inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-semibold transition-transform hover:scale-105 active:scale-95"
+                  className="bg-primary text-on-primary inline-flex items-center gap-1 rounded-full px-3 py-2 text-xs font-semibold transition-transform hover:scale-105 active:scale-95 sm:px-4"
                 >
                   Entrar
                   <ArrowRightIcon className="h-3.5 w-3.5" />
@@ -97,7 +100,7 @@ export default function HappeningNowCard({
             </li>
           ))}
           {liveTournaments.map((tournament) => (
-            <li key={`tournament-${tournament.id}`}>
+            <li key={`tournament-${tournament.id}`} className="min-w-0">
               <Link
                 to={`/tournaments/${tournament.id}`}
                 className="border-on-background/15 bg-background hover:border-on-background/40 flex items-center gap-3 rounded-2xl border p-3 pl-4 transition-colors"

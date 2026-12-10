@@ -9,7 +9,11 @@ import {
   UI_EYEBROW,
   UI_INPUT,
 } from '~/components/ui/ui-styles'
-import { BEPIS_CATEGORIES, bepisWritableYears } from '~/lib/bepis'
+import {
+  BEPIS_CATEGORIES,
+  bepisWritableYears,
+  groupByDecade,
+} from '~/lib/bepis'
 import { getBepisAccess } from '~/lib/bepis-access.server'
 
 export function meta() {
@@ -162,38 +166,74 @@ export default function Route({
         </p>
       </header>
 
-      {/* Anos */}
-      <ul className="mb-10 flex flex-wrap justify-center gap-3">
-        {years.map((item) => {
-          const active = item === year
-          const itemStatus = statusByYear[item]
-          return (
-            <li key={item}>
-              <Link
-                to={`?ano=${item}`}
-                preventScrollReset
-                aria-current={active ? 'page' : undefined}
-                className={`flex flex-col items-center rounded-2xl border-2 px-6 py-2 font-black transition-all hover:-translate-y-0.5 ${
-                  active
-                    ? 'border-accent bg-accent text-on-accent shadow-lg'
-                    : 'border-foreground/20 bg-surface hover:border-accent'
-                }`}
-              >
-                <span className="text-2xl tracking-tight">{item}</span>
-                <span className="text-[0.65rem] font-bold tracking-wider uppercase opacity-75">
-                  {!itemStatus
-                    ? 'Não iniciada'
-                    : itemStatus.hidden
-                      ? 'Oculta pelo admin'
-                      : itemStatus.published
-                        ? 'Publicada'
-                        : 'Rascunho'}
-                </span>
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
+      {/* Anos, agrupados por década */}
+      <nav aria-label="Escolha o ano" className="mb-10 space-y-5">
+        {groupByDecade(years, (item) => item).map((group) => (
+          <div key={group.decade}>
+            <p className={`${UI_EYEBROW} mb-2 text-center`}>
+              Anos {group.decade}
+            </p>
+            <ul className="flex flex-wrap justify-center gap-2">
+              {group.items.map((item) => {
+                const active = item === year
+                const itemStatus = statusByYear[item]
+                const label = !itemStatus
+                  ? 'Não iniciada'
+                  : itemStatus.hidden
+                    ? 'Oculta pelo admin'
+                    : itemStatus.published
+                      ? 'Publicada'
+                      : 'Rascunho'
+                const dot = !itemStatus
+                  ? null
+                  : itemStatus.hidden
+                    ? 'bg-warning'
+                    : itemStatus.published
+                      ? 'bg-foreground'
+                      : 'border-foreground bg-background border-2'
+                return (
+                  <li key={item}>
+                    <Link
+                      to={`?ano=${item}`}
+                      preventScrollReset
+                      aria-current={active ? 'page' : undefined}
+                      title={`${item}: ${label}`}
+                      aria-label={`${item}, ${label}`}
+                      className={`relative flex w-[3.75rem] items-center justify-center rounded-xl border-2 py-1.5 text-base font-black tracking-tight transition-all hover:-translate-y-0.5 sm:w-16 sm:text-lg ${
+                        active
+                          ? 'border-accent bg-accent text-on-accent shadow-lg'
+                          : 'border-foreground/20 bg-surface hover:border-accent'
+                      }`}
+                    >
+                      {item}
+                      {dot && (
+                        <span
+                          aria-hidden
+                          className={`ring-background absolute -top-1 -right-1 h-3 w-3 rounded-full ring-2 ${dot}`}
+                        />
+                      )}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        ))}
+        <p className="text-foreground/60 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
+          <span className="flex items-center gap-1.5">
+            <span className="bg-foreground h-2.5 w-2.5 rounded-full" />{' '}
+            Publicada
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="border-foreground h-2.5 w-2.5 rounded-full border-2" />{' '}
+            Rascunho
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="bg-warning h-2.5 w-2.5 rounded-full" /> Oculta pelo
+            admin
+          </span>
+        </p>
+      </nav>
 
       {!year ? (
         <p className="text-foreground/60 text-center">
@@ -202,6 +242,19 @@ export default function Route({
       ) : (
         <Form method="post" key={year} className="home-slide-in space-y-5">
           <input type="hidden" name="year" value={year} />
+
+          <h2 className="text-center text-3xl font-black tracking-tight">
+            {year}
+            <span className="text-foreground/60 ml-3 align-middle text-xs font-bold tracking-wider uppercase">
+              {!status
+                ? 'Não iniciada'
+                : status.hidden
+                  ? 'Oculta pelo admin'
+                  : status.published
+                    ? 'Publicada'
+                    : 'Rascunho'}
+            </span>
+          </h2>
 
           {status?.hidden && (
             <p className="bg-warning text-on-warning rounded-2xl px-4 py-3 text-sm font-semibold">

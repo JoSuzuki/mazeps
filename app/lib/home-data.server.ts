@@ -6,6 +6,7 @@ import {
   TournamentStatus,
 } from '~/generated/prisma/enums'
 import { countPublicPlayablePhases } from '~/lib/enigma-public-phases.server'
+import { expireIdleRooms } from '~/lib/idle-rooms.server'
 
 /** Fuso usado para "hoje" e para a contagem regressiva dos eventos. */
 const HOME_TIME_ZONE = 'America/Sao_Paulo'
@@ -72,6 +73,7 @@ export type HomeFeaturedEnigma = {
 }
 
 export async function loadHomeData(prisma: PrismaClient) {
+  await expireIdleRooms(prisma)
   const todayKey = todayKeyInHomeTimeZone()
   const todayStart = new Date(todayKey + 'T00:00:00.000Z')
 

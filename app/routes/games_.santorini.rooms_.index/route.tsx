@@ -6,6 +6,7 @@ import SupporterNameDisplay from '~/components/supporter-name-display/supporter-
 import Center from '~/components/center/center.component'
 import { SantoriniRoomStatus } from '~/generated/prisma/enums'
 import { useSocket } from '~/services/socket-context'
+import { expireIdleRooms } from '~/lib/idle-rooms.server'
 
 const ICON_CLASS = 'h-5 w-5 shrink-0 text-foreground/50'
 
@@ -59,6 +60,7 @@ function ChevronRightIcon() {
 
 export const loader = async ({ context }: Route.LoaderArgs) => {
   if (!context.currentUser) return redirect('/login')
+  await expireIdleRooms(context.prisma)
 
   const playingRooms = await context.prisma.santoriniRoom.findFirst({
     where: {
@@ -264,6 +266,11 @@ export const action = async ({ context, request }: Route.ActionArgs) => {
       userId: context.currentUser.id,
       roomId: room.id,
     },
+  })
+  // Alguém entrou: a sala ganha mais 20 minutos antes de expirar.
+  await context.prisma.santoriniRoom.update({
+    where: { id: room.id },
+    data: { updatedAt: new Date() },
   })
 
   context.io.emit('room_joined')

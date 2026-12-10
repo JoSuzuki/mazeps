@@ -317,6 +317,8 @@ model SantoriniRoom {
   creatorId Int
   roomCode String @unique
   status SantoriniRoomStatus @default(WAITING)
+  /// Última mudança na sala. Sala esperando há 20 min sem mudança expira.
+  updatedAt DateTime @default(now()) @updatedAt
   /// [SantoriniGameState]
   gameState Json
   players SantoriniRoomPlayer[]
@@ -348,6 +350,8 @@ model DuoRegnaRoom {
   creatorId Int
   roomCode  String              @unique
   status    DuoRegnaRoomStatus  @default(WAITING)
+  /// Última mudança na sala. Sala esperando há 20 min sem mudança expira.
+  updatedAt DateTime            @default(now()) @updatedAt
   /// [DuoRegnaGameState]
   gameState Json
   players   DuoRegnaRoomPlayer[]
