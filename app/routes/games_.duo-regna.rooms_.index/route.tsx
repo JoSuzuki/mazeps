@@ -232,6 +232,11 @@ export const action = async ({ context, request }: Route.ActionArgs) => {
       seat: 1,
     },
   })
+  // Alguém entrou: a sala ganha mais 20 minutos antes de expirar.
+  await context.prisma.duoRegnaRoom.update({
+    where: { id: room.id },
+    data: { updatedAt: new Date() },
+  })
   context.io.emit('room_joined')
   return redirect(`/games/duo-regna/rooms/${roomCode}`)
 }

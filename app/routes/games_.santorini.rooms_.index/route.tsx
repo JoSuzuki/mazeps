@@ -267,6 +267,11 @@ export const action = async ({ context, request }: Route.ActionArgs) => {
       roomId: room.id,
     },
   })
+  // Alguém entrou: a sala ganha mais 20 minutos antes de expirar.
+  await context.prisma.santoriniRoom.update({
+    where: { id: room.id },
+    data: { updatedAt: new Date() },
+  })
 
   context.io.emit('room_joined')
 
