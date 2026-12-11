@@ -548,8 +548,11 @@ function InfoRow({
 
 export function ProfilePage({
   loaderData,
+  topSlot,
 }: {
   loaderData: ProfilePageLoaderData
+  /** Conteúdo extra no topo da página (ex.: avisos no próprio perfil). */
+  topSlot?: React.ReactNode
 }) {
   const [avatarError, setAvatarError] = useState(false)
   const newsEmailsFetcher = useFetcher<{ ok?: boolean }>()
@@ -578,6 +581,7 @@ export function ProfilePage({
       <BackButtonPortal to={adminPreview?.backTo ?? '/'} />
       <Center>
         <div className="mx-auto w-full max-w-2xl px-6 py-10 lg:max-w-6xl">
+          {topSlot}
           {adminPreview && (
             <p
               className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100"

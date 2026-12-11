@@ -25,6 +25,22 @@ const EMPTY_HOME_DATA: Awaited<ReturnType<typeof loadHomeData>> = {
   supporters: [],
 }
 
+/** Eventos EM BREVE em que a pessoa já fez pré check-in (nunca quebra a home). */
+async function loadPreCheckedInEventIds(
+  context: Route.LoaderArgs['context'],
+): Promise<number[]> {
+  if (!context.currentUser) return []
+  try {
+    const rows = await context.prisma.eventPreCheckIn.findMany({
+      where: { userId: context.currentUser.id },
+      select: { eventId: true },
+    })
+    return rows.map((row) => row.eventId)
+  } catch {
+    return []
+  }
+}
+
 export const loader = async ({ request, context }: Route.LoaderArgs) => {
   const theme = parseThemeFromCookie(request.headers.get('Cookie'))
   // A home nunca deve quebrar por causa dos blocos dinâmicos.
@@ -45,6 +61,8 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
             .catch(() => null)
         )?.homePopupSeen ?? null)
       : null,
+    // Eventos EM BREVE em que a pessoa já fez pré check-in.
+    preCheckedInEventIds: await loadPreCheckedInEventIds(context),
     ...home,
   }
 }
@@ -144,7 +162,11 @@ export default function Route({ loaderData }: Route.ComponentProps) {
           </Reveal>
 
           <Reveal data-trail-stop="">
-            <NextEventsCard events={loaderData.upcomingEvents} />
+            <NextEventsCard
+              events={loaderData.upcomingEvents}
+              isLoggedIn={loaderData.isLoggedIn}
+              preCheckedInEventIds={loaderData.preCheckedInEventIds}
+            />
           </Reveal>
 
           <Reveal data-trail-stop="" aria-labelledby="home-atalhos">
