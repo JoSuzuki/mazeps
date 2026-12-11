@@ -8,16 +8,24 @@ import Link from '~/components/link/link.component'
 import LinkButton from '~/components/link-button/link-button.component'
 import Spacer from '~/components/spacer/spacer.component'
 import TextInput from '~/components/text-input/text-input.component'
+import { returnPathFromRequest, safeReturnPath } from '~/lib/login-redirect'
 import { authenticator, setSession } from '~/services/session'
 
 export async function loader({ context, request }: Route.LoaderArgs) {
-  if (context.currentUser) return redirect('/')
+  const returnTo = returnPathFromRequest(request)
+  if (context.currentUser) return redirect(returnTo ?? '/')
 
   const url = new URL(request.url)
+  // Veio de outra página sem ?voltar: fixa na URL para não se perder
+  // se a senha estiver errada e a página recarregar.
+  if (returnTo && !url.searchParams.has('voltar')) {
+    url.searchParams.set('voltar', returnTo)
+    return redirect(url.pathname + url.search)
+  }
   const resetSuccess = url.searchParams.get('reset') === '1'
   const expired = url.searchParams.get('expired') === '1'
 
-  return data({ resetSuccess, expired })
+  return data({ resetSuccess, expired, returnTo })
 }
 
 export const meta = ({}: Route.MetaArgs) => {
@@ -31,6 +39,9 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
       <Center className="align-center grid place-content-center">
         <h1 className="flex justify-center text-lg">Login</h1>
         <Form method="post" viewTransition>
+          {loaderData?.returnTo && (
+            <input type="hidden" name="voltar" value={loaderData.returnTo} />
+          )}
           <TextInput
             id="email"
             name="email"
@@ -56,7 +67,7 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
           {loaderData?.resetSuccess ? (
             <>
               <Spacer size="sm" />
-              <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+              <div className="rounded-lg border border-success/30 bg-success/10 px-4 py-3 text-sm text-success">
                 Senha redefinida com sucesso! Faça login com sua nova senha.
               </div>
             </>
@@ -64,7 +75,7 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
           {loaderData?.expired ? (
             <>
               <Spacer size="sm" />
-              <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+              <div className="rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
                 O link de redefinição expirou. Solicite um novo.
               </div>
             </>
@@ -81,10 +92,14 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
           </Button>
         </Form>
         <Spacer size="sm" />
-        <GoogleLoginButton />
+        <GoogleLoginButton returnTo={loaderData?.returnTo} />
         <Spacer size="sm" />
         <LinkButton
-          to="/sign-up"
+          to={
+            loaderData?.returnTo
+              ? `/sign-up?voltar=${encodeURIComponent(loaderData.returnTo)}`
+              : '/sign-up'
+          }
           styleType="secondary"
           className="block w-full"
         >
@@ -97,9 +112,12 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
 
 export async function action({ request }: Route.ActionArgs) {
   try {
+    const returnTo = safeReturnPath(
+      (await request.clone().formData()).get('voltar'),
+    )
     let user = await authenticator.authenticate('email-password', request)
 
-    return redirect('/', {
+    return redirect(returnTo ?? '/', {
       headers: {
         'Set-Cookie': await setSession(request, user),
       },

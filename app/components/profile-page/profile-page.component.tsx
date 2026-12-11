@@ -197,11 +197,11 @@ function TournamentPodiumMedal({
             'bg-gradient-to-b from-[#FFD700] via-[#F59E0B] to-[#B45309] shadow-[6px_0_28px_rgba(251,191,36,0.85)]',
           card: [
             'rounded-xl border-[5px] border-[#EAB308]',
-            'outline outline-2 outline-[#FEF08A]/90 dark:outline-amber-400/40',
+            'outline outline-2 outline-[#FEF08A]/90',
             'shadow-[0_6px_0_0_#B45309,0_0_0_1px_rgba(250,204,21,0.5),0_12px_48px_-4px_rgba(251,191,36,0.75),0_28px_64px_-8px_rgba(245,158,11,0.5)]',
             'hover:shadow-[0_6px_0_0_#92400E,0_0_0_2px_rgba(253,224,71,0.6),0_16px_56px_-4px_rgba(252,211,77,0.85),0_36px_72px_-8px_rgba(217,119,6,0.55)]',
             'hover:border-[#FACC15]',
-            'focus-visible:ring-[3px] focus-visible:ring-yellow-300',
+            'focus-visible:ring-[3px] focus-visible:ring-gold/40',
             'dark:border-[#FBBF24]',
             'dark:shadow-[0_6px_0_0_#78350F,0_0_48px_-4px_rgba(251,191,36,0.35),0_24px_56px_-8px_rgba(180,83,9,0.45)]',
           ].join(' '),
@@ -212,20 +212,20 @@ function TournamentPodiumMedal({
           pulseClass: 'podium-pulse-gold',
           shineHighlight: 'rgba(255,255,255,0.95)',
           iconWrap:
-            'bg-gradient-to-br from-[#FFFACD] via-[#FFE066] to-[#F59E0B] shadow-[inset_0_3px_12px_rgba(255,255,255,0.95),0_0_0_2px_rgba(180,83,9,0.5),0_10px_36px_rgba(251,191,36,0.75)] ring-[3px] ring-[#FDE047]/90 dark:from-amber-950 dark:via-amber-800 dark:to-yellow-900 dark:ring-amber-300/60',
+            'bg-gradient-to-br from-[#FFFACD] via-[#FFE066] to-[#F59E0B] shadow-[inset_0_3px_12px_rgba(255,255,255,0.95),0_0_0_2px_rgba(180,83,9,0.5),0_10px_36px_rgba(251,191,36,0.75)] ring-[3px] ring-[#FDE047]/90',
           icon:
-            'text-[#92400E] drop-shadow-[0_2px_0_rgba(255,255,255,0.5)] dark:text-amber-100',
+            'text-[#92400E] drop-shadow-[0_2px_0_rgba(255,255,255,0.5)]',
           headerFg:
-            'text-[#1a0a00] dark:text-amber-50 [text-shadow:_0_1px_0_rgba(255,255,255,0.95),0_0_1px_rgba(255,255,255,0.9),0_2px_8px_rgba(0,0,0,0.35)]',
+            'text-[#1a0a00] [text-shadow:_0_1px_0_rgba(255,255,255,0.95),0_0_1px_rgba(255,255,255,0.9),0_2px_8px_rgba(0,0,0,0.35)]',
           footer:
-            'bg-gradient-to-b from-[#FFFBEB] to-[#FEF3C7] dark:from-zinc-950 dark:to-amber-950/40 dark:ring-1 dark:ring-amber-500/25',
+            'bg-gradient-to-b from-[#FFFBEB] to-[#FEF3C7] dark:ring-1',
           bodyPanel:
-            'rounded-xl border-2 border-amber-900/25 bg-white px-3 py-3 shadow-md sm:px-4 sm:py-4 dark:border-amber-400/35 dark:bg-zinc-950',
+            'rounded-xl border-2 border-gold/25 bg-paper px-3 py-3 shadow-md sm:px-4 sm:py-4',
           bodyTitle:
-            'text-[#0a0a0a] dark:text-white [text-shadow:_0_1px_0_rgba(255,255,255,0.8)] dark:[text-shadow:none]',
+            'text-[#0a0a0a] [text-shadow:_0_1px_0_rgba(255,255,255,0.8)] dark:[text-shadow:none]',
           bodyDate:
-            'text-[#262626] dark:text-zinc-200',
-          link: 'text-[#713f12] font-bold underline-offset-2 group-hover:text-[#451a03] group-hover:underline dark:text-amber-200 dark:group-hover:text-amber-100',
+            'text-[#262626]',
+          link: 'text-[#713f12] font-bold underline-offset-2 group-hover:text-[#451a03] group-hover:underline',
         }
       : place === 2
         ? {
@@ -233,12 +233,12 @@ function TournamentPodiumMedal({
               'bg-gradient-to-b from-[#F8FAFC] via-[#CBD5E1] to-[#64748B] shadow-[6px_0_28px_rgba(148,163,184,0.9)]',
             card: [
               'rounded-xl border-[5px] border-[#94A3B8]',
-              'outline outline-2 outline-white/80 dark:outline-slate-400/35',
+              'outline outline-2 outline-paper/80',
               'shadow-[0_6px_0_0_#475569,0_0_0_1px_rgba(226,232,240,0.8),0_12px_48px_-4px_rgba(148,163,184,0.65),0_28px_64px_-8px_rgba(100,116,139,0.45)]',
               'hover:shadow-[0_6px_0_0_#334155,0_0_0_2px_rgba(241,245,249,0.9),0_16px_56px_-4px_rgba(203,213,225,0.8),0_36px_72px_-8px_rgba(71,85,105,0.5)]',
               'hover:border-[#CBD5E1]',
-              'focus-visible:ring-[3px] focus-visible:ring-slate-300',
-              'dark:border-slate-400',
+              'focus-visible:ring-[3px] focus-visible:ring-silver/40',
+              '',
               'dark:shadow-[0_6px_0_0_#1e293b,0_0_40px_-4px_rgba(148,163,184,0.25),0_24px_56px_-8px_rgba(51,65,85,0.5)]',
             ].join(' '),
             headerBand:
@@ -248,29 +248,29 @@ function TournamentPodiumMedal({
             pulseClass: 'podium-pulse-silver',
             shineHighlight: 'rgba(255,255,255,0.98)',
             iconWrap:
-              'bg-gradient-to-br from-white via-slate-100 to-slate-300 shadow-[inset_0_3px_12px_rgba(255,255,255,1),0_0_0_2px_rgba(100,116,139,0.35),0_10px_32px_rgba(148,163,184,0.65)] ring-[3px] ring-slate-300/80 dark:from-slate-700 dark:via-slate-600 dark:to-slate-800 dark:ring-slate-500/50',
+              'bg-gradient-to-br from-paper via-silver/15 to-silver/30 shadow-[inset_0_3px_12px_rgba(255,255,255,1),0_0_0_2px_rgba(100,116,139,0.35),0_10px_32px_rgba(148,163,184,0.65)] ring-[3px] ring-silver/80',
             icon:
-              '!text-black [filter:drop-shadow(0_0_1px_rgba(255,255,255,1))_drop-shadow(0_1px_0_rgba(255,255,255,0.9))]',
+              '!text-ink [filter:drop-shadow(0_0_1px_rgba(255,255,255,1))_drop-shadow(0_1px_0_rgba(255,255,255,0.9))]',
             headerFg:
-              '!text-black [text-shadow:_0_0_6px_rgba(255,255,255,1),0_0_2px_rgba(255,255,255,1),0_1px_0_#fff]',
+              '!text-ink [text-shadow:_0_0_6px_rgba(255,255,255,1),0_0_2px_rgba(255,255,255,1),0_1px_0_#fff]',
             footer:
-              'bg-gradient-to-b from-[#F1F5F9] to-[#E2E8F0] dark:from-[#F1F5F9] dark:to-[#E2E8F0] dark:ring-1 dark:ring-slate-400/40',
+              'bg-gradient-to-b from-[#F1F5F9] to-[#E2E8F0] dark:from-[#F1F5F9] dark:to-[#E2E8F0] dark:ring-1',
             bodyPanel:
-              'rounded-xl border-2 border-slate-800/25 bg-white px-3 py-3 shadow-md sm:px-4 sm:py-4 dark:border-slate-800/30 dark:bg-white',
-            bodyTitle: '!text-black [text-shadow:none]',
-            bodyDate: '!text-black',
-            link: '!text-black font-bold underline-offset-2 visited:!text-black hover:!text-black focus-visible:!text-black active:!text-black',
+              'rounded-xl border-2 border-silver/25 bg-paper px-3 py-3 shadow-md sm:px-4 sm:py-4',
+            bodyTitle: '!text-ink [text-shadow:none]',
+            bodyDate: '!text-ink',
+            link: '!text-ink font-bold underline-offset-2 visited:!text-ink hover:!text-ink focus-visible:!text-ink active:!text-ink',
           }
         : {
             sideBar:
               'bg-gradient-to-b from-[#CD7F32] via-[#B45309] to-[#5C2E0A] shadow-[6px_0_28px_rgba(205,127,50,0.85)]',
             card: [
               'rounded-xl border-[5px] border-[#CD7F32]',
-              'outline outline-2 outline-[#FDBA74]/60 dark:outline-orange-700/40',
+              'outline outline-2 outline-[#FDBA74]/60',
               'shadow-[0_6px_0_0_#5C2E0A,0_0_0_1px_rgba(251,146,60,0.45),0_12px_48px_-4px_rgba(180,83,9,0.55),0_28px_64px_-8px_rgba(124,45,18,0.45)]',
               'hover:shadow-[0_6px_0_0_#431407,0_0_0_2px_rgba(253,186,116,0.5),0_16px_56px_-4px_rgba(234,88,12,0.5),0_36px_72px_-8px_rgba(154,52,18,0.5)]',
               'hover:border-[#E8A060]',
-              'focus-visible:ring-[3px] focus-visible:ring-orange-400',
+              'focus-visible:ring-[3px] focus-visible:ring-bronze',
               'dark:border-[#C2410C]',
               'dark:shadow-[0_6px_0_0_#431407,0_0_40px_-4px_rgba(234,88,12,0.2),0_24px_56px_-8px_rgba(67,20,7,0.55)]',
             ].join(' '),
@@ -281,20 +281,20 @@ function TournamentPodiumMedal({
             pulseClass: 'podium-pulse-bronze',
             shineHighlight: 'rgba(255,235,200,0.85)',
             iconWrap:
-              'bg-gradient-to-br from-[#FFEDD5] via-[#D97706] to-[#9A3412] shadow-[inset_0_3px_10px_rgba(255,255,255,0.4),0_0_0_2px_rgba(124,45,18,0.45),0_10px_32px_rgba(154,52,18,0.5)] ring-[3px] ring-[#CD7F32]/80 dark:from-orange-950 dark:via-orange-900 dark:to-[#431407] dark:ring-orange-600/40',
+              'bg-gradient-to-br from-[#FFEDD5] via-[#D97706] to-[#9A3412] shadow-[inset_0_3px_10px_rgba(255,255,255,0.4),0_0_0_2px_rgba(124,45,18,0.45),0_10px_32px_rgba(154,52,18,0.5)] ring-[3px] ring-[#CD7F32]/80 dark:to-[#431407]',
             icon:
-              'text-[#431407] drop-shadow-[0_1px_0_rgba(255,255,255,0.25)] dark:text-orange-100',
+              'text-[#431407] drop-shadow-[0_1px_0_rgba(255,255,255,0.25)]',
             headerFg:
-              'text-[#1c0a02] dark:text-orange-50 [text-shadow:_0_1px_0_rgba(255,237,213,0.9),0_0_12px_rgba(255,255,255,0.45),0_2px_10px_rgba(0,0,0,0.5)]',
+              'text-[#1c0a02] [text-shadow:_0_1px_0_rgba(255,237,213,0.9),0_0_12px_rgba(255,255,255,0.45),0_2px_10px_rgba(0,0,0,0.5)]',
             footer:
-              'bg-gradient-to-b from-[#FFF7ED] to-[#FFEDD5] dark:from-zinc-950 dark:to-orange-950/50 dark:ring-1 dark:ring-orange-900/35',
+              'bg-gradient-to-b from-[#FFF7ED] to-[#FFEDD5] dark:ring-1',
             bodyPanel:
-              'rounded-xl border-2 border-orange-900/25 bg-white px-3 py-3 shadow-md sm:px-4 sm:py-4 dark:border-orange-400/35 dark:bg-zinc-950',
+              'rounded-xl border-2 border-bronze/25 bg-paper px-3 py-3 shadow-md sm:px-4 sm:py-4',
             bodyTitle:
-              'text-[#0a0a0a] dark:text-white [text-shadow:_0_1px_0_rgba(255,255,255,0.85)] dark:[text-shadow:none]',
+              'text-[#0a0a0a] [text-shadow:_0_1px_0_rgba(255,255,255,0.85)] dark:[text-shadow:none]',
             bodyDate:
-              'text-[#262626] dark:text-zinc-200',
-            link: 'text-[#7c2d12] font-bold underline-offset-2 group-hover:text-[#431407] group-hover:underline dark:text-orange-200 dark:group-hover:text-orange-100',
+              'text-[#262626]',
+            link: 'text-[#7c2d12] font-bold underline-offset-2 group-hover:text-[#431407] group-hover:underline',
           }
 
   const isSilver = place === 2
@@ -306,9 +306,9 @@ function TournamentPodiumMedal({
       data-profile-trophy
       {...(isSilver ? { 'data-trophy-podium-silver': '' } : {})}
       style={isSilver ? ({ color: '#000000' } as const) : undefined}
-      className={`group relative flex h-full min-h-[188px] w-full min-w-0 flex-col overflow-hidden bg-white text-center transition-all hover:-translate-y-1 focus-visible:outline-none dark:bg-zinc-950 ${meta.card}${
+      className={`group relative flex h-full min-h-[188px] w-full min-w-0 flex-col overflow-hidden bg-paper text-center transition-all hover:-translate-y-1 focus-visible:outline-none ${meta.card}${
         isSilver
-          ? ' !text-black visited:!text-black hover:!text-black focus-visible:!text-black active:!text-black dark:!text-black'
+          ? ' !text-ink visited:!text-ink hover:!text-ink focus-visible:!text-ink active:!text-ink'
           : ''
       }`}
     >
@@ -393,40 +393,40 @@ function ChampionTrophyMedal({
   const shineHighlight = 'rgba(236,254,255,0.92)'
 
   const cardShell = [
-    'rounded-xl border-[5px] border-teal-400',
-    'outline outline-2 outline-cyan-100/90 dark:outline-teal-500/35',
+    'rounded-xl border-[5px] border-champion',
+    'outline outline-2 outline-champion/90',
     'shadow-[0_6px_0_0_#0f766e,0_0_0_1px_rgba(45,212,191,0.45),0_12px_44px_-4px_rgba(34,211,238,0.4),0_26px_60px_-8px_rgba(13,148,136,0.28)]',
     'hover:shadow-[0_6px_0_0_#115e59,0_0_0_2px_rgba(165,243,252,0.5),0_16px_52px_-4px_rgba(103,232,249,0.45),0_32px_64px_-8px_rgba(15,118,110,0.35)]',
-    'hover:border-cyan-300',
-    'focus-visible:ring-[3px] focus-visible:ring-cyan-400/60',
-    'dark:border-teal-500',
+    'hover:border-champion/40',
+    'focus-visible:ring-[3px] focus-visible:ring-champion/60',
+    '',
     'dark:shadow-[0_6px_0_0_#042f2e,0_0_48px_-4px_rgba(45,212,191,0.22),0_22px_56px_-8px_rgba(13,148,136,0.35)]',
   ].join(' ')
 
   const sideBar =
-    'bg-gradient-to-b from-[#e2e8f0] via-[#2dd4bf] to-[#0f766e] shadow-[6px_0_28px_rgba(45,212,191,0.55)] dark:from-slate-600 dark:via-teal-600 dark:to-teal-950 dark:shadow-[6px_0_28px_rgba(20,184,166,0.35)]'
+    'bg-gradient-to-b from-[#e2e8f0] via-[#2dd4bf] to-[#0f766e] shadow-[6px_0_28px_rgba(45,212,191,0.55)] dark:shadow-[6px_0_28px_rgba(20,184,166,0.35)]'
 
   const headerBand =
-    'bg-gradient-to-br from-[#1e3a5f] via-[#2dd4bf] to-[#a5f3fc] dark:from-[#0c4a6e] dark:via-teal-700 dark:to-teal-900'
+    'bg-gradient-to-br from-[#1e3a5f] via-[#2dd4bf] to-[#a5f3fc] dark:from-[#0c4a6e]'
 
   const radialGlow =
     'bg-[radial-gradient(ellipse_100%_90%_at_50%_0%,rgba(207,250,254,0.95),rgba(45,212,191,0.4)_42%,transparent_60%)]'
 
   const iconWrap =
-    'bg-gradient-to-br from-white via-cyan-50 to-teal-200 shadow-[inset_0_3px_12px_rgba(255,255,255,0.95),0_0_0_2px_rgba(13,148,136,0.35),0_10px_32px_rgba(34,211,238,0.45)] ring-[3px] ring-cyan-200/90 dark:from-slate-800 dark:via-teal-900 dark:to-cyan-950 dark:ring-teal-500/45 dark:shadow-[inset_0_2px_12px_rgba(0,0,0,0.35),0_0_24px_rgba(45,212,191,0.2)]'
+    'bg-gradient-to-br from-paper via-champion/10 to-champion/20 shadow-[inset_0_3px_12px_rgba(255,255,255,0.95),0_0_0_2px_rgba(13,148,136,0.35),0_10px_32px_rgba(34,211,238,0.45)] ring-[3px] ring-champion/90 dark:shadow-[inset_0_2px_12px_rgba(0,0,0,0.35),0_0_24px_rgba(45,212,191,0.2)]'
 
   const footer =
-    'bg-gradient-to-b from-[#f0fdfa] to-[#ccfbf1] dark:from-teal-950 dark:to-slate-950 dark:ring-1 dark:ring-teal-800/35'
+    'bg-gradient-to-b from-[#f0fdfa] to-[#ccfbf1] dark:ring-1'
 
   const bodyPanel =
-    'rounded-xl border-2 border-teal-800/20 bg-white px-3 py-3 shadow-md sm:px-4 sm:py-4 dark:border-teal-500/30 dark:bg-zinc-950'
+    'rounded-xl border-2 border-champion/20 bg-paper px-3 py-3 shadow-md sm:px-4 sm:py-4'
 
   return (
     <Link
       to={`/events/${event.id}`}
       viewTransition
       data-profile-trophy
-      className={`group relative flex h-full min-h-[188px] w-full min-w-0 flex-col overflow-hidden bg-white text-center transition-all hover:-translate-y-1 focus-visible:outline-none dark:bg-zinc-950 ${cardShell}`}
+      className={`group relative flex h-full min-h-[188px] w-full min-w-0 flex-col overflow-hidden bg-paper text-center transition-all hover:-translate-y-1 focus-visible:outline-none ${cardShell}`}
     >
       <div
         className={`pointer-events-none absolute bottom-0 left-0 top-0 z-0 w-3 sm:w-3.5 ${sideBar}`}
@@ -458,22 +458,22 @@ function ChampionTrophyMedal({
           <div
             className={`relative mx-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full sm:h-[3.25rem] sm:w-[3.25rem] ${iconWrap}`}
           >
-            <ChampionStarIcon className="relative h-6 w-6 text-black sm:h-7 sm:w-7 dark:text-white" />
+            <ChampionStarIcon className="relative h-6 w-6 text-ink sm:h-7 sm:w-7" />
           </div>
-          <p className="font-black uppercase tracking-[0.18em] text-black sm:text-base dark:text-white">
+          <p className="font-black uppercase tracking-[0.18em] text-ink sm:text-base">
             Campeão
           </p>
           <div className={`w-full max-w-full space-y-1.5 text-center ${bodyPanel}`}>
-            <p className="font-brand line-clamp-5 text-balance text-2xl font-extrabold leading-snug tracking-tight text-black sm:text-3xl sm:leading-tight dark:text-white">
+            <p className="font-brand line-clamp-5 text-balance text-2xl font-extrabold leading-snug tracking-tight text-ink sm:text-3xl sm:leading-tight">
               {event.name}
             </p>
             {event.date && (
-              <p className="text-lg font-bold leading-snug text-black sm:text-xl dark:text-zinc-300">
+              <p className="text-lg font-bold leading-snug text-ink sm:text-xl">
                 {formatEventDate(event.date)}
               </p>
             )}
           </div>
-          <span className="inline-flex items-center justify-center gap-1 text-sm font-bold leading-none text-black underline-offset-2 group-hover:underline dark:text-zinc-200">
+          <span className="inline-flex items-center justify-center gap-1 text-sm font-bold leading-none text-ink underline-offset-2 group-hover:underline">
             Ver evento
             <span aria-hidden>→</span>
           </span>
@@ -584,7 +584,7 @@ export function ProfilePage({
           {topSlot}
           {adminPreview && (
             <p
-              className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100"
+              className="mb-6 rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-gold"
               role="status"
             >
               Pré-visualização do perfil público deste utilizador (só administradores).

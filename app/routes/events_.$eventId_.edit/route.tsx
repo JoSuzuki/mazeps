@@ -73,7 +73,7 @@ export default function Route({
 
           <Form method="post" className="space-y-8">
             {actionData && 'error' in actionData && actionData.error && (
-              <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
+              <p className="rounded-xl border border-error/30 bg-error/10 px-4 py-3 text-sm text-error">
                 {actionData.error}
               </p>
             )}
@@ -252,18 +252,18 @@ export default function Route({
 
           {/* Excluir evento (apenas ADMIN) */}
           {isAdmin && (
-            <section className="mt-12 rounded-2xl border border-red-200 bg-red-50/50 p-6">
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-red-700">
+            <section className="mt-12 rounded-2xl border border-error/30 bg-error/10 p-6">
+              <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-error">
                 Zona de perigo
               </h2>
-              <p className="mb-4 text-sm text-red-800/90">
+              <p className="mb-4 text-sm text-error/90">
                 Excluir um evento remove todos os participantes e, se for torneio,
                 todo o histórico de partidas. Esta ação não pode ser desfeita.
               </p>
               <Button
                 type="button"
                 onClick={() => setShowDeleteConfirm(true)}
-                className="bg-red-100 text-red-800 hover:bg-red-200"
+                className="bg-error/15 text-error hover:bg-error/20"
               >
                 Excluir evento
               </Button>
@@ -273,7 +273,7 @@ export default function Route({
           {/* Modal de confirmação */}
           {showDeleteConfirm && (
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4"
               onClick={() => setShowDeleteConfirm(false)}
             >
               <div
@@ -302,7 +302,7 @@ export default function Route({
                     <input type="hidden" name="intent" value="delete" />
                     <Button
                       type="submit"
-                      className="w-full bg-red-600 text-white hover:bg-red-700"
+                      className="w-full bg-error text-on-error hover:bg-error/90"
                     >
                       Sim, excluir
                     </Button>

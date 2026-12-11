@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import type { Route } from './+types/_base-layout'
 import { BackButtonPortalContainer } from '~/components/back-button-portal/back-button-portal.component'
 import Link from '~/components/link/link.component'
@@ -9,6 +9,7 @@ import Title from '~/components/title/title.component'
 import { Role } from '~/generated/prisma/enums'
 import { getAvatarUrl } from '~/lib/avatar'
 import ThemeSwitcher from '~/components/theme-switcher/theme-switcher'
+import { loginUrl } from '~/lib/login-redirect'
 
 export const meta = ({}: Route.MetaArgs) => {
   return [
@@ -125,6 +126,8 @@ export default function Route({ loaderData, matches }: Route.ComponentProps) {
   const { currentUser, avatarUrl, unreadNotifications } = loaderData
   const hasNotice = unreadNotifications > 0
   const isInHome = matches.some((match) => match?.id === 'routes/_index')
+  const location = useLocation()
+  const loginHref = loginUrl(location.pathname + location.search)
   const isAdmin = currentUser?.role === Role.ADMIN
   const mainRef = useRef<HTMLElement>(null)
   const [scrolled, setScrolled] = useState(false)
@@ -212,7 +215,7 @@ export default function Route({ loaderData, matches }: Route.ComponentProps) {
             </NavLink>
           ) : (
             <Link
-              to="/login"
+              to={loginHref}
               viewTransition
               className="bg-primary text-on-primary rounded-full px-4 py-1.5 text-sm font-semibold shadow-sm transition-transform hover:scale-[1.03] hover:no-underline"
             >
@@ -282,7 +285,7 @@ export default function Route({ loaderData, matches }: Route.ComponentProps) {
                   </NavLink>
                 ) : (
                   <NavLink
-                    to="/login"
+                    to={loginHref}
                     className={mobileLinkClass}
                     onClick={closeMenu}
                     viewTransition

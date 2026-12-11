@@ -69,7 +69,7 @@ export default function Route({ actionData }: Route.ComponentProps) {
           {actionData?.error ? (
             <>
               <Spacer size="sm" />
-              <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-base text-red-700">
+              <div className="rounded-lg border border-error/30 bg-error/10 px-4 py-3 text-base text-error">
                 {actionData.error}
               </div>
             </>

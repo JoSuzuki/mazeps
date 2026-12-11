@@ -172,7 +172,7 @@ export default function EnigmaPhasePlay({
     <div className="flex w-full flex-col items-center gap-4 px-6 py-2 pb-8">
       <dialog
         ref={whiteScreenDialogRef}
-        className="fixed left-1/2 top-1/2 z-50 w-[min(100%-2rem,28rem)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 border-primary/35 bg-background p-6 text-primary shadow-2xl backdrop:bg-black/50"
+        className="fixed left-1/2 top-1/2 z-50 w-[min(100%-2rem,28rem)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 border-primary/35 bg-background p-6 text-primary shadow-2xl backdrop:bg-background/80"
         onClose={() => answerRef.current?.focus()}
       >
         <p className="mb-6 max-h-[min(60dvh,20rem)] overflow-y-auto whitespace-pre-wrap text-center text-base font-medium leading-relaxed text-primary">
@@ -293,7 +293,7 @@ export default function EnigmaPhasePlay({
           className="w-48 rounded-md border-1 p-1 text-center disabled:opacity-60"
         />
         {answerError ? (
-          <p className="text-center text-sm text-red-600" role="alert">
+          <p className="text-center text-sm text-error" role="alert">
             {answerError}
           </p>
         ) : null}

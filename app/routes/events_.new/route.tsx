@@ -37,7 +37,7 @@ export default function Route({ actionData }: Route.ComponentProps) {
 
           <Form method="post" className="space-y-8">
             {actionData && 'error' in actionData && actionData.error && (
-              <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
+              <p className="rounded-xl border border-error/30 bg-error/10 px-4 py-3 text-sm text-error">
                 {actionData.error}
               </p>
             )}

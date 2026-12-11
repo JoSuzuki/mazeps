@@ -89,7 +89,7 @@ const TEAM: TeamMember[] = [
     name: 'Ivan Cassane',
     nickname: 'Maze',
     role: 'CCM — Chief Creative Meeple',
-    photo: '/team/ivan-cassane.png',
+    photo: '/team/ivan-cassane.jpg',
     rpgClass: 'Bardo Criativo',
     attributes: {
       forca: 18,

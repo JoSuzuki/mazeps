@@ -17,37 +17,37 @@ export type HallDaFamaNovoCaminhoEntry = {
 export const HALL_DA_FAMA_NOVO_CAMINHO: HallDaFamaNovoCaminhoEntry[] = [
   {
     name: 'Luis Carlos Gregorio',
-    photo: '/hall-da-fama/novo-caminho/luis-carlos-gregorio.png',
+    photo: '/hall-da-fama/novo-caminho/luis-carlos-gregorio.jpg',
     frame: 'champion',
   },
   {
     name: 'Enrico Coelho',
-    photo: '/hall-da-fama/novo-caminho/enrico-coelho.png',
+    photo: '/hall-da-fama/novo-caminho/enrico-coelho.jpg',
     frame: 'champion',
   },
   {
     name: 'Renan Sosa',
-    photo: '/hall-da-fama/novo-caminho/renan-sosa.png',
+    photo: '/hall-da-fama/novo-caminho/renan-sosa.jpg',
     frame: 'flamingo',
   },
   {
     name: 'Natalia Nunes',
-    photo: '/hall-da-fama/novo-caminho/natalia-nunes.png',
+    photo: '/hall-da-fama/novo-caminho/natalia-nunes.jpg',
     frame: 'flamingo',
   },
   {
     name: 'Bete Melo',
-    photo: '/hall-da-fama/novo-caminho/bete-melo.png',
+    photo: '/hall-da-fama/novo-caminho/bete-melo.jpg',
     frame: 'flamingo',
   },
   {
     name: 'Diegots',
-    photo: '/hall-da-fama/novo-caminho/diegots.png',
+    photo: '/hall-da-fama/novo-caminho/diegots.jpg',
     frame: 'flamingo',
   },
   {
     name: 'Familia Digipokelol',
-    photo: '/hall-da-fama/novo-caminho/familia-digipokelol.png',
+    photo: '/hall-da-fama/novo-caminho/familia-digipokelol.jpg',
     frame: 'flamingo',
   },
 ]

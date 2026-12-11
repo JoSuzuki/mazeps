@@ -159,7 +159,7 @@ export default function DuoRegnaPlay({
       )}
 
       {error && (
-        <div className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-center text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200">
+        <div className="rounded-lg border border-error/40 bg-error/10 px-3 py-2 text-center text-sm text-error">
           {error}
         </div>
       )}
@@ -368,8 +368,8 @@ function LastRoundPanel({
   const outcomeClass = isTie
     ? 'border-foreground/20 bg-foreground/[0.06] text-foreground/75'
     : p0Won
-      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
-      : 'border-red-500/40 bg-red-500/10 text-red-800 dark:text-red-200'
+      ? 'border-success/40 bg-success/10 text-success'
+      : 'border-error/40 bg-error/10 text-error'
 
   return (
     <div className="rounded-xl border border-foreground/15 bg-background/90 p-4 shadow-sm">
@@ -453,13 +453,13 @@ function RoundCardTile({
   const isMine = seat === mySeat
 
   const baseTone = isGreen
-    ? 'border-emerald-500/35 bg-emerald-500/[0.08]'
-    : 'border-red-500/35 bg-red-500/[0.08]'
+    ? 'border-success/35 bg-success/[0.08]'
+    : 'border-error/35 bg-error/[0.08]'
 
   const stateTone = isWinner
     ? isGreen
-      ? 'border-emerald-500 ring-2 ring-emerald-500/45 bg-emerald-500/15 shadow-[0_0_14px_-4px_rgba(16,185,129,0.55)]'
-      : 'border-red-500 ring-2 ring-red-500/45 bg-red-500/15 shadow-[0_0_14px_-4px_rgba(239,68,68,0.55)]'
+      ? 'border-success ring-2 ring-success/45 bg-success/15 shadow-[0_0_14px_-4px_rgba(16,185,129,0.55)]'
+      : 'border-error ring-2 ring-error/45 bg-error/15 shadow-[0_0_14px_-4px_rgba(239,68,68,0.55)]'
     : isLoser
       ? `${baseTone} opacity-55 saturate-50`
       : isTie
@@ -470,7 +470,7 @@ function RoundCardTile({
     <div className={`flex flex-col items-center rounded-xl border-2 px-2 py-3 transition-all ${stateTone}`}>
       <span
         className={`text-[0.625rem] font-bold uppercase tracking-[0.14em] ${
-          isGreen ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'
+          isGreen ? 'text-success' : 'text-error'
         }`}
       >
         {realm}
@@ -484,8 +484,8 @@ function RoundCardTile({
       <div
         className={`mt-2 flex h-14 w-14 flex-col items-center justify-center rounded-lg border ${
           isGreen
-            ? 'border-emerald-500/30 bg-background/80'
-            : 'border-red-500/30 bg-background/80'
+            ? 'border-success/30 bg-background/80'
+            : 'border-error/30 bg-background/80'
         }`}
       >
         <span className="font-brand text-2xl font-bold leading-none text-foreground">
@@ -511,8 +511,8 @@ function WinnerBadge({ isGreen }: { isGreen: boolean }) {
     <span
       className={`mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide ${
         isGreen
-          ? 'bg-emerald-600 text-white dark:bg-emerald-500'
-          : 'bg-red-600 text-white dark:bg-red-500'
+          ? 'bg-success text-on-success'
+          : 'bg-error text-on-error'
       }`}
     >
       <TrophyIcon className="h-3 w-3" />

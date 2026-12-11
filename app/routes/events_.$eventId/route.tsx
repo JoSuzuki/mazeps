@@ -367,9 +367,9 @@ export async function action({ request, context, params }: Route.ActionArgs) {
 }
 
 const STATUS_STYLES = {
-  [EventStatus.SECRETO]: 'bg-amber-100 text-amber-800 border-amber-200',
-  [EventStatus.ABERTO]: 'bg-green-100 text-green-800 border-green-200',
-  [EventStatus.ENCERRADO]: 'bg-red-100 text-red-800 border-red-200',
+  [EventStatus.SECRETO]: 'bg-warning/15 text-warning border-warning/30',
+  [EventStatus.ABERTO]: 'bg-success/15 text-success border-success/30',
+  [EventStatus.ENCERRADO]: 'bg-error/15 text-error border-error/30',
   [EventStatus.EM_BREVE]: 'bg-accent text-on-accent border-accent',
 } as const
 
@@ -433,18 +433,18 @@ function ParticipantRow({
 
   const podiumRowClass =
     place === 1
-      ? 'border-2 border-amber-500/80 bg-gradient-to-br from-amber-400/25 via-yellow-300/15 to-amber-600/20 shadow-[0_0_28px_-4px_rgba(234,179,8,0.5)] ring-1 ring-amber-400/50 dark:from-amber-500/30 dark:via-amber-600/15 dark:border-amber-400/70'
+      ? 'border-2 border-warning/80 bg-gradient-to-br from-warning/25 via-warning/15 to-warning/20 shadow-[0_0_28px_-4px_rgba(234,179,8,0.5)] ring-1 ring-warning/50'
       : place === 2
-        ? 'border-2 border-slate-400/70 bg-gradient-to-br from-slate-200/40 via-zinc-100/30 to-slate-300/25 shadow-[0_0_24px_-4px_rgba(148,163,184,0.45)] ring-1 ring-slate-300/50 dark:from-slate-600/25 dark:via-zinc-700/20 dark:border-slate-400/50'
+        ? 'border-2 border-foreground/70 bg-gradient-to-br from-foreground/40 via-foreground/6 to-foreground/25 shadow-[0_0_24px_-4px_rgba(148,163,184,0.45)] ring-1 ring-foreground/50'
         : place === 3
-          ? 'border-2 border-orange-700/50 bg-gradient-to-br from-orange-300/30 via-amber-800/15 to-orange-900/20 shadow-[0_0_24px_-4px_rgba(194,65,12,0.35)] ring-1 ring-orange-600/40 dark:from-orange-900/30 dark:via-amber-950/25 dark:border-orange-600/50'
+          ? 'border-2 border-warning/50 bg-gradient-to-br from-warning/30 via-warning/15 to-warning/20 shadow-[0_0_24px_-4px_rgba(194,65,12,0.35)] ring-1 ring-warning/40'
           : ''
 
   return (
     <li
       className={`relative flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 transition-colors ${
         isChampion
-          ? 'border-2 border-amber-400/70 bg-gradient-to-br from-amber-500/15 via-yellow-400/10 to-amber-600/10 shadow-[0_0_24px_-4px_rgba(245,158,11,0.45)] ring-1 ring-amber-300/40 dark:border-amber-500/50 dark:from-amber-500/20 dark:via-amber-600/10 dark:shadow-[0_0_28px_-4px_rgba(251,191,36,0.35)] dark:ring-amber-400/30'
+          ? 'border-2 border-warning/70 bg-gradient-to-br from-warning/15 via-warning/10 to-warning/10 shadow-[0_0_24px_-4px_rgba(245,158,11,0.45)] ring-1 ring-warning/40 dark:shadow-[0_0_28px_-4px_rgba(251,191,36,0.35)]'
           : isPodium
             ? podiumRowClass
             : 'rounded-lg hover:bg-foreground/5'
@@ -455,7 +455,7 @@ function ParticipantRow({
           className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] opacity-30 motion-reduce:hidden"
           aria-hidden
         >
-          <span className="absolute -left-full top-0 h-full w-1/2 skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent motion-reduce:animate-none [animation:champion-shimmer_2.5s_ease-in-out_infinite]" />
+          <span className="absolute -left-full top-0 h-full w-1/2 skew-x-12 bg-gradient-to-r from-transparent via-surface/40 to-transparent motion-reduce:animate-none [animation:champion-shimmer_2.5s_ease-in-out_infinite]" />
         </span>
       )}
       <div className="relative z-[1] flex min-w-0 flex-1 items-center gap-3">
@@ -467,13 +467,13 @@ function ParticipantRow({
             height={isChampion || isPodium ? 40 : 32}
             className={`shrink-0 rounded-full object-cover ring-2 ring-offset-2 ring-offset-background ${
               isChampion
-                ? 'h-10 w-10 ring-amber-400 dark:ring-amber-500'
+                ? 'h-10 w-10 ring-warning'
                 : isPodium
                   ? place === 1
-                    ? 'h-10 w-10 ring-amber-500 dark:ring-amber-400'
+                    ? 'h-10 w-10 ring-warning'
                     : place === 2
-                      ? 'h-10 w-10 ring-slate-400 dark:ring-slate-300'
-                      : 'h-10 w-10 ring-orange-700 dark:ring-orange-500'
+                      ? 'h-10 w-10 ring-foreground/30'
+                      : 'h-10 w-10 ring-warning'
                   : 'h-8 w-8'
             }`}
             loading="lazy"
@@ -484,13 +484,13 @@ function ParticipantRow({
           <div
             className={`flex shrink-0 items-center justify-center rounded-full bg-foreground/10 text-xs font-semibold ${
               isChampion
-                ? 'h-10 w-10 ring-2 ring-amber-400 ring-offset-2 ring-offset-background dark:ring-amber-500'
+                ? 'h-10 w-10 ring-2 ring-warning ring-offset-2 ring-offset-background'
                 : isPodium
                   ? place === 1
-                    ? 'h-10 w-10 ring-2 ring-amber-500 ring-offset-2 ring-offset-background dark:ring-amber-400'
+                    ? 'h-10 w-10 ring-2 ring-warning ring-offset-2 ring-offset-background'
                     : place === 2
-                      ? 'h-10 w-10 ring-2 ring-slate-400 ring-offset-2 ring-offset-background dark:ring-slate-300'
-                      : 'h-10 w-10 ring-2 ring-orange-700 ring-offset-2 ring-offset-background dark:ring-orange-500'
+                      ? 'h-10 w-10 ring-2 ring-foreground/30 ring-offset-2 ring-offset-background'
+                      : 'h-10 w-10 ring-2 ring-warning ring-offset-2 ring-offset-background'
                   : 'h-8 w-8'
             }`}
           >
@@ -504,14 +504,14 @@ function ParticipantRow({
               isSupporter={participant.user.isSupporter}
               nameClassName={`line-clamp-2 font-medium ${
                 isChampion
-                  ? 'font-brand text-lg tracking-wide text-amber-950 dark:text-amber-100'
+                  ? 'font-brand text-lg tracking-wide text-warning'
                   : isPodium
-                    ? 'font-brand text-lg tracking-wide text-zinc-950 dark:text-zinc-50'
+                    ? 'font-brand text-lg tracking-wide text-foreground'
                     : ''
               }`}
             />
             {isChampion && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-500/50 bg-amber-500/25 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-950 shadow-sm dark:border-amber-400/40 dark:bg-amber-500/30 dark:text-amber-50">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-warning/50 bg-warning/25 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-warning shadow-sm">
                 <TrophyIcon className="h-3.5 w-3.5" />
                 Campeão
               </span>
@@ -520,10 +520,10 @@ function ParticipantRow({
               <span
                 className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider shadow-sm ${
                   place === 1
-                    ? 'border-amber-600/50 bg-amber-500/35 text-amber-950 dark:border-amber-400/50 dark:bg-amber-500/40 dark:text-amber-50'
+                    ? 'border-warning/50 bg-warning/35 text-warning'
                     : place === 2
-                      ? 'border-slate-500/50 bg-slate-300/50 text-slate-900 dark:border-slate-400/50 dark:bg-slate-600/40 dark:text-slate-100'
-                      : 'border-orange-800/40 bg-orange-700/30 text-orange-950 dark:border-orange-600/50 dark:bg-orange-900/50 dark:text-orange-100'
+                      ? 'border-foreground/50 bg-foreground/50 text-foreground'
+                      : 'border-warning/40 bg-warning/30 text-warning'
                 }`}
               >
                 <TrophyIcon className="h-3.5 w-3.5" />
@@ -565,8 +565,8 @@ function ParticipantRow({
               type="submit"
               className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 isChampion
-                  ? 'border-amber-600/40 bg-amber-100/80 text-amber-900 hover:bg-amber-200/80 dark:border-amber-500/40 dark:bg-amber-950/50 dark:text-amber-100 dark:hover:bg-amber-900/50'
-                  : 'border-foreground/20 bg-foreground/5 text-foreground/80 hover:border-amber-500/50 hover:bg-amber-500/10 hover:text-amber-900 dark:hover:text-amber-100'
+                  ? 'border-warning/40 bg-warning/16 text-warning hover:bg-warning/80'
+                  : 'border-foreground/20 bg-foreground/5 text-foreground/80 hover:border-warning/50 hover:bg-warning/10 hover:text-warning'
               }`}
             >
               {isChampion ? 'Remover campeão' : 'Marcar campeão'}
@@ -579,7 +579,7 @@ function ParticipantRow({
             <input type="hidden" name="participantId" value={participant.id} />
             <button
               type="submit"
-              className="text-sm text-red-600 transition-colors hover:text-red-700 hover:underline"
+              className="text-sm text-error transition-colors hover:text-error hover:underline"
               onClick={(e) => {
                 if (!confirm(`Remover ${participant.user.name}?`)) e.preventDefault()
               }}
@@ -784,7 +784,7 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
               </h2>
               {checkedIn ? (
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-700">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-success/15 text-success">
                     ✓
                   </span>
                   <p className="font-medium">Você está participando deste evento.</p>
