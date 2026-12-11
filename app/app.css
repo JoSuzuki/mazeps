@@ -223,8 +223,8 @@
     --color-on-error: var(--color-golden-deep);
     --color-warning: #fcd34d;
     --color-on-warning: var(--color-golden-deep);
-    /* Premiação: champanhe, para se destacar do âmbar do texto */
-    --color-award: #ffe4bd;
+    /* Premiação: champanhe prateado, para se destacar do âmbar do texto */
+    --color-award: #ebe5dd;
 
     /* Hexágonos da base dos botões da home (skin 03) */
     --color-tile-surface: #4b4a52;
