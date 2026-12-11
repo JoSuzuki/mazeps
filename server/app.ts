@@ -5,6 +5,7 @@ import type { ExtendedError, Server } from 'socket.io'
 import { registerDuoRegnaHandlers } from './duo-regna/socket-handler'
 import { registerSantoriniHandlers } from './santorini/socket-handler'
 import type { PrismaClient } from '~/generated/prisma/client'
+import { refreshCurrentUser } from '~/lib/current-user.server'
 import prisma from '~/lib/prisma'
 import { sessionStorage } from '~/services/session'
 import type { CurrentUser } from '~/services/session'
@@ -54,14 +55,15 @@ app.use(
     build: () => import('virtual:react-router/server-build'),
     async getLoadContext(request, response) {
       const session = await sessionStorage.getSession(request.headers.cookie)
-      const currentUser = session.get('user') as unknown as CurrentUser
+      const sessionUser = session.get('user') as unknown as
+        | CurrentUser
+        | undefined
 
-      // Usa dados da sessão diretamente - evita query ao banco em toda requisição.
-      // A sessão é atualizada no login e ao editar perfil.
-      if (currentUser) {
-        currentUser.id = Number(currentUser.id)
-        currentUser.isSupporter = Boolean(currentUser.isSupporter)
-      }
+      // Função, apelido etc. vêm do banco (com cache de 30s), então mudar a
+      // função de alguém vale sem precisar sair e entrar de novo.
+      const currentUser = sessionUser
+        ? ((await refreshCurrentUser(prisma, sessionUser)) ?? undefined)
+        : undefined
 
       return {
         prisma,

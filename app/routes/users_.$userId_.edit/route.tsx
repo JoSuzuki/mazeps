@@ -10,6 +10,7 @@ import ThemedCheckbox from '~/components/themed-checkbox/themed-checkbox.compone
 import SupporterNameDisplay from '~/components/supporter-name-display/supporter-name-display.component'
 import { Role } from '~/generated/prisma/enums'
 import { isPrismaMissingDbColumnError } from '~/lib/prisma-missing-column.server'
+import { forgetCurrentUser } from '~/lib/current-user.server'
 
 const CONFIRM_DELETE_TEXT = 'EXCLUIR'
 
@@ -210,11 +211,11 @@ export default function Route({ loaderData }: Route.ComponentProps) {
 
             {/* Excluir usuário (apenas ADMIN, não pode excluir a si mesmo) */}
             {canDeleteUser && (
-              <section className="rounded-2xl border border-red-200 bg-red-50/50 p-6 shadow-sm dark:border-red-900/50 dark:bg-red-950/20">
-                <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-red-700 dark:text-red-400">
+              <section className="rounded-2xl border border-error/30 bg-error/10 p-6 shadow-sm">
+                <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-error">
                   Zona de perigo
                 </h2>
-                <p className="mb-4 text-sm text-red-600 dark:text-red-300">
+                <p className="mb-4 text-sm text-error">
                   Excluir este usuário é irreversível. Todos os dados associados serão removidos.
                 </p>
                 <Button
@@ -223,7 +224,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                     setShowDeleteModal(true)
                     setDeleteConfirmText('')
                   }}
-                  className="border-red-300 bg-red-600 text-white hover:bg-red-700 dark:border-red-800 dark:bg-red-700 dark:hover:bg-red-800"
+                  className="border-error/40 bg-error text-on-error hover:bg-error/90"
                 >
                   Excluir usuário
                 </Button>
@@ -259,14 +260,14 @@ export default function Route({ loaderData }: Route.ComponentProps) {
           {/* Modal de confirmação de exclusão */}
           {showDeleteModal && canDeleteUser && (
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4"
               onClick={() => setShowDeleteModal(false)}
             >
               <div
                 className="max-w-md rounded-2xl border border-foreground/10 bg-background p-6 shadow-xl"
                 onClick={(e) => e.stopPropagation()}
               >
-                <h3 className="font-brand text-xl text-red-600 dark:text-red-400">
+                <h3 className="font-brand text-xl text-error">
                   Excluir usuário?
                 </h3>
                 <p className="mt-3 text-foreground/80">
@@ -286,7 +287,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                     value={deleteConfirmText}
                     onChange={(e) => setDeleteConfirmText(e.target.value)}
                     placeholder={CONFIRM_DELETE_TEXT}
-                    className="w-full rounded-xl border border-foreground/20 bg-background px-4 py-3 font-mono uppercase placeholder:normal-case placeholder:text-foreground/40 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20"
+                    className="w-full rounded-xl border border-foreground/20 bg-background px-4 py-3 font-mono uppercase placeholder:normal-case placeholder:text-foreground/40 focus:border-error focus:outline-none focus:ring-2 focus:ring-error/20"
                     autoComplete="off"
                   />
                   <div className="flex gap-3">
@@ -301,7 +302,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                     <Button
                       type="submit"
                       disabled={deleteConfirmText !== CONFIRM_DELETE_TEXT}
-                      className="flex-1 bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 disabled:hover:bg-red-600"
+                      className="flex-1 bg-error text-on-error hover:bg-error/90 disabled:opacity-50 disabled:hover:bg-error/90"
                     >
                       Excluir
                     </Button>
@@ -395,6 +396,8 @@ export async function action({ context, request, params }: Route.ActionArgs) {
       },
     })
   }
+  // A nova função vale na hora, sem a pessoa precisar entrar de novo.
+  forgetCurrentUser(user.id)
 
   return redirect(`/users/${user.id}`)
 }
