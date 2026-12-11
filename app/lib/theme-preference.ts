@@ -6,10 +6,14 @@ export const ALLOWED_UI_THEMES = ['flamingo', 'pegasus', 'golden'] as const
 export type UiTheme = (typeof ALLOWED_UI_THEMES)[number]
 
 export function isUiTheme(value: string | null): value is UiTheme {
-  return value != null && (ALLOWED_UI_THEMES as readonly string[]).includes(value)
+  return (
+    value != null && (ALLOWED_UI_THEMES as readonly string[]).includes(value)
+  )
 }
 
-export function parseThemeFromCookie(cookieHeader: string | null): UiTheme | null {
+export function parseThemeFromCookie(
+  cookieHeader: string | null,
+): UiTheme | null {
   if (!cookieHeader) return null
   const parts = cookieHeader.split(';').map((c) => c.trim())
   for (const p of parts) {
@@ -42,6 +46,16 @@ export function themeFromTileId(id: string): UiTheme {
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
+/** Disparado na window quando o tema muda (detail = tema), para tudo se atualizar junto. */
+export const UI_THEME_CHANGE_EVENT = 'mazeps:theme-change'
+
+/** Apenas no browser: tema aplicado agora no <html>. */
+export function readCurrentUiTheme(): UiTheme {
+  if (typeof document === 'undefined') return 'flamingo'
+  const value = document.documentElement.getAttribute('data-theme')
+  return isUiTheme(value) ? value : 'flamingo'
+}
+
 /** Apenas no browser: localStorage + cookie + data-theme (fonte única ao escolher tema). */
 export function persistUiTheme(theme: UiTheme): void {
   if (typeof document === 'undefined') return
@@ -52,4 +66,7 @@ export function persistUiTheme(theme: UiTheme): void {
     /* ignore */
   }
   document.cookie = `${UI_THEME_COOKIE}=${encodeURIComponent(theme)}; path=/; max-age=${COOKIE_MAX_AGE}; samesite=lax`
+  window.dispatchEvent(
+    new CustomEvent<UiTheme>(UI_THEME_CHANGE_EVENT, { detail: theme }),
+  )
 }
