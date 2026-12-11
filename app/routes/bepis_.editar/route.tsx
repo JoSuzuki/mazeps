@@ -282,6 +282,7 @@ export default function Route({
                     defaultIgdbId={pick?.igdbId ?? null}
                     defaultCoverImageId={pick?.coverImageId ?? null}
                     maxLength={MAX_GAME}
+                    year={year}
                   />
                   <div>
                     <label

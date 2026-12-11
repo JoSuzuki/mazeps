@@ -29,12 +29,15 @@ export default function GameSearchField({
   defaultIgdbId,
   defaultCoverImageId,
   maxLength,
+  year,
 }: {
   index: number
   defaultName: string
   defaultIgdbId: number | null
   defaultCoverImageId: string | null
   maxLength: number
+  /** Ano da crítica: jogos lançados nele aparecem primeiro na busca. */
+  year?: number | null
 }) {
   const fetcher = useFetcher<SearchResult>()
   const [name, setName] = useState(defaultName)
@@ -70,7 +73,7 @@ export default function GameSearchField({
     }
     timer.current = window.setTimeout(() => {
       void fetcher.load(
-        `/bepis/buscar-jogo?q=${encodeURIComponent(value.trim())}`,
+        `/bepis/buscar-jogo?q=${encodeURIComponent(value.trim())}${year ? `&ano=${year}` : ''}`,
       )
       setOpen(true)
     }, SEARCH_DELAY_MS)
@@ -117,7 +120,7 @@ export default function GameSearchField({
             onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
             maxLength={maxLength}
             autoComplete="off"
-            placeholder="Digite para buscar. Ex.: Hades II"
+            placeholder="Digite para buscar. Ex.: Hades II ou Keeper 2025"
             role="combobox"
             aria-expanded={open}
             aria-controls={`game-results-${index}`}
@@ -165,7 +168,8 @@ export default function GameSearchField({
             results.length === 0 &&
             !fetcher.data.error && (
               <li className="text-foreground/60 px-3 py-2 text-sm">
-                Nenhum jogo encontrado.
+                Nenhum jogo encontrado. Tente o nome em inglês ou com o ano
+                (ex.: Keeper 2025).
               </li>
             )}
           {results.map((game) => (
