@@ -308,6 +308,15 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                     isSupporter={user.isSupporter}
                     nameClassName="text-foreground/60"
                   />
+                  {user.isOwner && (
+                    <span
+                      className="text-award ml-1"
+                      title="Admin+"
+                      aria-label="Admin+"
+                    >
+                      ★
+                    </span>
+                  )}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                   <span className="bg-foreground/10 rounded-full px-2.5 py-0.5 text-xs font-medium">

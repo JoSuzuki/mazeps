@@ -11,7 +11,7 @@ const CACHE_MS = 30_000
 
 type Fresh = Pick<
   CurrentUser,
-  'name' | 'nickname' | 'email' | 'role' | 'isSupporter'
+  'name' | 'nickname' | 'email' | 'role' | 'isSupporter' | 'isOwner'
 > | null
 
 const cache = new Map<number, { at: number; data: Fresh }>()
@@ -42,6 +42,7 @@ export async function refreshCurrentUser(
           email: true,
           role: true,
           isSupporter: true,
+          isOwner: true,
         },
       })
       entry = { at: now, data }
