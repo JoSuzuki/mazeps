@@ -12,7 +12,9 @@ export async function action({ params, context, request }: Route.ActionArgs) {
   const userId = Number(context.currentUser.id)
 
   if (!Number.isInteger(userId) || userId <= 0) {
-    const session = await sessionStorage.getSession(request.headers.get('cookie'))
+    const session = await sessionStorage.getSession(
+      request.headers.get('cookie'),
+    )
     return redirect('/login', {
       headers: {
         'Set-Cookie': await sessionStorage.destroySession(session),
@@ -26,7 +28,9 @@ export async function action({ params, context, request }: Route.ActionArgs) {
     select: { id: true },
   })
   if (!userExists) {
-    const session = await sessionStorage.getSession(request.headers.get('cookie'))
+    const session = await sessionStorage.getSession(
+      request.headers.get('cookie'),
+    )
     return redirect('/login', {
       headers: {
         'Set-Cookie': await sessionStorage.destroySession(session),
@@ -72,7 +76,9 @@ export async function action({ params, context, request }: Route.ActionArgs) {
 
   if (event.type === 'TOURNAMENT' && event.tournament) {
     await context.prisma.tournamentPlayer.upsert({
-      where: { tournamentId_userId: { tournamentId: event.tournament.id, userId } },
+      where: {
+        tournamentId_userId: { tournamentId: event.tournament.id, userId },
+      },
       update: {},
       create: { tournamentId: event.tournament.id, userId },
     })

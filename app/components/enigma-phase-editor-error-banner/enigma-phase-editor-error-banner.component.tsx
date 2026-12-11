@@ -45,13 +45,13 @@ export default function EnigmaPhaseEditorErrorBanner({
     <div
       ref={ref}
       tabIndex={-1}
-      className="mb-6 scroll-mt-6 outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="focus-visible:ring-error focus-visible:ring-offset-background mb-6 scroll-mt-6 outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
       role="alert"
       aria-live="assertive"
     >
-      <div className="flex gap-4 rounded-xl border-2 border-error bg-error/10 px-5 py-4 shadow-[0_0_0_1px_rgba(220,38,38,0.15),0_12px_40px_-12px_rgba(185,28,28,0.45)] dark:shadow-[0_0_0_1px_rgba(248,113,113,0.2),0_12px_40px_-12px_rgba(0,0,0,0.5)]">
-        <AlertOctagonIcon className="mt-0.5 h-7 w-7 shrink-0 text-error" />
-        <p className="min-w-0 text-base leading-snug font-semibold text-error">
+      <div className="border-error bg-error/10 flex gap-4 rounded-xl border-2 px-5 py-4 shadow-[0_0_0_1px_rgba(220,38,38,0.15),0_12px_40px_-12px_rgba(185,28,28,0.45)] dark:shadow-[0_0_0_1px_rgba(248,113,113,0.2),0_12px_40px_-12px_rgba(0,0,0,0.5)]">
+        <AlertOctagonIcon className="text-error mt-0.5 h-7 w-7 shrink-0" />
+        <p className="text-error min-w-0 text-base leading-snug font-semibold">
           {message}
         </p>
       </div>

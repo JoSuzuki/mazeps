@@ -33,10 +33,10 @@ const RadioGroup = ({
 }: RadioGroupProps): React.ReactElement => {
   return (
     <fieldset className="min-w-0 border-0 p-0">
-      <legend className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+      <legend className="text-foreground/60 mb-2 text-xs font-semibold tracking-[0.2em] uppercase">
         {label}
         {required ? (
-          <span className="ml-0.5 text-error" aria-hidden>
+          <span className="text-error ml-0.5" aria-hidden>
             *
           </span>
         ) : null}

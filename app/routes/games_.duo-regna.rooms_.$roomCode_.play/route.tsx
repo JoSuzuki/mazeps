@@ -14,7 +14,9 @@ export const loader = async ({ context, params }: Route.LoaderArgs) => {
     where: { roomCode: params.roomCode },
     include: {
       players: {
-        include: { user: { select: { id: true, nickname: true, isSupporter: true } } },
+        include: {
+          user: { select: { id: true, nickname: true, isSupporter: true } },
+        },
       },
     },
   })
@@ -27,7 +29,9 @@ export const loader = async ({ context, params }: Route.LoaderArgs) => {
     return redirect(`/games/duo-regna/rooms/${params.roomCode}`)
   }
 
-  const gs = normalizeDuoRegnaState(room.gameState as unknown as DuoRegnaGameState)
+  const gs = normalizeDuoRegnaState(
+    room.gameState as unknown as DuoRegnaGameState,
+  )
   if (
     room.status === DuoRegnaRoomStatus.PLAYING &&
     (!gs?.hands?.[0] || !gs?.hands?.[1])
@@ -55,7 +59,11 @@ export const loader = async ({ context, params }: Route.LoaderArgs) => {
   }
 }
 
-export const action = async ({ context, request, params }: Route.ActionArgs) => {
+export const action = async ({
+  context,
+  request,
+  params,
+}: Route.ActionArgs) => {
   if (!context.currentUser) return redirect('/login')
 
   const formData = await request.formData()

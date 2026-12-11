@@ -4,7 +4,8 @@ const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
   : null
 
-const FROM_EMAIL = process.env.RESEND_FROM_EMAIL ?? 'Mazeps <onboarding@resend.dev>'
+const FROM_EMAIL =
+  process.env.RESEND_FROM_EMAIL ?? 'Mazeps <onboarding@resend.dev>'
 
 export async function sendPasswordResetEmail(
   to: string,
@@ -45,12 +46,13 @@ export async function sendPasswordResetEmail(
       return { success: true }
     }
     const errMsg = String(
-      (error as { message?: string })?.message ?? (error as { error?: string })?.error ?? '',
+      (error as { message?: string })?.message ??
+        (error as { error?: string })?.error ??
+        '',
     )
-    const msg =
-      /domain|verified|recipient|sandbox/i.test(errMsg)
-        ? 'Domínio de email não verificado. Adicione e verifique seu domínio no Resend (resend.com/domains) para enviar a qualquer destinatário.'
-        : 'Falha ao enviar email. Tente novamente.'
+    const msg = /domain|verified|recipient|sandbox/i.test(errMsg)
+      ? 'Domínio de email não verificado. Adicione e verifique seu domínio no Resend (resend.com/domains) para enviar a qualquer destinatário.'
+      : 'Falha ao enviar email. Tente novamente.'
     return { success: false, error: msg }
   }
 

@@ -60,9 +60,7 @@ export async function loadProfilePageData(
   if (!user) return null
 
   const championTrophies = eventParticipants
-    .filter(
-      (ep) => ep.isChampion && ep.event.type === EventType.GENERAL,
-    )
+    .filter((ep) => ep.isChampion && ep.event.type === EventType.GENERAL)
     .map((ep) => ({
       key: ep.id,
       event: {
@@ -99,9 +97,7 @@ export async function loadProfilePageData(
   const certificates = certificateAwards
     .map((a) => {
       const imageUrl =
-        a.awardImageUrl?.trim() ||
-        a.phase.certificateImageUrl?.trim() ||
-        ''
+        a.awardImageUrl?.trim() || a.phase.certificateImageUrl?.trim() || ''
       const title =
         a.awardTitle?.trim() ||
         a.phase.certificateTitle?.trim() ||

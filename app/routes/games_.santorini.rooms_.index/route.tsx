@@ -12,7 +12,16 @@ const ICON_CLASS = 'h-5 w-5 shrink-0 text-foreground/50'
 
 function UsersIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
       <circle cx="9" cy="7" r="4" />
       <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
@@ -23,7 +32,16 @@ function UsersIcon() {
 
 function PlusIcon() {
   return (
-    <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="h-4 w-4"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M5 12h14" />
       <path d="M12 5v14" />
     </svg>
@@ -32,7 +50,16 @@ function PlusIcon() {
 
 function HashIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M4 9h16" />
       <path d="M4 15h16" />
       <path d="M10 3 8 21" />
@@ -43,7 +70,16 @@ function HashIcon() {
 
 function UserIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
       <circle cx="12" cy="7" r="4" />
     </svg>
@@ -52,7 +88,16 @@ function UserIcon() {
 
 function ChevronRightIcon() {
   return (
-    <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="h-4 w-4"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="m9 18 6-6-6-6" />
     </svg>
   )
@@ -134,7 +179,7 @@ export default function Route({
         {/* Header */}
         <header className="mb-8">
           <h1 className="font-brand text-2xl tracking-wide">Salas</h1>
-          <p className="mt-1 text-sm uppercase tracking-[0.2em] text-foreground/50">
+          <p className="text-foreground/50 mt-1 text-sm tracking-[0.2em] uppercase">
             Crie uma sala ou entre em uma existente
           </p>
         </header>
@@ -157,16 +202,16 @@ export default function Route({
 
         {/* Erro */}
         {actionData?.error && (
-          <div className="mb-6 rounded-xl border border-error/30 bg-error/10 px-4 py-3 text-sm text-error">
+          <div className="border-error/30 bg-error/10 text-error mb-6 rounded-xl border px-4 py-3 text-sm">
             {actionData.error}
           </div>
         )}
 
         {/* Lista de salas */}
-        <section className="overflow-hidden rounded-2xl border border-foreground/10 bg-background/60 shadow-sm">
-          <div className="flex items-center gap-2 border-b border-foreground/10 bg-foreground/5 px-6 py-4">
+        <section className="border-foreground/10 bg-background/60 overflow-hidden rounded-2xl border shadow-sm">
+          <div className="border-foreground/10 bg-foreground/5 flex items-center gap-2 border-b px-6 py-4">
             <UsersIcon />
-            <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <h2 className="text-foreground/60 text-xs font-semibold tracking-[0.2em] uppercase">
               Salas disponíveis ({rooms.length})
             </h2>
           </div>
@@ -174,15 +219,15 @@ export default function Route({
             {rooms.length === 0 ? (
               <div className="px-6 py-12 text-center">
                 <UsersIcon className="mx-auto mb-3 opacity-40" />
-                <p className="text-sm text-foreground/50">
+                <p className="text-foreground/50 text-sm">
                   Nenhuma sala criada ainda.
                 </p>
-                <p className="mt-1 text-sm text-foreground/40">
+                <p className="text-foreground/40 mt-1 text-sm">
                   Crie a primeira sala acima.
                 </p>
               </div>
             ) : (
-              <ul className="divide-y divide-foreground/10">
+              <ul className="divide-foreground/10 divide-y">
                 {rooms.map((room) => (
                   <li key={room.id}>
                     <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -192,13 +237,13 @@ export default function Route({
                           <span className="font-mono text-sm font-semibold">
                             {room.roomCode}
                           </span>
-                          <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-xs font-medium">
+                          <span className="bg-foreground/10 rounded-full px-2 py-0.5 text-xs font-medium">
                             {room.players.length}/2
                           </span>
                         </div>
                         <div className="flex items-center gap-2 pl-7">
                           <UserIcon />
-                          <span className="text-sm text-foreground/60">
+                          <span className="text-foreground/60 text-sm">
                             <SupporterNameDisplay
                               name={`@${room.creator.nickname}`}
                               isSupporter={room.creator.isSupporter}
@@ -208,10 +253,14 @@ export default function Route({
                         </div>
                       </div>
                       <Form method="post" className="shrink-0">
-                        <input type="hidden" name="roomCode" value={room.roomCode} />
+                        <input
+                          type="hidden"
+                          name="roomCode"
+                          value={room.roomCode}
+                        />
                         <Button
                           type="submit"
-                          className="flex w-full items-center justify-center gap-2 bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary sm:w-auto"
+                          className="bg-primary text-on-primary flex w-full items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold sm:w-auto"
                         >
                           Entrar
                           <ChevronRightIcon />

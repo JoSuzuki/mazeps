@@ -32,7 +32,10 @@ export const meta = ({}: Route.MetaArgs) => {
   return [{ title: 'Mazeps - Login' }]
 }
 
-export default function Route({ loaderData, actionData }: Route.ComponentProps) {
+export default function Route({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
   return (
     <>
       <BackButtonPortal to="/" />
@@ -67,7 +70,7 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
           {loaderData?.resetSuccess ? (
             <>
               <Spacer size="sm" />
-              <div className="rounded-lg border border-success/30 bg-success/10 px-4 py-3 text-sm text-success">
+              <div className="border-success/30 bg-success/10 text-success rounded-lg border px-4 py-3 text-sm">
                 Senha redefinida com sucesso! Faça login com sua nova senha.
               </div>
             </>
@@ -75,7 +78,7 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
           {loaderData?.expired ? (
             <>
               <Spacer size="sm" />
-              <div className="rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
+              <div className="border-warning/30 bg-warning/10 text-warning rounded-lg border px-4 py-3 text-sm">
                 O link de redefinição expirou. Solicite um novo.
               </div>
             </>

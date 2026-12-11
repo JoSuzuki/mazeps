@@ -21,7 +21,11 @@ export const enigmaUnlockCookie = createCookie('enigma_unlock', {
 
 type UnlockMap = Record<string, string>
 
-function makeUnlockToken(slug: string, enigmaId: number, passwordHash: string): string {
+function makeUnlockToken(
+  slug: string,
+  enigmaId: number,
+  passwordHash: string,
+): string {
   const h = createHmac('sha256', `${COOKIE_SECRET}:${passwordHash}`)
   h.update(`${slug}:${enigmaId}`)
   return h.digest('hex')
@@ -31,7 +35,9 @@ export function defaultEntrancePasswordPrompt(): string {
   return DEFAULT_ENIGMA_ENTRANCE_PROMPT
 }
 
-export function resolveEntrancePrompt(enigma: Pick<Enigma, 'entrancePasswordPrompt'>): string {
+export function resolveEntrancePrompt(
+  enigma: Pick<Enigma, 'entrancePasswordPrompt'>,
+): string {
   const t = enigma.entrancePasswordPrompt?.trim()
   return t && t.length > 0 ? t : DEFAULT_ENIGMA_ENTRANCE_PROMPT
 }
@@ -43,7 +49,9 @@ export function enigmaRequiresEntrancePassword(
 }
 
 /** ADMIN e STAFF entram sem senha (alinha com outras áreas internas do site). */
-export function userBypassesEnigmaPasswordGate(role: string | undefined): boolean {
+export function userBypassesEnigmaPasswordGate(
+  role: string | undefined,
+): boolean {
   if (role == null || role === '') return false
   const r = String(role).trim().toUpperCase()
   return r === Role.ADMIN || r === Role.STAFF
@@ -69,7 +77,10 @@ export function verifyEnigmaUnlockFromMap(
   const expected = makeUnlockToken(slug, enigmaId, passwordHash)
   if (token.length !== expected.length) return false
   try {
-    return timingSafeEqual(Buffer.from(token, 'utf8'), Buffer.from(expected, 'utf8'))
+    return timingSafeEqual(
+      Buffer.from(token, 'utf8'),
+      Buffer.from(expected, 'utf8'),
+    )
   } catch {
     return false
   }
@@ -109,7 +120,12 @@ export async function hasEnigmaPlayAccess(
   if (userBypassesEnigmaPasswordGate(userRole)) return true
 
   const map = await parseEnigmaUnlockMap(request)
-  return verifyEnigmaUnlockFromMap(map, enigma.slug, enigma.id, enigma.entrancePasswordHash)
+  return verifyEnigmaUnlockFromMap(
+    map,
+    enigma.slug,
+    enigma.id,
+    enigma.entrancePasswordHash,
+  )
 }
 
 export async function setEnigmaUnlockCookieHeader(
@@ -119,12 +135,18 @@ export async function setEnigmaUnlockCookieHeader(
   passwordHash: string,
 ): Promise<string> {
   const prev = await parseEnigmaUnlockMap(request)
-  const next: UnlockMap = { ...(prev ?? {}), [slug]: makeUnlockToken(slug, enigmaId, passwordHash) }
+  const next: UnlockMap = {
+    ...(prev ?? {}),
+    [slug]: makeUnlockToken(slug, enigmaId, passwordHash),
+  }
   return enigmaUnlockCookie.serialize(next)
 }
 
 /** Evita open redirect: só caminhos sob este enigma. */
-export function safeEnigmaInternalPath(slug: string, next: string | null): string {
+export function safeEnigmaInternalPath(
+  slug: string,
+  next: string | null,
+): string {
   const base = `/enigmas/${slug}`
   if (!next || typeof next !== 'string' || !next.startsWith('/')) {
     return `${base}/entrada`

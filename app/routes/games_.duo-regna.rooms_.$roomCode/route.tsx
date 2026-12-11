@@ -20,7 +20,9 @@ export const loader = async ({ context, params }: Route.LoaderArgs) => {
     },
     include: {
       players: {
-        include: { user: { select: { id: true, nickname: true, isSupporter: true } } },
+        include: {
+          user: { select: { id: true, nickname: true, isSupporter: true } },
+        },
       },
     },
   })
@@ -36,7 +38,11 @@ export const loader = async ({ context, params }: Route.LoaderArgs) => {
   return { currentUser, room }
 }
 
-export default function Route({ loaderData, actionData, params }: Route.ComponentProps) {
+export default function Route({
+  loaderData,
+  actionData,
+  params,
+}: Route.ComponentProps) {
   const socket = useSocket()
   const navigate = useNavigate()
   const revalidator = useRevalidator()
@@ -76,11 +82,15 @@ export default function Route({ loaderData, actionData, params }: Route.Componen
   return (
     <div className="p-4">
       <h2 className="flex justify-center text-lg">Jogadores</h2>
-      <p className="mt-1 text-center text-xs text-foreground/50">
+      <p className="text-foreground/50 mt-1 text-center text-xs">
         Verde (criador) · Vermelho (convidado)
       </p>
       <Spacer size="md" />
-      {actionData?.error && <div className="mb-2 text-center text-sm text-error">{actionData.error}</div>}
+      {actionData?.error && (
+        <div className="text-error mb-2 text-center text-sm">
+          {actionData.error}
+        </div>
+      )}
       <Table<(typeof loaderData.room.players)[number]>
         emptyState="Nenhum jogador"
         data={loaderData.room.players}
@@ -119,7 +129,7 @@ export default function Route({ loaderData, actionData, params }: Route.Componen
       {loaderData.room.status === DuoRegnaRoomStatus.FINISHED && (
         <>
           <Spacer size="md" />
-          <p className="text-center text-sm text-foreground/70">
+          <p className="text-foreground/70 text-center text-sm">
             A partida terminou. Prepara a mesa para jogar outra vez.
           </p>
           <Spacer size="sm" />
@@ -130,18 +140,19 @@ export default function Route({ loaderData, actionData, params }: Route.Componen
           </Form>
         </>
       )}
-      {loaderData.room.players.length === 2 && loaderData.room.status === DuoRegnaRoomStatus.WAITING && (
-        <>
-          <Spacer size="md" />
-          <Form className="flex justify-center" method="post">
-            <input type="hidden" name="intent" value="start" />
-            <input type="hidden" name="roomId" value={loaderData.room.id} />
-            <Button type="submit">Iniciar partida</Button>
-          </Form>
-        </>
-      )}
+      {loaderData.room.players.length === 2 &&
+        loaderData.room.status === DuoRegnaRoomStatus.WAITING && (
+          <>
+            <Spacer size="md" />
+            <Form className="flex justify-center" method="post">
+              <input type="hidden" name="intent" value="start" />
+              <input type="hidden" name="roomId" value={loaderData.room.id} />
+              <Button type="submit">Iniciar partida</Button>
+            </Form>
+          </>
+        )}
       {loaderData.room.players.length === 1 && (
-        <p className="mt-4 text-center text-sm text-foreground/50">
+        <p className="text-foreground/50 mt-4 text-center text-sm">
           Aguardando outro jogador entrar na sala…
         </p>
       )}
@@ -149,7 +160,11 @@ export default function Route({ loaderData, actionData, params }: Route.Componen
   )
 }
 
-export const action = async ({ context, request, params }: Route.ActionArgs) => {
+export const action = async ({
+  context,
+  request,
+  params,
+}: Route.ActionArgs) => {
   if (!context.currentUser) return redirect('/login')
   const formData = await request.formData()
   const intent = formData.get('intent')

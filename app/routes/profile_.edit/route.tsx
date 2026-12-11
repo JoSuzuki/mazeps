@@ -52,7 +52,10 @@ function getInitials(name: string) {
     .toUpperCase()
 }
 
-export default function Route({ loaderData, actionData }: Route.ComponentProps) {
+export default function Route({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
   const { currentUser, hasPassword, avatarDisplayUrl } = loaderData
   const [avatarError, setAvatarError] = useState(false)
 
@@ -63,30 +66,30 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
         <div className="mx-auto max-w-4xl px-6 py-10">
           <header className="mb-10">
             <h1 className="font-brand text-3xl tracking-wide">Editar perfil</h1>
-            <p className="mt-2 text-foreground/70">
+            <p className="text-foreground/70 mt-2">
               Atualize suas informações pessoais.
             </p>
           </header>
 
           <Form method="post" className="space-y-8">
             {actionData?.error && (
-              <div className="rounded-lg border border-error/30 bg-error/10 px-4 py-3 text-sm text-error">
+              <div className="border-error/30 bg-error/10 text-error rounded-lg border px-4 py-3 text-sm">
                 {actionData.error}
               </div>
             )}
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
               {/* Dados */}
-              <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
+              <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
                 <div className="flex items-center gap-4 pb-5">
                   {avatarError ? (
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-foreground/20 bg-foreground/5 text-xl font-semibold">
+                    <div className="border-foreground/20 bg-foreground/5 flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 text-xl font-semibold">
                       {getInitials(currentUser.name)}
                     </div>
                   ) : (
                     <img
                       src={avatarDisplayUrl}
                       alt={`Avatar de ${currentUser.name}`}
-                      className="h-16 w-16 shrink-0 rounded-full border-2 border-foreground/20 object-cover"
+                      className="border-foreground/20 h-16 w-16 shrink-0 rounded-full border-2 object-cover"
                       referrerPolicy="no-referrer"
                       onError={() => setAvatarError(true)}
                     />
@@ -99,7 +102,7 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
                         nameClassName="font-medium"
                       />
                     </p>
-                    <p className="text-sm text-foreground/50">
+                    <p className="text-foreground/50 text-sm">
                       <SupporterNameDisplay
                         name={`@${currentUser.nickname}`}
                         isSupporter={currentUser.isSupporter}
@@ -108,7 +111,7 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
                     </p>
                   </div>
                 </div>
-                <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+                <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                   Dados
                 </h2>
                 <div className="space-y-5">
@@ -145,8 +148,9 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
                     defaultValue={currentUser.avatarUrl ?? ''}
                     placeholder="https://exemplo.com/sua-foto.jpg"
                   />
-                  <p className="text-sm text-foreground/50">
-                    Cole o link <strong>direto</strong> da imagem (ex: Imgur use i.imgur.com/xxx.jpg). Deixe em branco para Gravatar.
+                  <p className="text-foreground/50 text-sm">
+                    Cole o link <strong>direto</strong> da imagem (ex: Imgur use
+                    i.imgur.com/xxx.jpg). Deixe em branco para Gravatar.
                   </p>
                   <TextInput
                     id="instagram"
@@ -174,7 +178,9 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
                     required={false}
                     defaultValue={
                       currentUser.birthday
-                        ? new Date(currentUser.birthday).toISOString().slice(0, 10)
+                        ? new Date(currentUser.birthday)
+                            .toISOString()
+                            .slice(0, 10)
                         : ''
                     }
                   />
@@ -209,11 +215,11 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
               </section>
 
               {/* Senha */}
-              <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-                <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+              <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
+                <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                   {hasPassword ? 'Alterar senha' : 'Definir senha'}
                 </h2>
-                <p className="mb-4 text-sm text-foreground/60">
+                <p className="text-foreground/60 mb-4 text-sm">
                   {hasPassword
                     ? 'Deixe em branco para manter a senha atual.'
                     : 'Defina uma senha para fazer login com email e senha.'}
@@ -286,7 +292,8 @@ export async function action({ context, request }: Route.ActionArgs) {
   const ludopediaUrl = (formData.get('ludopediaUrl') as string)?.trim() || null
   const birthdayStr = (formData.get('birthday') as string)?.trim() || null
   const favoriteGame = (formData.get('favoriteGame') as string)?.trim() || null
-  const favoriteEvent = (formData.get('favoriteEvent') as string)?.trim() || null
+  const favoriteEvent =
+    (formData.get('favoriteEvent') as string)?.trim() || null
   const currentPassword = (formData.get('currentPassword') as string) || ''
   const newPassword = (formData.get('newPassword') as string) || ''
   const confirmPassword = (formData.get('confirmPassword') as string) || ''

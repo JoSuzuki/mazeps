@@ -3,7 +3,7 @@ import { type RefObject, useEffect, useRef } from 'react'
 const useOutsideClick = <T extends Element>(
   ref: RefObject<T | null>,
   callback: () => void,
-  isActive: boolean = true
+  isActive: boolean = true,
 ) => {
   const callbackRef = useRef(callback)
   callbackRef.current = callback

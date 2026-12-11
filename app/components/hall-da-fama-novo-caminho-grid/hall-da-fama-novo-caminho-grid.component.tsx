@@ -43,7 +43,7 @@ function NovoCaminhoPortrait({ entry }: { entry: HallDaFamaNovoCaminhoEntry }) {
       <div
         className={`hall-da-fama-champion-ring ${portraitSize} rounded-full p-[3px] shadow-[0_0_18px_rgba(242,142,122,0.45)]`}
       >
-        <div className="h-full w-full overflow-hidden rounded-full bg-background">
+        <div className="bg-background h-full w-full overflow-hidden rounded-full">
           {photo}
         </div>
       </div>
@@ -53,7 +53,7 @@ function NovoCaminhoPortrait({ entry }: { entry: HallDaFamaNovoCaminhoEntry }) {
       <div
         className={`hall-da-fama-flamingo-ring ${portraitSize} rounded-full p-[3px]`}
       >
-        <div className="h-full w-full overflow-hidden rounded-full bg-background">
+        <div className="bg-background h-full w-full overflow-hidden rounded-full">
           {photo}
         </div>
       </div>
@@ -77,7 +77,9 @@ function NovoCaminhoPortrait({ entry }: { entry: HallDaFamaNovoCaminhoEntry }) {
         {portraitFrame}
       </div>
 
-      <p className="max-w-full text-base font-semibold leading-snug">{entry.name}</p>
+      <p className="max-w-full text-base leading-snug font-semibold">
+        {entry.name}
+      </p>
     </li>
   )
 }
@@ -89,7 +91,7 @@ export default function HallDaFamaNovoCaminhoGrid({
 }) {
   if (entries.length === 0) {
     return (
-      <p className="text-center text-sm text-foreground/50">
+      <p className="text-foreground/50 text-center text-sm">
         Nenhum investigador cadastrado ainda.
       </p>
     )
@@ -98,7 +100,10 @@ export default function HallDaFamaNovoCaminhoGrid({
   return (
     <ul className="flex flex-wrap items-start justify-center gap-x-8 gap-y-10 sm:gap-x-10">
       {entries.map((entry) => (
-        <NovoCaminhoPortrait key={`${entry.name}-${entry.photo}`} entry={entry} />
+        <NovoCaminhoPortrait
+          key={`${entry.name}-${entry.photo}`}
+          entry={entry}
+        />
       ))}
     </ul>
   )

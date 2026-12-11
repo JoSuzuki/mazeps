@@ -2,7 +2,7 @@ import { type RefObject, useEffect } from 'react'
 
 const useTrapFocus = <T extends HTMLElement>(
   ref: RefObject<T | null>,
-  isActive: boolean = true
+  isActive: boolean = true,
 ) => {
   useEffect(() => {
     if (!isActive || !ref.current) return
@@ -10,7 +10,8 @@ const useTrapFocus = <T extends HTMLElement>(
     const element = ref.current
     const focusableSelector =
       'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    const focusableElements = element.querySelectorAll<HTMLElement>(focusableSelector)
+    const focusableElements =
+      element.querySelectorAll<HTMLElement>(focusableSelector)
     const firstElement = focusableElements[0]
     const lastElement = focusableElements[focusableElements.length - 1]
 

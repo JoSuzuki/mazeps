@@ -32,7 +32,7 @@ export default function EnigmaJourneyInterlude({
         <Center>
           <div className="relative z-10 mx-auto max-w-lg px-6 text-center">
             <h1
-              className="text-balance font-brand text-2xl font-semibold tracking-wide text-foreground/90 sm:text-3xl md:text-4xl"
+              className="font-brand text-foreground/90 text-2xl font-semibold tracking-wide text-balance sm:text-3xl md:text-4xl"
               style={{ animation: 'enigma-fade 0.9s ease-out both' }}
             >
               Você chegou até aqui, mas este não é o fim...
@@ -40,7 +40,7 @@ export default function EnigmaJourneyInterlude({
             <Spacer size="md" />
             {customBody?.trim() ? (
               <p
-                className="whitespace-pre-line text-lg leading-relaxed text-foreground/70"
+                className="text-foreground/70 text-lg leading-relaxed whitespace-pre-line"
                 style={{ animation: 'enigma-fade 0.9s ease-out 0.3s both' }}
               >
                 {customBody.trim()}
@@ -48,18 +48,23 @@ export default function EnigmaJourneyInterlude({
             ) : (
               <>
                 <p
-                  className="text-lg leading-relaxed text-foreground/70"
+                  className="text-foreground/70 text-lg leading-relaxed"
                   style={{ animation: 'enigma-fade 0.9s ease-out 0.3s both' }}
                 >
-                  Algo em ti desvendou o trecho que estava ao alcance de todos em{' '}
-                  <strong className="font-medium text-foreground/85">{enigmaName}</strong>.
+                  Algo em ti desvendou o trecho que estava ao alcance de todos
+                  em{' '}
+                  <strong className="text-foreground/85 font-medium">
+                    {enigmaName}
+                  </strong>
+                  .
                 </p>
                 <Spacer size="sm" />
                 <p
-                  className="text-base leading-relaxed text-foreground/55"
+                  className="text-foreground/55 text-base leading-relaxed"
                   style={{ animation: 'enigma-fade 0.9s ease-out 0.45s both' }}
                 >
-                  Ainda há caminhos por abrir. Esta jornada não terminou — volta mais tarde.
+                  Ainda há caminhos por abrir. Esta jornada não terminou — volta
+                  mais tarde.
                 </p>
               </>
             )}
@@ -67,7 +72,7 @@ export default function EnigmaJourneyInterlude({
             <Link
               to="/enigmas"
               viewTransition
-              className="inline-flex items-center gap-2 rounded-xl border border-foreground/25 bg-foreground/[0.04] px-6 py-3 text-sm font-medium text-foreground/80 transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+              className="border-foreground/25 bg-foreground/[0.04] text-foreground/80 hover:border-primary/40 hover:bg-primary/10 hover:text-primary inline-flex items-center gap-2 rounded-xl border px-6 py-3 text-sm font-medium transition-colors"
               style={{ animation: 'enigma-fade 0.9s ease-out 0.55s both' }}
             >
               ← Voltar aos enigmas

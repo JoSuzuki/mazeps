@@ -63,8 +63,10 @@ export default function Route({ loaderData }: Route.ComponentProps) {
       <Center>
         <div className="mx-auto max-w-xl px-6 py-10">
           <header className="mb-10">
-            <h1 className="font-brand text-3xl tracking-wide">Editar usuário</h1>
-            <p className="mt-2 text-foreground/70">
+            <h1 className="font-brand text-3xl tracking-wide">
+              Editar usuário
+            </h1>
+            <p className="text-foreground/70 mt-2">
               Atualize as informações de{' '}
               <SupporterNameDisplay
                 name={user.name}
@@ -77,12 +79,12 @@ export default function Route({ loaderData }: Route.ComponentProps) {
 
           <Form method="post" className="space-y-8">
             {/* Dados básicos */}
-            <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
+              <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                 Dados
               </h2>
               <div className="flex items-center gap-4 pb-5">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-foreground/20 bg-foreground/5 text-xl font-semibold">
+                <div className="border-foreground/20 bg-foreground/5 flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 text-xl font-semibold">
                   {getInitials(user.name)}
                 </div>
                 <div>
@@ -93,7 +95,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                       nameClassName="font-medium"
                     />
                   </p>
-                  <p className="text-sm text-foreground/50">
+                  <p className="text-foreground/50 text-sm">
                     <SupporterNameDisplay
                       name={`@${user.nickname}`}
                       isSupporter={user.isSupporter}
@@ -132,8 +134,8 @@ export default function Route({ loaderData }: Route.ComponentProps) {
 
             {/* Permissões (apenas ADMIN) */}
             {isAdmin && (
-              <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-                <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+              <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
+                <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                   Permissões
                 </h2>
                 <div className="space-y-5">
@@ -162,12 +164,14 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                             className="sr-only"
                             defaultChecked={user.role === opt.value}
                           />
-                          <span className="text-sm font-medium">{opt.label}</span>
+                          <span className="text-sm font-medium">
+                            {opt.label}
+                          </span>
                         </label>
                       ))}
                     </div>
                   </div>
-                  <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-foreground/10 px-4 py-3 transition-colors hover:bg-foreground/5">
+                  <label className="border-foreground/10 hover:bg-foreground/5 flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors">
                     <ThemedCheckbox
                       name="isCritic"
                       value="on"
@@ -177,7 +181,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                       Crítico (pode escrever e publicar no Prêmio BEPIS)
                     </span>
                   </label>
-                  <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-foreground/10 px-4 py-3 transition-colors hover:bg-foreground/5">
+                  <label className="border-foreground/10 hover:bg-foreground/5 flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors">
                     <ThemedCheckbox
                       name="isSupporter"
                       value="on"
@@ -192,11 +196,11 @@ export default function Route({ loaderData }: Route.ComponentProps) {
             )}
 
             {isAdmin && (
-              <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-                <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+              <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
+                <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                   E-mail com novidades
                 </h2>
-                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-foreground/10 px-4 py-3 transition-colors hover:bg-foreground/5">
+                <label className="border-foreground/10 hover:bg-foreground/5 flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors">
                   <ThemedCheckbox
                     name="newsletterSubscribed"
                     value="on"
@@ -211,12 +215,13 @@ export default function Route({ loaderData }: Route.ComponentProps) {
 
             {/* Excluir usuário (apenas ADMIN, não pode excluir a si mesmo) */}
             {canDeleteUser && (
-              <section className="rounded-2xl border border-error/30 bg-error/10 p-6 shadow-sm">
-                <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-error">
+              <section className="border-error/30 bg-error/10 rounded-2xl border p-6 shadow-sm">
+                <h2 className="text-error mb-2 text-xs font-semibold tracking-[0.2em] uppercase">
                   Zona de perigo
                 </h2>
-                <p className="mb-4 text-sm text-error">
-                  Excluir este usuário é irreversível. Todos os dados associados serão removidos.
+                <p className="text-error mb-4 text-sm">
+                  Excluir este usuário é irreversível. Todos os dados associados
+                  serão removidos.
                 </p>
                 <Button
                   type="button"
@@ -260,17 +265,17 @@ export default function Route({ loaderData }: Route.ComponentProps) {
           {/* Modal de confirmação de exclusão */}
           {showDeleteModal && canDeleteUser && (
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4"
+              className="bg-background/80 fixed inset-0 z-50 flex items-center justify-center p-4"
               onClick={() => setShowDeleteModal(false)}
             >
               <div
-                className="max-w-md rounded-2xl border border-foreground/10 bg-background p-6 shadow-xl"
+                className="border-foreground/10 bg-background max-w-md rounded-2xl border p-6 shadow-xl"
                 onClick={(e) => e.stopPropagation()}
               >
-                <h3 className="font-brand text-xl text-error">
+                <h3 className="font-brand text-error text-xl">
                   Excluir usuário?
                 </h3>
-                <p className="mt-3 text-foreground/80">
+                <p className="text-foreground/80 mt-3">
                   Esta ação é irreversível. Para confirmar, digite{' '}
                   <strong className="font-mono">{CONFIRM_DELETE_TEXT}</strong>{' '}
                   abaixo:
@@ -287,7 +292,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                     value={deleteConfirmText}
                     onChange={(e) => setDeleteConfirmText(e.target.value)}
                     placeholder={CONFIRM_DELETE_TEXT}
-                    className="w-full rounded-xl border border-foreground/20 bg-background px-4 py-3 font-mono uppercase placeholder:normal-case placeholder:text-foreground/40 focus:border-error focus:outline-none focus:ring-2 focus:ring-error/20"
+                    className="border-foreground/20 bg-background placeholder:text-foreground/40 focus:border-error focus:ring-error/20 w-full rounded-xl border px-4 py-3 font-mono uppercase placeholder:normal-case focus:ring-2 focus:outline-none"
                     autoComplete="off"
                   />
                   <div className="flex gap-3">
@@ -302,7 +307,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                     <Button
                       type="submit"
                       disabled={deleteConfirmText !== CONFIRM_DELETE_TEXT}
-                      className="flex-1 bg-error text-on-error hover:bg-error/90 disabled:opacity-50 disabled:hover:bg-error/90"
+                      className="bg-error text-on-error hover:bg-error/90 disabled:hover:bg-error/90 flex-1 disabled:opacity-50"
                     >
                       Excluir
                     </Button>
@@ -335,7 +340,9 @@ export async function action({ context, request, params }: Route.ActionArgs) {
     if (context.currentUser.id === userId) {
       return data({ error: 'Você não pode excluir sua própria conta' })
     }
-    const confirmDelete = (formData.get('confirmDelete') as string)?.trim().toUpperCase()
+    const confirmDelete = (formData.get('confirmDelete') as string)
+      ?.trim()
+      .toUpperCase()
     if (confirmDelete !== CONFIRM_DELETE_TEXT) {
       return data({
         error: `Digite ${CONFIRM_DELETE_TEXT} para confirmar a exclusão`,

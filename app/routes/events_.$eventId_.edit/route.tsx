@@ -66,20 +66,20 @@ export default function Route({
         <div className="mx-auto max-w-xl px-6 py-10">
           <header className="mb-10">
             <h1 className="font-brand text-3xl tracking-wide">Editar evento</h1>
-            <p className="mt-2 text-foreground/70">
+            <p className="text-foreground/70 mt-2">
               Atualize as informações de {event.name}.
             </p>
           </header>
 
           <Form method="post" className="space-y-8">
             {actionData && 'error' in actionData && actionData.error && (
-              <p className="rounded-xl border border-error/30 bg-error/10 px-4 py-3 text-sm text-error">
+              <p className="border-error/30 bg-error/10 text-error rounded-xl border px-4 py-3 text-sm">
                 {actionData.error}
               </p>
             )}
             {/* Dados básicos */}
-            <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
+              <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                 Dados básicos
               </h2>
               <div className="space-y-5">
@@ -98,7 +98,7 @@ export default function Route({
                   <textarea
                     id="description"
                     name="description"
-                    className="mt-1 w-full rounded-xl border border-foreground/20 bg-background px-4 py-3 text-base transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="border-foreground/20 bg-background focus:border-primary focus:ring-primary/20 mt-1 w-full rounded-xl border px-4 py-3 text-base transition-colors focus:ring-2 focus:outline-none"
                     rows={4}
                     placeholder="Descreva o evento..."
                     defaultValue={event.description ?? ''}
@@ -116,8 +116,8 @@ export default function Route({
             </section>
 
             {/* Badge */}
-            <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
+              <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                 Badge
               </h2>
               <div className="flex flex-wrap gap-4">
@@ -136,14 +136,14 @@ export default function Route({
                     checked={selectedBadge === null}
                     onChange={() => setSelectedBadge(null)}
                   />
-                  <span className="text-xs text-foreground/50">Nenhum</span>
+                  <span className="text-foreground/50 text-xs">Nenhum</span>
                 </label>
                 {badgeOptions.map((badge) => (
                   <label
                     key={badge.path}
                     className={`flex h-20 w-20 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 transition-all ${
                       selectedBadge === badge.path
-                        ? 'border-primary bg-primary/10 ring-2 ring-primary/30'
+                        ? 'border-primary bg-primary/10 ring-primary/30 ring-2'
                         : 'border-foreground/10 hover:border-foreground/20'
                     }`}
                   >
@@ -174,17 +174,17 @@ export default function Route({
                   defaultValue={badgeImgurDefault}
                   placeholder="https://i.imgur.com/…"
                 />
-                <p className="text-xs text-foreground/50">
-                  Para uma imagem própria, publique no Imgur e cole aqui um URL https. Tem prioridade
-                  sobre a badge selecionada acima.
+                <p className="text-foreground/50 text-xs">
+                  Para uma imagem própria, publique no Imgur e cole aqui um URL
+                  https. Tem prioridade sobre a badge selecionada acima.
                 </p>
               </div>
             </section>
 
             {/* Status (apenas ADMIN) */}
             {canChangeStatus ? (
-              <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-                <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+              <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
+                <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                   Status
                 </h2>
                 <div className="flex flex-wrap gap-3">
@@ -194,7 +194,11 @@ export default function Route({
                       label: 'Secreto',
                       desc: 'Só admins veem',
                     },
-                    { value: EventStatus.EM_BREVE, label: 'Em breve', desc: 'Na home, sem check-in' },
+                    {
+                      value: EventStatus.EM_BREVE,
+                      label: 'Em breve',
+                      desc: 'Na home, sem check-in',
+                    },
                     {
                       value: EventStatus.ABERTO,
                       label: 'Aberto',
@@ -223,7 +227,7 @@ export default function Route({
                         onChange={() => setSelectedStatus(opt.value)}
                       />
                       <span className="font-medium">{opt.label}</span>
-                      <span className="mt-0.5 text-xs text-foreground/50">
+                      <span className="text-foreground/50 mt-0.5 text-xs">
                         {opt.desc}
                       </span>
                     </label>
@@ -252,13 +256,14 @@ export default function Route({
 
           {/* Excluir evento (apenas ADMIN) */}
           {isAdmin && (
-            <section className="mt-12 rounded-2xl border border-error/30 bg-error/10 p-6">
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-error">
+            <section className="border-error/30 bg-error/10 mt-12 rounded-2xl border p-6">
+              <h2 className="text-error mb-2 text-xs font-semibold tracking-[0.2em] uppercase">
                 Zona de perigo
               </h2>
-              <p className="mb-4 text-sm text-error/90">
-                Excluir um evento remove todos os participantes e, se for torneio,
-                todo o histórico de partidas. Esta ação não pode ser desfeita.
+              <p className="text-error/90 mb-4 text-sm">
+                Excluir um evento remove todos os participantes e, se for
+                torneio, todo o histórico de partidas. Esta ação não pode ser
+                desfeita.
               </p>
               <Button
                 type="button"
@@ -273,17 +278,18 @@ export default function Route({
           {/* Modal de confirmação */}
           {showDeleteConfirm && (
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4"
+              className="bg-background/80 fixed inset-0 z-50 flex items-center justify-center p-4"
               onClick={() => setShowDeleteConfirm(false)}
             >
               <div
-                className="max-w-md rounded-2xl border border-foreground/10 bg-background p-6 shadow-xl"
+                className="border-foreground/10 bg-background max-w-md rounded-2xl border p-6 shadow-xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 <h3 className="font-brand text-xl">Excluir evento?</h3>
-                <p className="mt-3 text-foreground/80">
+                <p className="text-foreground/80 mt-3">
                   Tem certeza que deseja excluir <strong>{event.name}</strong>?
-                  Todos os participantes e dados serão removidos permanentemente.
+                  Todos os participantes e dados serão removidos
+                  permanentemente.
                 </p>
                 <div className="mt-6 flex gap-3">
                   <Button
@@ -302,7 +308,7 @@ export default function Route({
                     <input type="hidden" name="intent" value="delete" />
                     <Button
                       type="submit"
-                      className="w-full bg-error text-on-error hover:bg-error/90"
+                      className="bg-error text-on-error hover:bg-error/90 w-full"
                     >
                       Sim, excluir
                     </Button>

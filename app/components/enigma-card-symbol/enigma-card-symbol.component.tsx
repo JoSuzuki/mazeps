@@ -3,7 +3,9 @@ import { EnigmaCardSymbol as EnigmaCardSymbolValues } from '~/generated/prisma/e
 
 const ALL_SYMBOLS = Object.values(EnigmaCardSymbolValues)
 
-export function parseEnigmaCardSymbol(raw: string | null | undefined): EnigmaCardSymbol {
+export function parseEnigmaCardSymbol(
+  raw: string | null | undefined,
+): EnigmaCardSymbol {
   if (raw != null && ALL_SYMBOLS.includes(raw as EnigmaCardSymbol)) {
     return raw as EnigmaCardSymbol
   }
@@ -27,7 +29,9 @@ export const ENIGMA_CARD_SYMBOL_OPTIONS: ReadonlyArray<{
 ]
 
 function dimClass(size: 'lg' | 'sm') {
-  return size === 'sm' ? 'h-9 w-9 text-foreground/45' : 'h-16 w-16 text-foreground/40'
+  return size === 'sm'
+    ? 'h-9 w-9 text-foreground/45'
+    : 'h-16 w-16 text-foreground/40'
 }
 
 export function EnigmaCardSymbolIcon({

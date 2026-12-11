@@ -62,15 +62,15 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
               >
                 Partida {params.matchId}
               </h1>
-              <p className="mt-2 text-foreground/70">
+              <p className="text-foreground/70 mt-2">
                 Rodada {match.round.roundNumber} — {tournament.name}
               </p>
             </div>
           </header>
 
           {/* Resultados */}
-          <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-            <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+          <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
+            <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
               Resultados
             </h2>
             <Form
@@ -98,7 +98,7 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                   return (
                     <div
                       key={player.id}
-                      className="flex flex-col gap-2 rounded-xl border border-foreground/10 bg-background/40 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
+                      className="border-foreground/10 bg-background/40 flex flex-col gap-2 rounded-xl border px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <span className="font-medium">
                         <SupporterNameDisplay
@@ -117,9 +117,11 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                             step={0.01}
                             required
                             defaultValue={points}
-                            className="w-24 rounded-lg border border-foreground/20 bg-background px-3 py-2 text-right font-medium focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            className="border-foreground/20 bg-background focus:border-primary focus:ring-primary/20 w-24 rounded-lg border px-3 py-2 text-right font-medium focus:ring-2 focus:outline-none"
                           />
-                          <span className="text-sm text-foreground/60">pts</span>
+                          <span className="text-foreground/60 text-sm">
+                            pts
+                          </span>
                         </div>
                       ) : (
                         <span className="font-semibold">{points} pts</span>

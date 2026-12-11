@@ -8,29 +8,39 @@ if (!process.env.SESSION_SECRET) {
   throw new Error('SESSION_SECRET is not defined')
 }
 
-export interface PrismaCurrentUser extends Pick<User, 'id' | 'name' | 'nickname' | 'email' | 'updatedAt' | 'role' | 'isSupporter'> {
-  password?: never;
+export interface PrismaCurrentUser
+  extends Pick<
+    User,
+    'id' | 'name' | 'nickname' | 'email' | 'updatedAt' | 'role' | 'isSupporter'
+  > {
+  password?: never
 }
 
-export interface CurrentUser extends Pick<User, 'id' | 'name' | 'nickname' | 'email' | 'role' | 'isSupporter'> {
+export interface CurrentUser
+  extends Pick<
+    User,
+    'id' | 'name' | 'nickname' | 'email' | 'role' | 'isSupporter'
+  > {
   updatedAt: string
-  password?: never;
+  password?: never
 }
 
 /** Segundos — sem isto o cookie é só de “sessão do navegador” e some ao fechar o app (pior em mobile). */
 const SESSION_COOKIE_MAX_AGE = 60 * 60 * 24 * 30
 
-export const sessionStorage = createCookieSessionStorage<{ user: CurrentUser }>({
-  cookie: {
-    name: '__session',
-    httpOnly: true,
-    path: '/',
-    sameSite: 'lax',
-    maxAge: SESSION_COOKIE_MAX_AGE,
-    secrets: [process.env.SESSION_SECRET],
-    secure: process.env.NODE_ENV === 'production',
+export const sessionStorage = createCookieSessionStorage<{ user: CurrentUser }>(
+  {
+    cookie: {
+      name: '__session',
+      httpOnly: true,
+      path: '/',
+      sameSite: 'lax',
+      maxAge: SESSION_COOKIE_MAX_AGE,
+      secrets: [process.env.SESSION_SECRET],
+      secure: process.env.NODE_ENV === 'production',
+    },
   },
-})
+)
 
 export const cookieUserFields = {
   id: true,
@@ -40,9 +50,11 @@ export const cookieUserFields = {
   updatedAt: true,
   role: true,
   isSupporter: true,
-};
+}
 
-export const mapPrismaToCurrentUser = (user: PrismaCurrentUser): CurrentUser => ({
+export const mapPrismaToCurrentUser = (
+  user: PrismaCurrentUser,
+): CurrentUser => ({
   id: user.id,
   name: user.name,
   nickname: user.nickname,

@@ -15,7 +15,15 @@ const BALLOON_COLORS = [
   '#fcbad3',
 ]
 
-function Balloon({ delay, left, color }: { delay: number; left: number; color: string }) {
+function Balloon({
+  delay,
+  left,
+  color,
+}: {
+  delay: number
+  left: number
+  color: string
+}) {
   return (
     <div
       className="absolute bottom-0 opacity-80"
@@ -60,14 +68,23 @@ export default function ParabensCelebration({
     if (hasFired.current) return
     hasFired.current = true
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
     if (prefersReducedMotion) return
 
     confetti({
       particleCount: 120,
       spread: 80,
       origin: { y: 0.65 },
-      colors: ['#ff6b6b', '#4ecdc4', '#ffe66d', '#95e1d3', '#f38181', '#aa96da'],
+      colors: [
+        '#ff6b6b',
+        '#4ecdc4',
+        '#ffe66d',
+        '#95e1d3',
+        '#f38181',
+        '#aa96da',
+      ],
     })
 
     const bursts = [
@@ -95,7 +112,7 @@ export default function ParabensCelebration({
     <>
       <BackButtonPortal to="/enigmas" />
       <div className="relative min-h-[60vh] overflow-hidden">
-      <style>{`
+        <style>{`
         @keyframes balloon-rise {
           0% {
             transform: translateY(0) translateX(0) rotate(0deg);
@@ -118,52 +135,47 @@ export default function ParabensCelebration({
         }
       `}</style>
 
-      {showAnimations &&
-        BALLOON_COLORS.map((color, i) => (
-          <Balloon
-            key={i}
-            color={color}
-            delay={i * 1.2}
-            left={10 + i * 14}
-          />
-        ))}
+        {showAnimations &&
+          BALLOON_COLORS.map((color, i) => (
+            <Balloon key={i} color={color} delay={i * 1.2} left={10 + i * 14} />
+          ))}
 
-      <Center>
-        <div className="relative z-10 text-center">
-          <div className="animate-[fade-in_0.6s_ease-out]">
-            <h1 className="font-brand text-4xl font-bold tracking-wide text-foreground/95 sm:text-5xl">
-              Parabéns! 🎉
-            </h1>
+        <Center>
+          <div className="relative z-10 text-center">
+            <div className="animate-[fade-in_0.6s_ease-out]">
+              <h1 className="font-brand text-foreground/95 text-4xl font-bold tracking-wide sm:text-5xl">
+                Parabéns! 🎉
+              </h1>
+            </div>
+            <Spacer size="lg" />
+            <p
+              className="text-foreground/80 animate-[fade-in_0.6s_ease-out_0.2s_both] text-lg whitespace-pre-line sm:text-xl"
+              style={{ animationFillMode: 'both' }}
+            >
+              {customBody?.trim() ? (
+                customBody.trim()
+              ) : (
+                <>
+                  Você completou o enigma{' '}
+                  <strong className="text-foreground/95 font-semibold">
+                    {enigmaName}
+                  </strong>
+                  !
+                </>
+              )}
+            </p>
+            <Spacer size="lg" />
+            <Link
+              to="/enigmas"
+              viewTransition
+              className="border-primary bg-primary/10 text-primary hover:bg-primary/20 inline-flex animate-[fade-in_0.6s_ease-out_0.4s_both] items-center gap-2 rounded-xl border-2 px-6 py-3 font-semibold transition-colors"
+              style={{ animationFillMode: 'both' }}
+            >
+              ← Ver todos os enigmas
+            </Link>
           </div>
-          <Spacer size="lg" />
-          <p
-            className="animate-[fade-in_0.6s_ease-out_0.2s_both] whitespace-pre-line text-lg text-foreground/80 sm:text-xl"
-            style={{ animationFillMode: 'both' }}
-          >
-            {customBody?.trim() ? (
-              customBody.trim()
-            ) : (
-              <>
-                Você completou o enigma{' '}
-                <strong className="font-semibold text-foreground/95">
-                  {enigmaName}
-                </strong>
-                !
-              </>
-            )}
-          </p>
-          <Spacer size="lg" />
-          <Link
-            to="/enigmas"
-            viewTransition
-            className="animate-[fade-in_0.6s_ease-out_0.4s_both] inline-flex items-center gap-2 rounded-xl border-2 border-primary bg-primary/10 px-6 py-3 font-semibold text-primary transition-colors hover:bg-primary/20"
-            style={{ animationFillMode: 'both' }}
-          >
-            ← Ver todos os enigmas
-          </Link>
-        </div>
-      </Center>
-    </div>
+        </Center>
+      </div>
     </>
   )
 }

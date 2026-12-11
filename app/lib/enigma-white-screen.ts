@@ -22,5 +22,7 @@ export function parseWhiteScreenHintsJson(v: unknown): WhiteScreenHint[] {
       const popupText = typeof o.popupText === 'string' ? o.popupText : ''
       return { trigger, popupText }
     })
-    .filter((x): x is WhiteScreenHint => x != null && x.trigger.trim().length > 0)
+    .filter(
+      (x): x is WhiteScreenHint => x != null && x.trigger.trim().length > 0,
+    )
 }

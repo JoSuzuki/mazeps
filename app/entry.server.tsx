@@ -17,19 +17,19 @@ export default function handleRequest(
 ) {
   return isbot(request.headers.get('user-agent') || '')
     ? handleBotRequest(
-      request,
-      responseStatusCode,
-      responseHeaders,
-      entryContext,
-      loadContext,
-    )
+        request,
+        responseStatusCode,
+        responseHeaders,
+        entryContext,
+        loadContext,
+      )
     : handleBrowserRequest(
-      request,
-      responseStatusCode,
-      responseHeaders,
-      entryContext,
-      loadContext,
-    )
+        request,
+        responseStatusCode,
+        responseHeaders,
+        entryContext,
+        loadContext,
+      )
 }
 
 function handleBotRequest(
@@ -129,4 +129,3 @@ function handleBrowserRequest(
     setTimeout(abort, ABORT_DELAY)
   })
 }
-

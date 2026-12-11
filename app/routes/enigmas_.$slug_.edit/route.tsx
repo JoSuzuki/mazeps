@@ -28,7 +28,16 @@ const ICON_CLASS = 'h-5 w-5 shrink-0 text-foreground/50'
 
 function InfoIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <circle cx="12" cy="12" r="10" />
       <path d="M12 16v-4" />
       <path d="M12 8h.01" />
@@ -38,7 +47,16 @@ function InfoIcon() {
 
 function LayersIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
       <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
       <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
@@ -48,7 +66,16 @@ function LayersIcon() {
 
 function PencilIcon() {
   return (
-    <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="h-4 w-4"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
     </svg>
   )
@@ -56,7 +83,16 @@ function PencilIcon() {
 
 function PlusIcon() {
   return (
-    <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="h-4 w-4"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M5 12h14" />
       <path d="M12 5v14" />
     </svg>
@@ -65,7 +101,16 @@ function PlusIcon() {
 
 function TrashIcon() {
   return (
-    <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="h-4 w-4"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M3 6h18" />
       <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
       <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
@@ -77,7 +122,16 @@ function TrashIcon() {
 
 function PlayIcon() {
   return (
-    <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="h-4 w-4"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <polygon points="5 3 19 12 5 21 5 3" />
     </svg>
   )
@@ -85,7 +139,16 @@ function PlayIcon() {
 
 function ChevronRightIcon() {
   return (
-    <svg className="h-4 w-4 text-foreground/40" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="text-foreground/40 h-4 w-4"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="m9 18 6-6-6-6" />
     </svg>
   )
@@ -128,23 +191,34 @@ export async function action({ request, context, params }: Route.ActionArgs) {
     const slug = (formData.get('slug') as string).toLowerCase().trim()
     const published = formData.get('published') === 'on'
     const entrancePasswordClear = formData.get('entrancePasswordClear') === 'on'
-    const entrancePasswordRaw = ((formData.get('entrancePassword') as string) ?? '').trim()
-    const entrancePasswordPromptRaw = (formData.get('entrancePasswordPrompt') as string) ?? ''
+    const entrancePasswordRaw = (
+      (formData.get('entrancePassword') as string) ?? ''
+    ).trim()
+    const entrancePasswordPromptRaw =
+      (formData.get('entrancePasswordPrompt') as string) ?? ''
     const entrancePasswordPrompt =
-      entrancePasswordPromptRaw.trim() === '' ? null : entrancePasswordPromptRaw.trim()
-    const parabensScreenBodyRaw = (formData.get('parabensScreenBody') as string) ?? ''
-    const interludeScreenBodyRaw = (formData.get('interludeScreenBody') as string) ?? ''
+      entrancePasswordPromptRaw.trim() === ''
+        ? null
+        : entrancePasswordPromptRaw.trim()
+    const parabensScreenBodyRaw =
+      (formData.get('parabensScreenBody') as string) ?? ''
+    const interludeScreenBodyRaw =
+      (formData.get('interludeScreenBody') as string) ?? ''
     const parabensScreenBody =
       parabensScreenBodyRaw.trim() === '' ? null : parabensScreenBodyRaw.trim()
     const interludeScreenBody =
-      interludeScreenBodyRaw.trim() === '' ? null : interludeScreenBodyRaw.trim()
+      interludeScreenBodyRaw.trim() === ''
+        ? null
+        : interludeScreenBodyRaw.trim()
 
     const parseOptOrder = (v: FormDataEntryValue | null): number | null => {
       if (v == null || v === '') return null
       const n = Number(v)
       return Number.isFinite(n) ? Math.trunc(n) : null
     }
-    const publicPhaseOrderFrom = parseOptOrder(formData.get('publicPhaseOrderFrom'))
+    const publicPhaseOrderFrom = parseOptOrder(
+      formData.get('publicPhaseOrderFrom'),
+    )
     const publicPhaseOrderTo = parseOptOrder(formData.get('publicPhaseOrderTo'))
     const cardSymbol = parseEnigmaCardSymbol(
       (formData.get('cardSymbol') as string | null) ?? undefined,
@@ -161,7 +235,10 @@ export async function action({ request, context, params }: Route.ActionArgs) {
     const effTo = publicPhaseOrderTo ?? gmax
     if (effFrom > effTo) {
       return data(
-        { error: 'A ordem inicial do intervalo público não pode ser maior que a final.' },
+        {
+          error:
+            'A ordem inicial do intervalo público não pode ser maior que a final.',
+        },
         { status: 400 },
       )
     }
@@ -210,7 +287,10 @@ export async function action({ request, context, params }: Route.ActionArgs) {
     if (entrancePasswordClear) {
       updatePayload.entrancePasswordHash = null
     } else if (entrancePasswordRaw) {
-      updatePayload.entrancePasswordHash = await bcrypt.hash(entrancePasswordRaw, 10)
+      updatePayload.entrancePasswordHash = await bcrypt.hash(
+        entrancePasswordRaw,
+        10,
+      )
     }
 
     await context.prisma.enigma.update({
@@ -228,14 +308,19 @@ export async function action({ request, context, params }: Route.ActionArgs) {
 
   if (intent === 'delete-enigma') {
     const acknowledge = formData.get('deleteEnigmaAcknowledge') === 'on'
-    const confirmSlug = ((formData.get('deleteEnigmaConfirmSlug') as string) ?? '').trim()
+    const confirmSlug = (
+      (formData.get('deleteEnigmaConfirmSlug') as string) ?? ''
+    ).trim()
 
     const existing = await context.prisma.enigma.findUnique({
       where: { slug: params.slug },
       select: { slug: true },
     })
     if (!existing) {
-      return data({ enigmaDeleteError: 'Enigma não encontrado.' }, { status: 404 })
+      return data(
+        { enigmaDeleteError: 'Enigma não encontrado.' },
+        { status: 404 },
+      )
     }
     if (!acknowledge) {
       return data(
@@ -283,7 +368,8 @@ export default function Route({ loaderData }: Route.ComponentProps) {
     actionData &&
     typeof actionData === 'object' &&
     'enigmaDeleteError' in actionData &&
-    typeof (actionData as { enigmaDeleteError: unknown }).enigmaDeleteError === 'string'
+    typeof (actionData as { enigmaDeleteError: unknown }).enigmaDeleteError ===
+      'string'
       ? (actionData as { enigmaDeleteError: string }).enigmaDeleteError
       : null
 
@@ -294,17 +380,17 @@ export default function Route({ loaderData }: Route.ComponentProps) {
         <div className="mx-auto max-w-2xl px-6 py-10">
           {/* Header */}
           <header className="mb-8 text-center">
-            <h1 className="font-brand text-2xl tracking-wide text-foreground/70">
+            <h1 className="font-brand text-foreground/70 text-2xl tracking-wide">
               Gerenciar enigma
             </h1>
-            <p className="mt-4 text-balance font-brand text-3xl font-semibold tracking-wide text-foreground/95 sm:text-4xl">
+            <p className="font-brand text-foreground/95 mt-4 text-3xl font-semibold tracking-wide text-balance sm:text-4xl">
               {enigma.name}
             </p>
           </header>
 
           {/* Informações */}
-          <section className="mb-8 rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-            <h2 className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+          <section className="border-foreground/10 bg-background/60 mb-8 rounded-2xl border p-6 shadow-sm">
+            <h2 className="text-foreground/60 mb-4 flex items-center gap-2 text-xs font-semibold tracking-[0.2em] uppercase">
               <InfoIcon />
               Informações
             </h2>
@@ -312,7 +398,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
               <input type="hidden" name="intent" value="update" />
               <div className="space-y-5">
                 {actionData?.error && (
-                  <p className="rounded-lg border border-error/40 bg-error/10 px-4 py-3 text-sm text-error">
+                  <p className="border-error/40 bg-error/10 text-error rounded-lg border px-4 py-3 text-sm">
                     {actionData.error}
                   </p>
                 )}
@@ -338,28 +424,30 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                   defaultValue={enigma.slug}
                 />
 
-                <label className="flex cursor-pointer items-center gap-4 rounded-xl border-2 border-foreground/20 p-6 transition-colors hover:border-foreground/30 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+                <label className="border-foreground/20 hover:border-foreground/30 has-[:checked]:border-primary has-[:checked]:bg-primary/5 flex cursor-pointer items-center gap-4 rounded-xl border-2 p-6 transition-colors">
                   <ThemedCheckbox
                     name="published"
                     defaultChecked={enigma.published}
                     visualSize="lg"
                   />
-                  <span className="text-lg font-semibold uppercase tracking-wide">
+                  <span className="text-lg font-semibold tracking-wide uppercase">
                     PUBLICADO
                   </span>
                 </label>
 
-                <div className="rounded-xl border border-foreground/15 bg-foreground/[0.02] p-4">
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/55">
+                <div className="border-foreground/15 bg-foreground/[0.02] rounded-xl border p-4">
+                  <h3 className="text-foreground/55 mb-2 text-xs font-semibold tracking-[0.2em] uppercase">
                     Fases visíveis ao público
                   </h3>
-                  <p className="mb-4 text-sm text-foreground/55">
-                    Deixe os campos vazios para publicar o enigma completo. Admins podem acessar
-                    todas as fases existentes sempre.
+                  <p className="text-foreground/55 mb-4 text-sm">
+                    Deixe os campos vazios para publicar o enigma completo.
+                    Admins podem acessar todas as fases existentes sempre.
                   </p>
-                  <p className="mb-3 text-xs text-foreground/45">
+                  <p className="text-foreground/45 mb-3 text-xs">
                     Ordens existentes neste enigma: {orderMin}–{orderMax}
-                    {enigma.phases.length === 0 ? ' (adicione fases primeiro)' : ''}
+                    {enigma.phases.length === 0
+                      ? ' (adicione fases primeiro)'
+                      : ''}
                   </p>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <TextInput
@@ -391,27 +479,32 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-foreground/15 bg-foreground/[0.02] p-4">
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/55">
+                <div className="border-foreground/15 bg-foreground/[0.02] rounded-xl border p-4">
+                  <h3 className="text-foreground/55 mb-2 text-xs font-semibold tracking-[0.2em] uppercase">
                     Senha da página de entrada
                   </h3>
-                  <p className="mb-4 text-sm text-foreground/55">
-                    Quem acessar a entrada ou as fases do enigma (exceto administradores) precisará
-                    desta senha uma vez por navegador. Deixe em branco a nova senha para manter a
-                    atual.
+                  <p className="text-foreground/55 mb-4 text-sm">
+                    Quem acessar a entrada ou as fases do enigma (exceto
+                    administradores) precisará desta senha uma vez por
+                    navegador. Deixe em branco a nova senha para manter a atual.
                   </p>
                   {enigma.hasEntrancePassword ? (
-                    <p className="mb-3 text-sm font-medium text-foreground/70">
+                    <p className="text-foreground/70 mb-3 text-sm font-medium">
                       Estado: senha definida
                     </p>
                   ) : (
-                    <p className="mb-3 text-sm text-foreground/50">Estado: sem senha</p>
+                    <p className="text-foreground/50 mb-3 text-sm">
+                      Estado: sem senha
+                    </p>
                   )}
                   <label className="mb-3 flex cursor-pointer items-center gap-2 text-sm">
                     <ThemedCheckbox name="entrancePasswordClear" />
                     Remover senha da entrada
                   </label>
-                  <label className="mb-1 block text-sm font-medium text-foreground/80" htmlFor="entrancePassword">
+                  <label
+                    className="text-foreground/80 mb-1 block text-sm font-medium"
+                    htmlFor="entrancePassword"
+                  >
                     Nova senha (opcional)
                   </label>
                   <input
@@ -427,13 +520,14 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                     }
                   />
                   <label
-                    className="mb-1 block text-sm font-medium text-foreground/80"
+                    className="text-foreground/80 mb-1 block text-sm font-medium"
                     htmlFor="entrancePasswordPrompt"
                   >
                     Texto do popup de senha
                   </label>
-                  <p className="mb-2 text-xs text-foreground/45">
-                    Mensagem exibida antes do campo de senha. Se vazio, usamos um texto padrão.
+                  <p className="text-foreground/45 mb-2 text-xs">
+                    Mensagem exibida antes do campo de senha. Se vazio, usamos
+                    um texto padrão.
                   </p>
                   <textarea
                     id="entrancePasswordPrompt"
@@ -445,15 +539,15 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                   />
                 </div>
 
-                <div className="rounded-xl border border-foreground/15 bg-foreground/[0.02] p-4">
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/55">
+                <div className="border-foreground/15 bg-foreground/[0.02] rounded-xl border p-4">
+                  <h3 className="text-foreground/55 mb-2 text-xs font-semibold tracking-[0.2em] uppercase">
                     Textos das telas finais
                   </h3>
-                  <p className="mb-4 text-sm text-foreground/55">
+                  <p className="text-foreground/55 mb-4 text-sm">
                     Deixe em branco para manter o texto padrão do site.
                   </p>
                   <label
-                    className="mb-1 block text-sm font-medium text-foreground/80"
+                    className="text-foreground/80 mb-1 block text-sm font-medium"
                     htmlFor="parabensScreenBody"
                   >
                     Tela Parabéns
@@ -466,7 +560,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                     defaultValue={enigma.parabensScreenBody ?? ''}
                   />
                   <label
-                    className="mb-1 block text-sm font-medium text-foreground/80"
+                    className="text-foreground/80 mb-1 block text-sm font-medium"
                     htmlFor="interludeScreenBody"
                   >
                     Tela de fim do bloco público («há mais por vir»)
@@ -494,9 +588,9 @@ export default function Route({ loaderData }: Route.ComponentProps) {
           </section>
 
           {/* Fases */}
-          <section className="mb-8 overflow-hidden rounded-2xl border border-foreground/10 bg-background/60 shadow-sm">
-            <div className="flex flex-col gap-3 border-b border-foreground/10 bg-foreground/5 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6">
-              <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+          <section className="border-foreground/10 bg-background/60 mb-8 overflow-hidden rounded-2xl border shadow-sm">
+            <div className="border-foreground/10 bg-foreground/5 flex flex-col gap-3 border-b px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6">
+              <h2 className="text-foreground/60 flex items-center gap-2 text-xs font-semibold tracking-[0.2em] uppercase">
                 <LayersIcon />
                 Fases ({enigma.phases.length})
               </h2>
@@ -514,33 +608,37 @@ export default function Route({ loaderData }: Route.ComponentProps) {
               {enigma.phases.length === 0 ? (
                 <div className="px-6 py-12 text-center">
                   <LayersIcon className="mx-auto mb-3 opacity-40" />
-                  <p className="text-sm text-foreground/50">
+                  <p className="text-foreground/50 text-sm">
                     Nenhuma fase ainda.
                   </p>
-                  <p className="mt-1 text-sm text-foreground/40">
+                  <p className="text-foreground/40 mt-1 text-sm">
                     Adicione a primeira fase acima.
                   </p>
                 </div>
               ) : (
-                <ul className="divide-y divide-foreground/10">
+                <ul className="divide-foreground/10 divide-y">
                   {enigma.phases.map((phase, index) => (
                     <li key={phase.id}>
-                      <div className="flex flex-col gap-4 px-4 py-4 transition-colors hover:bg-foreground/5 sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:px-6">
-                        <div className="min-w-0 w-full sm:flex-1 sm:pr-2">
-                          <span className="block text-xs font-medium text-foreground/50">
+                      <div className="hover:bg-foreground/5 flex flex-col gap-4 px-4 py-4 transition-colors sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:px-6">
+                        <div className="w-full min-w-0 sm:flex-1 sm:pr-2">
+                          <span className="text-foreground/50 block text-xs font-medium">
                             Fase {phase.order}
                             {index === 0 ? ' (entrada)' : ''}
                           </span>
-                          <p className="mt-1.5 text-pretty break-words text-base font-semibold leading-snug text-foreground sm:text-lg">
+                          <p className="text-foreground mt-1.5 text-base leading-snug font-semibold text-pretty break-words sm:text-lg">
                             {phase.title}
                           </p>
                         </div>
                         <div className="relative z-10 grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:flex-nowrap sm:items-center sm:justify-end">
                           <RouterLink
-                            to={enigmaPlayPathForPhaseIndex(enigma.slug, enigma.phases, index)}
+                            to={enigmaPlayPathForPhaseIndex(
+                              enigma.slug,
+                              enigma.phases,
+                              index,
+                            )}
                             reloadDocument
                             title="Abre esta fase no modo jogador (como se tivesses acertado as anteriores)."
-                            className="flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-lg border border-primary/35 bg-primary/10 px-2 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/20 active:pressed sm:min-h-0 sm:px-3 sm:justify-start"
+                            className="border-primary/35 bg-primary/10 text-primary hover:bg-primary/20 active:pressed flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-sm font-medium transition-colors sm:min-h-0 sm:justify-start sm:px-3"
                           >
                             <PlayIcon />
                             Testar Daqui
@@ -548,20 +646,32 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                           <RouterLink
                             to={`/enigmas/${enigma.slug}/edit/phases/${phase.id}`}
                             reloadDocument
-                            className="flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-lg border border-foreground/20 px-2 py-2 text-sm font-medium transition-colors hover:bg-foreground/5 hover:underline active:pressed sm:min-h-0 sm:px-3 sm:justify-start"
+                            className="border-foreground/20 hover:bg-foreground/5 active:pressed flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-sm font-medium transition-colors hover:underline sm:min-h-0 sm:justify-start sm:px-3"
                           >
                             <PencilIcon />
                             Editar
                           </RouterLink>
-                          <fetcher.Form method="post" className="col-span-2 w-full sm:w-auto">
-                            <input type="hidden" name="intent" value="delete-phase" />
-                            <input type="hidden" name="phaseId" value={phase.id} />
+                          <fetcher.Form
+                            method="post"
+                            className="col-span-2 w-full sm:w-auto"
+                          >
+                            <input
+                              type="hidden"
+                              name="intent"
+                              value="delete-phase"
+                            />
+                            <input
+                              type="hidden"
+                              name="phaseId"
+                              value={phase.id}
+                            />
                             <button
                               type="submit"
                               disabled={formBusy}
-                              className="flex min-h-[2.75rem] w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-error transition-colors hover:bg-error/10 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:w-auto"
+                              className="text-error hover:bg-error/10 flex min-h-[2.75rem] w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:w-auto"
                               onClick={(e) => {
-                                if (!confirm('Remover esta fase?')) e.preventDefault()
+                                if (!confirm('Remover esta fase?'))
+                                  e.preventDefault()
                               }}
                             >
                               <TrashIcon />
@@ -582,7 +692,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
             <Link
               to={`/enigmas/${enigma.slug}`}
               viewTransition
-              className="flex items-center justify-center gap-2 rounded-xl border-2 border-primary bg-primary/10 px-6 py-4 font-semibold text-primary transition-colors hover:bg-primary/20"
+              className="border-primary bg-primary/10 text-primary hover:bg-primary/20 flex items-center justify-center gap-2 rounded-xl border-2 px-6 py-4 font-semibold transition-colors"
             >
               <PlayIcon />
               Testar enigma
@@ -591,16 +701,17 @@ export default function Route({ loaderData }: Route.ComponentProps) {
           </div>
 
           {/* Zona de perigo */}
-          <section className="rounded-2xl border border-error/30 bg-error/10 p-6 shadow-sm">
-            <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-error">
+          <section className="border-error/30 bg-error/10 rounded-2xl border p-6 shadow-sm">
+            <h2 className="text-error mb-2 text-xs font-semibold tracking-[0.2em] uppercase">
               Zona de perigo
             </h2>
-            <p className="mb-4 text-sm text-error">
-              Deletar o enigma é irreversível. Todas as fases, certificados associados e outros dados
-              serão removidos. Só avance se tiver a certeza absoluta.
+            <p className="text-error mb-4 text-sm">
+              Deletar o enigma é irreversível. Todas as fases, certificados
+              associados e outros dados serão removidos. Só avance se tiver a
+              certeza absoluta.
             </p>
             {enigmaDeleteError ? (
-              <p className="mb-4 rounded-lg border border-error/40 bg-surface px-4 py-3 text-sm text-error">
+              <p className="border-error/40 bg-surface text-error mb-4 rounded-lg border px-4 py-3 text-sm">
                 {enigmaDeleteError}
               </p>
             ) : null}
@@ -613,7 +724,9 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                   e.preventDefault()
                   return
                 }
-                const typed = String(fd.get('deleteEnigmaConfirmSlug') ?? '').trim()
+                const typed = String(
+                  fd.get('deleteEnigmaConfirmSlug') ?? '',
+                ).trim()
                 if (typed !== enigma.slug) {
                   e.preventDefault()
                   window.alert(
@@ -639,21 +752,29 @@ export default function Route({ loaderData }: Route.ComponentProps) {
               }}
             >
               <input type="hidden" name="intent" value="delete-enigma" />
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-error/80 bg-surface/80 px-4 py-3 text-sm text-error">
-                <ThemedCheckbox name="deleteEnigmaAcknowledge" value="on" wrapperClassName="mt-0.5" />
+              <label className="border-error/80 bg-surface/80 text-error flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 text-sm">
+                <ThemedCheckbox
+                  name="deleteEnigmaAcknowledge"
+                  value="on"
+                  wrapperClassName="mt-0.5"
+                />
                 <span className="leading-snug">
-                  Confirmo que quero apagar <strong>permanentemente</strong> este enigma e todos os dados
-                  associados. Sei que não há como recuperar.
+                  Confirmo que quero apagar <strong>permanentemente</strong>{' '}
+                  este enigma e todos os dados associados. Sei que não há como
+                  recuperar.
                 </span>
               </label>
               <div>
                 <label
-                  className="mb-1.5 block text-sm font-medium text-error"
+                  className="text-error mb-1.5 block text-sm font-medium"
                   htmlFor="deleteEnigmaConfirmSlug"
                 >
-                  Para confirmar, escreva o <strong>slug</strong> do enigma (exatamente como no URL):
+                  Para confirmar, escreva o <strong>slug</strong> do enigma
+                  (exatamente como no URL):
                 </label>
-                <p className="mb-2 font-mono text-sm text-error">{enigma.slug}</p>
+                <p className="text-error mb-2 font-mono text-sm">
+                  {enigma.slug}
+                </p>
                 <input
                   id="deleteEnigmaConfirmSlug"
                   name="deleteEnigmaConfirmSlug"
@@ -661,13 +782,13 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                   autoComplete="off"
                   spellCheck={false}
                   placeholder="cole ou digite o slug aqui"
-                  className="w-full rounded-md border-2 border-error/40 bg-surface px-3 py-2 text-sm text-foreground placeholder:text-foreground/40"
+                  className="border-error/40 bg-surface text-foreground placeholder:text-foreground/40 w-full rounded-md border-2 px-3 py-2 text-sm"
                 />
               </div>
               <button
                 type="submit"
                 disabled={formBusy}
-                className="flex items-center gap-2 rounded-lg border border-error/40 bg-error px-4 py-2 text-sm font-medium text-on-error transition-colors hover:bg-error/90 disabled:cursor-not-allowed disabled:opacity-60"
+                className="border-error/40 bg-error text-on-error hover:bg-error/90 flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <TrashIcon />
                 Deletar enigma (irreversível)

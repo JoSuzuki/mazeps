@@ -133,7 +133,7 @@ function UrlUploadSegment({
     }`
   return (
     <div
-      className="mb-2 inline-flex w-full max-w-xs gap-0.5 rounded-xl border-2 border-primary/25 bg-primary/[0.07] p-1"
+      className="border-primary/25 bg-primary/[0.07] mb-2 inline-flex w-full max-w-xs gap-0.5 rounded-xl border-2 p-1"
       role="group"
       aria-label="Origem da mídia"
     >
@@ -287,12 +287,16 @@ export default function EnigmaPhaseForm({
           ) : (
             <>
               <label className="block" htmlFor="mediaFile">
-                {mediaType === 'IMAGE' ? 'Arquivo de imagem' : 'Arquivo de áudio'}
+                {mediaType === 'IMAGE'
+                  ? 'Arquivo de imagem'
+                  : 'Arquivo de áudio'}
               </label>
-              <p className="mb-2 text-xs text-foreground/55">
-                O arquivo é guardado no servidor (pasta <code className="text-foreground/70">uploads/enigmas</code>
-                ) com nome único e ligado a esta fase. O jogador só baixa a imagem ao abrir a fase. Se já existe
-                ficheiro salvo, não precisa reenviar ao editar outros campos.
+              <p className="text-foreground/55 mb-2 text-xs">
+                O arquivo é guardado no servidor (pasta{' '}
+                <code className="text-foreground/70">uploads/enigmas</code>) com
+                nome único e ligado a esta fase. O jogador só baixa a imagem ao
+                abrir a fase. Se já existe ficheiro salvo, não precisa reenviar
+                ao editar outros campos.
               </p>
               <input
                 id="mediaFile"
@@ -304,7 +308,9 @@ export default function EnigmaPhaseForm({
               />
               {defaultValues?.mediaUrl && (
                 <p className="mt-1 text-sm opacity-60">
-                  {hasStoredServerUpload ? 'Ficheiro no servidor:' : 'URL / ficheiro atual:'}{' '}
+                  {hasStoredServerUpload
+                    ? 'Ficheiro no servidor:'
+                    : 'URL / ficheiro atual:'}{' '}
                   {defaultValues.mediaUrl}
                 </p>
               )}
@@ -316,16 +322,27 @@ export default function EnigmaPhaseForm({
 
       {mediaType === 'IMAGE' ? (
         <>
-          <input type="hidden" name="imageFile" value={defaultValues?.imageFile ?? ''} />
-          <input type="hidden" name="imageAlt" value={defaultValues?.imageAlt ?? ''} />
+          <input
+            type="hidden"
+            name="imageFile"
+            value={defaultValues?.imageFile ?? ''}
+          />
+          <input
+            type="hidden"
+            name="imageAlt"
+            value={defaultValues?.imageAlt ?? ''}
+          />
         </>
       ) : null}
 
       <label className="block" htmlFor="phrase">
         Dica principal
       </label>
-      <p className="mb-1 text-xs text-foreground/50">
-        Digite <kbd className="rounded border border-foreground/20 px-1 py-px font-mono text-[0.7rem]">//</kbd>{' '}
+      <p className="text-foreground/50 mb-1 text-xs">
+        Digite{' '}
+        <kbd className="border-foreground/20 rounded border px-1 py-px font-mono text-[0.7rem]">
+          //
+        </kbd>{' '}
         para inserir uma quebra de linha.
       </p>
       <textarea
@@ -338,12 +355,16 @@ export default function EnigmaPhaseForm({
         defaultValue={defaultValues?.phrase}
         onInput={(e) => autoResizeTextareaToContent(e.currentTarget)}
         onKeyDown={(e) =>
-          keyDownDoubleSlashToNewline(e, e.currentTarget.value, (next, caret) => {
-            const ta = e.currentTarget
-            ta.value = next
-            ta.setSelectionRange(caret, caret)
-            queueMicrotask(() => autoResizeTextareaToContent(ta))
-          })
+          keyDownDoubleSlashToNewline(
+            e,
+            e.currentTarget.value,
+            (next, caret) => {
+              const ta = e.currentTarget
+              ta.value = next
+              ta.setSelectionRange(caret, caret)
+              queueMicrotask(() => autoResizeTextareaToContent(ta))
+            },
+          )
         }
       />
       <Spacer size="sm" />
@@ -377,9 +398,9 @@ export default function EnigmaPhaseForm({
       <label className="block" htmlFor="hiddenHint">
         Dica escondida (opcional)
       </label>
-      <p className="mb-1 text-xs text-foreground/50">
-        Na jogada, o texto usa a mesma cor do fundo da página (dá para ler ao selecionar ou
-        realçar).
+      <p className="text-foreground/50 mb-1 text-xs">
+        Na jogada, o texto usa a mesma cor do fundo da página (dá para ler ao
+        selecionar ou realçar).
       </p>
       <textarea
         id="hiddenHint"
@@ -391,14 +412,16 @@ export default function EnigmaPhaseForm({
       />
       <Spacer size="md" />
 
-      <div className="rounded-xl border border-foreground/15 bg-foreground/[0.03] p-4">
-        <h2 className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/55">
+      <div className="border-foreground/15 bg-foreground/[0.03] rounded-xl border p-4">
+        <h2 className="text-foreground/55 mb-1 text-xs font-semibold tracking-[0.2em] uppercase">
           Campos adicionais
         </h2>
-        <p className="mb-4 text-sm text-foreground/60">
-          Adicione mais mídias ou dicas nesta fase. Cada tipo segue as mesmas regras dos campos
-          principais acima. Nas dicas principais adicionais,{' '}
-          <kbd className="rounded border border-foreground/20 px-1 py-px font-mono text-[0.65rem]">//</kbd>{' '}
+        <p className="text-foreground/60 mb-4 text-sm">
+          Adicione mais mídias ou dicas nesta fase. Cada tipo segue as mesmas
+          regras dos campos principais acima. Nas dicas principais adicionais,{' '}
+          <kbd className="border-foreground/20 rounded border px-1 py-px font-mono text-[0.65rem]">
+            //
+          </kbd>{' '}
           também insere quebra de linha.
         </p>
         <div className="mb-6 flex flex-wrap gap-2">
@@ -432,32 +455,42 @@ export default function EnigmaPhaseForm({
           </Button>
         </div>
 
-        <input type="hidden" name="extraMedia_count" value={extraMediaRows.length} />
+        <input
+          type="hidden"
+          name="extraMedia_count"
+          value={extraMediaRows.length}
+        />
         {extraMediaRows.map((row, i) => (
           <div
             key={`em-${i}`}
-            className="mb-6 rounded-lg border border-foreground/10 bg-background/40 p-4"
+            className="border-foreground/10 bg-background/40 mb-6 rounded-lg border p-4"
           >
             <div className="mb-3 flex items-center justify-between gap-2">
-              <span className="text-sm font-medium text-foreground/80">
+              <span className="text-foreground/80 text-sm font-medium">
                 Mídia adicional {i + 1}
               </span>
               <Button
                 type="button"
                 styleType="secondary"
                 className="text-xs"
-                onClick={() => setExtraMediaRows((rows) => rows.filter((_, j) => j !== i))}
+                onClick={() =>
+                  setExtraMediaRows((rows) => rows.filter((_, j) => j !== i))
+                }
               >
                 Remover
               </Button>
             </div>
-            <input type="hidden" name={`extraMedia_${i}_mediaType`} value={row.mediaType} />
+            <input
+              type="hidden"
+              name={`extraMedia_${i}_mediaType`}
+              value={row.mediaType}
+            />
             <input
               type="hidden"
               name={`extraMedia_${i}_persistUrl`}
               value={row.persistUrl ?? ''}
             />
-            <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <span className="text-foreground/60 mb-2 block text-xs font-semibold tracking-[0.2em] uppercase">
               Tipo de mídia
             </span>
             <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -470,7 +503,11 @@ export default function EnigmaPhaseForm({
                     setExtraMediaRows((rows) =>
                       rows.map((r, j) =>
                         j === i
-                          ? { ...r, mediaType: o.value as MediaType, inputMode: 'url' }
+                          ? {
+                              ...r,
+                              mediaType: o.value as MediaType,
+                              inputMode: 'url',
+                            }
                           : r,
                       ),
                     )
@@ -489,7 +526,9 @@ export default function EnigmaPhaseForm({
                     value={row.inputMode}
                     onChange={(v) =>
                       setExtraMediaRows((rows) =>
-                        rows.map((r, j) => (j === i ? { ...r, inputMode: v } : r)),
+                        rows.map((r, j) =>
+                          j === i ? { ...r, inputMode: v } : r,
+                        ),
                       )
                     }
                   />
@@ -512,15 +551,22 @@ export default function EnigmaPhaseForm({
                       value={row.mediaUrl}
                       onChange={(e) =>
                         setExtraMediaRows((rows) =>
-                          rows.map((r, j) => (j === i ? { ...r, mediaUrl: e.target.value } : r)),
+                          rows.map((r, j) =>
+                            j === i ? { ...r, mediaUrl: e.target.value } : r,
+                          ),
                         )
                       }
                     />
                   </>
                 ) : (
                   <>
-                    <label className="block text-sm" htmlFor={`extraMediaFile-${i}`}>
-                      {row.mediaType === 'IMAGE' ? 'Arquivo de imagem' : 'Arquivo de áudio'}
+                    <label
+                      className="block text-sm"
+                      htmlFor={`extraMediaFile-${i}`}
+                    >
+                      {row.mediaType === 'IMAGE'
+                        ? 'Arquivo de imagem'
+                        : 'Arquivo de áudio'}
                     </label>
                     <input
                       id={`extraMediaFile-${i}`}
@@ -537,7 +583,9 @@ export default function EnigmaPhaseForm({
                   </>
                 )}
                 {row.persistUrl && row.inputMode === 'upload' && (
-                  <p className="mt-1 text-xs text-foreground/50">Arquivo atual: {row.persistUrl}</p>
+                  <p className="text-foreground/50 mt-1 text-xs">
+                    Arquivo atual: {row.persistUrl}
+                  </p>
                 )}
                 <Spacer size="sm" />
               </>
@@ -545,26 +593,42 @@ export default function EnigmaPhaseForm({
 
             {row.mediaType === 'IMAGE' ? (
               <>
-                <input type="hidden" name={`extraMedia_${i}_imageFile`} value={row.imageFile} />
-                <input type="hidden" name={`extraMedia_${i}_imageAlt`} value={row.imageAlt} />
+                <input
+                  type="hidden"
+                  name={`extraMedia_${i}_imageFile`}
+                  value={row.imageFile}
+                />
+                <input
+                  type="hidden"
+                  name={`extraMedia_${i}_imageAlt`}
+                  value={row.imageAlt}
+                />
               </>
             ) : null}
-
           </div>
         ))}
 
-        <input type="hidden" name="extraPhrase_count" value={extraPhrases.length} />
+        <input
+          type="hidden"
+          name="extraPhrase_count"
+          value={extraPhrases.length}
+        />
         {extraPhrases.map((text, i) => (
           <div key={`ep-${i}`} className="mb-4">
             <div className="mb-1 flex items-center justify-between gap-2">
-              <label className="text-sm font-medium text-foreground/80" htmlFor={`xp-${i}`}>
+              <label
+                className="text-foreground/80 text-sm font-medium"
+                htmlFor={`xp-${i}`}
+              >
                 Dica principal adicional {i + 1}
               </label>
               <Button
                 type="button"
                 styleType="secondary"
                 className="text-xs"
-                onClick={() => setExtraPhrases((p) => p.filter((_, j) => j !== i))}
+                onClick={() =>
+                  setExtraPhrases((p) => p.filter((_, j) => j !== i))
+                }
               >
                 Remover
               </Button>
@@ -576,7 +640,9 @@ export default function EnigmaPhaseForm({
               rows={3}
               value={text}
               onChange={(e) =>
-                setExtraPhrases((p) => p.map((t, j) => (j === i ? e.target.value : t)))
+                setExtraPhrases((p) =>
+                  p.map((t, j) => (j === i ? e.target.value : t)),
+                )
               }
               onKeyDown={(e) =>
                 keyDownDoubleSlashToNewline(e, text, (next, caret) => {
@@ -591,18 +657,27 @@ export default function EnigmaPhaseForm({
           </div>
         ))}
 
-        <input type="hidden" name="extraTipPhrase_count" value={extraTipPhrases.length} />
+        <input
+          type="hidden"
+          name="extraTipPhrase_count"
+          value={extraTipPhrases.length}
+        />
         {extraTipPhrases.map((text, i) => (
           <div key={`et-${i}`} className="mb-4">
             <div className="mb-1 flex items-center justify-between gap-2">
-              <label className="text-sm font-medium text-foreground/80" htmlFor={`xt-${i}`}>
+              <label
+                className="text-foreground/80 text-sm font-medium"
+                htmlFor={`xt-${i}`}
+              >
                 Dica extra adicional {i + 1}
               </label>
               <Button
                 type="button"
                 styleType="secondary"
                 className="text-xs"
-                onClick={() => setExtraTipPhrases((p) => p.filter((_, j) => j !== i))}
+                onClick={() =>
+                  setExtraTipPhrases((p) => p.filter((_, j) => j !== i))
+                }
               >
                 Remover
               </Button>
@@ -614,29 +689,40 @@ export default function EnigmaPhaseForm({
               rows={2}
               value={text}
               onChange={(e) =>
-                setExtraTipPhrases((p) => p.map((t, j) => (j === i ? e.target.value : t)))
+                setExtraTipPhrases((p) =>
+                  p.map((t, j) => (j === i ? e.target.value : t)),
+                )
               }
             />
           </div>
         ))}
 
-        <input type="hidden" name="extraHiddenHint_count" value={extraHiddenHints.length} />
+        <input
+          type="hidden"
+          name="extraHiddenHint_count"
+          value={extraHiddenHints.length}
+        />
         {extraHiddenHints.map((text, i) => (
           <div key={`eh-${i}`} className="mb-4">
             <div className="mb-1 flex items-center justify-between gap-2">
-              <label className="text-sm font-medium text-foreground/80" htmlFor={`xh-${i}`}>
+              <label
+                className="text-foreground/80 text-sm font-medium"
+                htmlFor={`xh-${i}`}
+              >
                 Dica escondida adicional {i + 1}
               </label>
               <Button
                 type="button"
                 styleType="secondary"
                 className="text-xs"
-                onClick={() => setExtraHiddenHints((p) => p.filter((_, j) => j !== i))}
+                onClick={() =>
+                  setExtraHiddenHints((p) => p.filter((_, j) => j !== i))
+                }
               >
                 Remover
               </Button>
             </div>
-            <p className="mb-1 text-xs text-foreground/50">
+            <p className="text-foreground/50 mb-1 text-xs">
               Mesma regra da dica escondida principal (cor do fundo na jogada).
             </p>
             <textarea
@@ -646,7 +732,9 @@ export default function EnigmaPhaseForm({
               rows={2}
               value={text}
               onChange={(e) =>
-                setExtraHiddenHints((p) => p.map((t, j) => (j === i ? e.target.value : t)))
+                setExtraHiddenHints((p) =>
+                  p.map((t, j) => (j === i ? e.target.value : t)),
+                )
               }
             />
           </div>
@@ -654,37 +742,44 @@ export default function EnigmaPhaseForm({
       </div>
 
       <Spacer size="md" />
-      <div className="rounded-xl border border-foreground/15 bg-foreground/[0.03] p-4">
-        <h2 className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/55">
+      <div className="border-foreground/15 bg-foreground/[0.03] rounded-xl border p-4">
+        <h2 className="text-foreground/55 mb-1 text-xs font-semibold tracking-[0.2em] uppercase">
           &quot;Telas Brancas&quot;
         </h2>
-        <p className="mb-4 text-sm text-foreground/60">
-          Cada dica branca tem um <strong className="text-foreground/80">gatilho</strong>: se o
-          jogador enviar esse texto como resposta (mesma regra que a resposta certa: ignorar
-          maiúsculas e espaços nas pontas), aparece um pop-up com o segundo texto, sem avançar nem
-          mostrar
-          &quot;resposta errada&quot;.
+        <p className="text-foreground/60 mb-4 text-sm">
+          Cada dica branca tem um{' '}
+          <strong className="text-foreground/80">gatilho</strong>: se o jogador
+          enviar esse texto como resposta (mesma regra que a resposta certa:
+          ignorar maiúsculas e espaços nas pontas), aparece um pop-up com o
+          segundo texto, sem avançar nem mostrar &quot;resposta errada&quot;.
         </p>
         <div className="mb-6">
           <Button
             type="button"
             styleType="secondary"
             onClick={() =>
-              setWhiteScreenHints((rows) => [...rows, { trigger: '', popupText: '' }])
+              setWhiteScreenHints((rows) => [
+                ...rows,
+                { trigger: '', popupText: '' },
+              ])
             }
           >
             + Dica branca
           </Button>
         </div>
 
-        <input type="hidden" name="whiteScreen_count" value={whiteScreenHints.length} />
+        <input
+          type="hidden"
+          name="whiteScreen_count"
+          value={whiteScreenHints.length}
+        />
         {whiteScreenHints.map((row, i) => (
           <div
             key={`ws-${i}`}
-            className="mb-6 rounded-lg border border-foreground/10 bg-background/40 p-4"
+            className="border-foreground/10 bg-background/40 mb-6 rounded-lg border p-4"
           >
             <div className="mb-3 flex items-center justify-between gap-2">
-              <span className="text-sm font-medium text-foreground/80">
+              <span className="text-foreground/80 text-sm font-medium">
                 Dica branca {i + 1}
               </span>
               <Button
@@ -698,7 +793,10 @@ export default function EnigmaPhaseForm({
                 Remover
               </Button>
             </div>
-            <label className="mb-1 block text-sm font-medium text-foreground/75" htmlFor={`ws-trigger-${i}`}>
+            <label
+              className="text-foreground/75 mb-1 block text-sm font-medium"
+              htmlFor={`ws-trigger-${i}`}
+            >
               Texto que o jogador envia (gatilho)
             </label>
             <input
@@ -709,11 +807,16 @@ export default function EnigmaPhaseForm({
               value={row.trigger}
               onChange={(e) =>
                 setWhiteScreenHints((rows) =>
-                  rows.map((r, j) => (j === i ? { ...r, trigger: e.target.value } : r)),
+                  rows.map((r, j) =>
+                    j === i ? { ...r, trigger: e.target.value } : r,
+                  ),
                 )
               }
             />
-            <label className="mb-1 block text-sm font-medium text-foreground/75" htmlFor={`ws-popup-${i}`}>
+            <label
+              className="text-foreground/75 mb-1 block text-sm font-medium"
+              htmlFor={`ws-popup-${i}`}
+            >
               Texto do pop-up
             </label>
             <textarea
@@ -724,7 +827,9 @@ export default function EnigmaPhaseForm({
               value={row.popupText}
               onChange={(e) =>
                 setWhiteScreenHints((rows) =>
-                  rows.map((r, j) => (j === i ? { ...r, popupText: e.target.value } : r)),
+                  rows.map((r, j) =>
+                    j === i ? { ...r, popupText: e.target.value } : r,
+                  ),
                 )
               }
             />
@@ -733,15 +838,15 @@ export default function EnigmaPhaseForm({
       </div>
 
       <Spacer size="md" />
-      <div className="rounded-2xl border-2 border-primary/45 bg-primary/[0.08] p-6 shadow-md ring-1 ring-primary/15 sm:p-7 dark:border-primary/50 dark:bg-primary/15 dark:ring-primary/25">
-        <h2 className="font-brand mb-2 text-lg tracking-wide text-primary sm:text-xl">
+      <div className="border-primary/45 bg-primary/[0.08] ring-primary/15 dark:border-primary/50 dark:bg-primary/15 dark:ring-primary/25 rounded-2xl border-2 p-6 shadow-md ring-1 sm:p-7">
+        <h2 className="font-brand text-primary mb-2 text-lg tracking-wide sm:text-xl">
           Certificado (opcional)
         </h2>
-        <p className="mb-5 text-sm text-foreground/65">
-          Esta fase fornece certificado? (quando concluída pela primeira vez por um jogador com sessão
-          iniciada, o certificado aparece no perfil dele.)
+        <p className="text-foreground/65 mb-5 text-sm">
+          Esta fase fornece certificado? (quando concluída pela primeira vez por
+          um jogador com sessão iniciada, o certificado aparece no perfil dele.)
         </p>
-        <label className="mb-5 flex cursor-pointer items-start gap-3.5 rounded-xl border border-primary/25 bg-background/50 px-4 py-3.5 sm:gap-4 sm:px-5 sm:py-4 dark:border-primary/35 dark:bg-background/30">
+        <label className="border-primary/25 bg-background/50 dark:border-primary/35 dark:bg-background/30 mb-5 flex cursor-pointer items-start gap-3.5 rounded-xl border px-4 py-3.5 sm:gap-4 sm:px-5 sm:py-4">
           <ThemedCheckbox
             name="providesCertificate"
             value="yes"
@@ -750,12 +855,12 @@ export default function EnigmaPhaseForm({
             visualSize="md"
             wrapperClassName="mt-0.5"
           />
-          <span className="text-sm font-medium leading-snug text-foreground sm:text-base">
+          <span className="text-foreground text-sm leading-snug font-medium sm:text-base">
             Sim — esta fase fornece certificado na primeira conclusão
           </span>
         </label>
         {certificateEnabled ? (
-          <div className="space-y-4 border-t border-primary/20 pt-5">
+          <div className="border-primary/20 space-y-4 border-t pt-5">
             <TextInput
               id="certificateTitle"
               name="certificateTitle"
@@ -768,7 +873,7 @@ export default function EnigmaPhaseForm({
             <div>
               <label
                 htmlFor="certificateImageFile"
-                className="mb-1 block text-sm font-medium text-foreground/85"
+                className="text-foreground/85 mb-1 block text-sm font-medium"
               >
                 Imagem do certificado (JPEG)
               </label>
@@ -777,10 +882,10 @@ export default function EnigmaPhaseForm({
                 name="certificateImageFile"
                 type="file"
                 accept="image/jpeg,.jpg,.jpeg"
-                className="block w-full max-w-lg text-sm file:mr-3 file:rounded-md file:border-2 file:border-primary/35 file:bg-primary/[0.12] file:px-3 file:py-2 file:text-sm file:font-medium file:text-foreground hover:file:bg-primary/[0.18] dark:file:bg-primary/20 dark:hover:file:bg-primary/25"
+                className="file:border-primary/35 file:bg-primary/[0.12] file:text-foreground hover:file:bg-primary/[0.18] dark:file:bg-primary/20 dark:hover:file:bg-primary/25 block w-full max-w-lg text-sm file:mr-3 file:rounded-md file:border-2 file:px-3 file:py-2 file:text-sm file:font-medium"
               />
               {defaultValues?.certificateImageUrl ? (
-                <p className="mt-2 text-xs text-foreground/55">
+                <p className="text-foreground/55 mt-2 text-xs">
                   Ficheiro atual:{' '}
                   <a
                     href={defaultValues.certificateImageUrl}
@@ -801,13 +906,13 @@ export default function EnigmaPhaseForm({
       {prominentAnswerSection ? (
         <>
           <Spacer size="lg" />
-          <div className="rounded-2xl border-2 border-primary/45 bg-primary/[0.08] p-6 shadow-md ring-1 ring-primary/15 dark:border-primary/50 dark:bg-primary/15 dark:ring-primary/25">
-            <h2 className="mb-2 font-brand text-xl tracking-wide text-primary">
+          <div className="border-primary/45 bg-primary/[0.08] ring-primary/15 dark:border-primary/50 dark:bg-primary/15 dark:ring-primary/25 rounded-2xl border-2 p-6 shadow-md ring-1">
+            <h2 className="font-brand text-primary mb-2 text-xl tracking-wide">
               Resposta
             </h2>
-            <p className="mb-5 text-sm text-foreground/65 underline underline-offset-2">
-              Cuidado com acentos e espaços no meio da resposta, preferir usar underline. Maiúsculas
-              não importam
+            <p className="text-foreground/65 mb-5 text-sm underline underline-offset-2">
+              Cuidado com acentos e espaços no meio da resposta, preferir usar
+              underline. Maiúsculas não importam
             </p>
             <TextInput
               id="answer"

@@ -8,6 +8,7 @@ export function canUserSelfEnrollInTournament(args: {
 }) {
   if (args.role === Role.ADMIN) return true
   if (args.tournamentStatus !== TournamentStatus.REGISTRATION_OPEN) return false
-  if (args.eventStatus != null && args.eventStatus !== EventStatus.ABERTO) return false
+  if (args.eventStatus != null && args.eventStatus !== EventStatus.ABERTO)
+    return false
   return true
 }

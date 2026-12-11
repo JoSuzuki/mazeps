@@ -8,10 +8,10 @@ export default function HomeThemeHint() {
 
   return (
     <div
-      className="text-primary pointer-events-none absolute top-[6.25rem] right-[max(0.5rem,calc(50%-17rem))] z-10 hidden w-[min(13.5rem,calc(100%-1.25rem))] flex-col items-end sm:flex sm:top-28 sm:right-[max(0.75rem,calc(50%-21rem))] sm:w-[14rem] md:top-32 md:right-[max(0.5rem,calc(50%-25rem))]"
+      className="text-primary pointer-events-none absolute top-[6.25rem] right-[max(0.5rem,calc(50%-17rem))] z-10 hidden w-[min(13.5rem,calc(100%-1.25rem))] flex-col items-end sm:top-28 sm:right-[max(0.75rem,calc(50%-21rem))] sm:flex sm:w-[14rem] md:top-32 md:right-[max(0.5rem,calc(50%-25rem))]"
       aria-hidden="true"
     >
-      <div className="border-foreground/10 mb-0.5 max-w-[13rem] rounded-xl border bg-surface px-2.5 py-2 text-center text-[0.65rem] leading-snug font-normal tracking-normal text-foreground shadow-sm sm:max-w-none sm:px-3 sm:text-xs">
+      <div className="border-foreground/10 bg-surface text-foreground mb-0.5 max-w-[13rem] rounded-xl border px-2.5 py-2 text-center text-[0.65rem] leading-snug font-normal tracking-normal shadow-sm sm:max-w-none sm:px-3 sm:text-xs">
         Escolha seu visual favorito!
       </div>
       <svg

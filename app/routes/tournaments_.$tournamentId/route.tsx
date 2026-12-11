@@ -26,10 +26,13 @@ const PODIUM_LABELS: Record<number, string> = {
 }
 
 const STATUS_STYLES: Record<TournamentStatus, string> = {
-  [TournamentStatus.REGISTRATION_OPEN]: 'bg-success/15 text-success border-success/30',
+  [TournamentStatus.REGISTRATION_OPEN]:
+    'bg-success/15 text-success border-success/30',
   [TournamentStatus.OPEN_ROUND]: 'bg-primary/15 text-primary border-primary/30',
-  [TournamentStatus.FINISHED_ROUND]: 'bg-warning/15 text-warning border-warning/30',
-  [TournamentStatus.TOURNAMENT_FINISHED]: 'bg-foreground/5 text-foreground/70 border-foreground/15',
+  [TournamentStatus.FINISHED_ROUND]:
+    'bg-warning/15 text-warning border-warning/30',
+  [TournamentStatus.TOURNAMENT_FINISHED]:
+    'bg-foreground/5 text-foreground/70 border-foreground/15',
 }
 
 type MatchWithPlayers = Unpacked<
@@ -215,14 +218,18 @@ export async function loader({ context, params }: Route.LoaderArgs) {
           },
         },
         players: {
-          include: { user: { select: { id: true, nickname: true, isSupporter: true } } },
+          include: {
+            user: { select: { id: true, nickname: true, isSupporter: true } },
+          },
         },
         rounds: {
           include: {
             matches: {
               include: {
                 players: {
-                  include: { user: { select: { nickname: true, isSupporter: true } } },
+                  include: {
+                    user: { select: { nickname: true, isSupporter: true } },
+                  },
                 },
                 matchResults: true,
               },
@@ -340,13 +347,15 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
               <img
                 src={event.badgeFile}
                 alt={`Badge de ${loaderData.tournament.name}`}
-                className="h-32 w-32 shrink-0 rounded-2xl border border-foreground/10 object-contain shadow-md"
+                className="border-foreground/10 h-32 w-32 shrink-0 rounded-2xl border object-contain shadow-md"
               />
             )}
             <div className="min-w-0 flex-1 text-center sm:text-left">
               <h1
                 className="font-brand text-3xl tracking-wide"
-                style={{ viewTransitionName: `tournament-title-${params.tournamentId}` }}
+                style={{
+                  viewTransitionName: `tournament-title-${params.tournamentId}`,
+                }}
               >
                 {loaderData.tournament.name}
               </h1>
@@ -360,7 +369,7 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                   {STATUS_LABELS[loaderData.tournament.status] ??
                     loaderData.tournament.status}
                 </span>
-                <span className="rounded-full border border-foreground/20 bg-foreground/5 px-4 py-1.5 text-sm font-medium uppercase tracking-wider">
+                <span className="border-foreground/20 bg-foreground/5 rounded-full border px-4 py-1.5 text-sm font-medium tracking-wider uppercase">
                   Torneio
                 </span>
               </div>
@@ -382,8 +391,8 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
           {/* Inscritos (registro aberto) */}
           {loaderData.tournament.status ===
             TournamentStatus.REGISTRATION_OPEN && (
-            <section className="mb-8 rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-foreground/10 bg-background/60 mb-8 rounded-2xl border p-6 shadow-sm">
+              <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                 Inscritos ({loaderData.tournament.players.length})
               </h2>
               {loaderData.tournament.players.length === 0 ? (
@@ -395,16 +404,16 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                       <Link
                         viewTransition
                         to={`/tournaments/${params.tournamentId}/tournament-players/${player.id}`}
-                        className={`flex items-center gap-3 rounded-lg px-4 py-3 transition-colors hover:bg-foreground/5 ${
+                        className={`hover:bg-foreground/5 flex items-center gap-3 rounded-lg px-4 py-3 transition-colors ${
                           loaderData.currentTournamentPlayer?.id === player.id
-                            ? 'bg-primary/10 ring-1 ring-primary/30'
+                            ? 'bg-primary/10 ring-primary/30 ring-1'
                             : ''
                         }`}
                         style={{
                           viewTransitionName: `tournament-player-${player.id}`,
                         }}
                       >
-                        <span className="w-6 text-sm font-medium text-foreground/50">
+                        <span className="text-foreground/50 w-6 text-sm font-medium">
                           {index + 1}.
                         </span>
                         <span className="font-medium">
@@ -434,8 +443,8 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
           {/* Classificação (rodadas em andamento ou finalizadas) */}
           {loaderData.tournament.status !==
             TournamentStatus.REGISTRATION_OPEN && (
-            <section className="mb-8 rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-foreground/10 bg-background/60 mb-8 rounded-2xl border p-6 shadow-sm">
+              <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                 Classificação
               </h2>
               {rankData.length === 0 ? (
@@ -444,20 +453,20 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead>
-                      <tr className="border-b border-foreground/10">
-                        <th className="pb-3 pr-4 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                      <tr className="border-foreground/10 border-b">
+                        <th className="text-foreground/60 pr-4 pb-3 text-left text-xs font-semibold tracking-wider uppercase">
                           #
                         </th>
-                        <th className="pb-3 pr-4 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                        <th className="text-foreground/60 pr-4 pb-3 text-left text-xs font-semibold tracking-wider uppercase">
                           Jogador
                         </th>
-                        <th className="pb-3 pr-4 text-right text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                        <th className="text-foreground/60 pr-4 pb-3 text-right text-xs font-semibold tracking-wider uppercase">
                           Pts
                         </th>
-                        <th className="pb-3 pr-4 text-right text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                        <th className="text-foreground/60 pr-4 pb-3 text-right text-xs font-semibold tracking-wider uppercase">
                           SoS
                         </th>
-                        <th className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                        <th className="text-foreground/60 pb-3 text-right text-xs font-semibold tracking-wider uppercase">
                           SSoS
                         </th>
                       </tr>
@@ -466,13 +475,13 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                       {rankData.map((rank) => (
                         <tr
                           key={rank.id}
-                          className={`border-b border-foreground/5 last:border-0 ${
+                          className={`border-foreground/5 border-b last:border-0 ${
                             loaderData.currentTournamentPlayer?.id === rank.id
                               ? 'bg-primary/5'
                               : ''
                           }`}
                         >
-                          <td className="py-3 pr-4 font-medium text-foreground/70">
+                          <td className="text-foreground/70 py-3 pr-4 font-medium">
                             {rank.position}
                           </td>
                           <td className="py-3 pr-4">
@@ -493,7 +502,7 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                               </Link>
                               {podiumByUserId[rank.player.userId] != null && (
                                 <span
-                                  className={`inline-flex shrink-0 rounded-full border px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide ${
+                                  className={`inline-flex shrink-0 rounded-full border px-2 py-0.5 text-[0.65rem] font-bold tracking-wide uppercase ${
                                     podiumByUserId[rank.player.userId] === 1
                                       ? 'border-gold bg-gold text-ink'
                                       : podiumByUserId[rank.player.userId] === 2
@@ -501,7 +510,11 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                                         : 'border-bronze bg-bronze text-ink'
                                   }`}
                                 >
-                                  {PODIUM_LABELS[podiumByUserId[rank.player.userId]]}
+                                  {
+                                    PODIUM_LABELS[
+                                      podiumByUserId[rank.player.userId]
+                                    ]
+                                  }
                                 </span>
                               )}
                             </div>
@@ -509,10 +522,10 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                           <td className="py-3 pr-4 text-right font-semibold">
                             {rank.points}
                           </td>
-                          <td className="py-3 pr-4 text-right text-foreground/80">
+                          <td className="text-foreground/80 py-3 pr-4 text-right">
                             {rank.firstTieBreaker.toFixed(3)}
                           </td>
-                          <td className="py-3 text-right text-foreground/80">
+                          <td className="text-foreground/80 py-3 text-right">
                             {rank.secondTieBreaker.toFixed(3)}
                           </td>
                         </tr>
@@ -538,8 +551,8 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
           {/* Round ativo */}
           {loaderData.tournament.status === TournamentStatus.OPEN_ROUND &&
             lastRound && (
-              <section className="mb-8 rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-                <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+              <section className="border-foreground/10 bg-background/60 mb-8 rounded-2xl border p-6 shadow-sm">
+                <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                   Rodada {lastRound.roundNumber} — Partidas
                 </h2>
                 <div className="space-y-4">
@@ -548,7 +561,7 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                       key={match.id}
                       viewTransition
                       to={`/tournaments/${params.tournamentId}/matches/${match.id}`}
-                      className="block rounded-xl border border-foreground/10 bg-background/40 p-4 transition-colors hover:border-foreground/20 hover:bg-foreground/5"
+                      className="border-foreground/10 bg-background/40 hover:border-foreground/20 hover:bg-foreground/5 block rounded-xl border p-4 transition-colors"
                       style={{ viewTransitionName: `match-${match.id}` }}
                     >
                       <div className="mb-2 flex items-center justify-between">
@@ -557,7 +570,7 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                         </span>
                         <span className="text-foreground/50">→</span>
                       </div>
-                      <ul className="space-y-1 text-sm text-foreground/80">
+                      <ul className="text-foreground/80 space-y-1 text-sm">
                         {match.players.map((player) => (
                           <li key={player.id} className="flex justify-between">
                             <span>
@@ -592,7 +605,7 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                     />
                     <Button type="submit">Encerrar rodada</Button>
                     {fetcher.data && (
-                      <p className="mt-2 text-sm text-error">
+                      <p className="text-error mt-2 text-sm">
                         {(fetcher.data as { error?: string })?.error}
                       </p>
                     )}
@@ -605,11 +618,11 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
           {loaderData.isAdmin &&
             loaderData.tournament.status !==
               TournamentStatus.TOURNAMENT_FINISHED && (
-              <section className="mt-12 rounded-2xl border border-error/30 bg-error/10 p-6">
-                <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-error">
+              <section className="border-error/30 bg-error/10 mt-12 rounded-2xl border p-6">
+                <h2 className="text-error mb-2 text-xs font-semibold tracking-[0.2em] uppercase">
                   Encerrar torneio
                 </h2>
-                <p className="mb-4 text-sm text-error/90">
+                <p className="text-error/90 mb-4 text-sm">
                   Ao encerrar o torneio, não será possível lançar novas rodadas
                   nem alterar resultados. Esta ação é irreversível.
                 </p>
@@ -626,15 +639,15 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
           {/* Modal de confirmação encerrar torneio */}
           {showEndTournamentConfirm && (
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4"
+              className="bg-background/80 fixed inset-0 z-50 flex items-center justify-center p-4"
               onClick={() => setShowEndTournamentConfirm(false)}
             >
               <div
-                className="max-w-md rounded-2xl border border-foreground/10 bg-background p-6 shadow-xl"
+                className="border-foreground/10 bg-background max-w-md rounded-2xl border p-6 shadow-xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 <h3 className="font-brand text-xl">Encerrar torneio?</h3>
-                <p className="mt-3 text-foreground/80">
+                <p className="text-foreground/80 mt-3">
                   Tem certeza que deseja encerrar{' '}
                   <strong>{loaderData.tournament.name}</strong>? Não será
                   possível lançar novas rodadas ou alterar resultados.
@@ -656,7 +669,7 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                   >
                     <Button
                       type="submit"
-                      className="w-full bg-error text-on-error hover:bg-error/90"
+                      className="bg-error text-on-error hover:bg-error/90 w-full"
                     >
                       Sim, encerrar
                     </Button>

@@ -95,7 +95,7 @@ export default function HomePopup({
 
   return (
     <div
-      className="page-loading-fade fixed inset-0 z-[60] flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm"
+      className="page-loading-fade bg-background/80 fixed inset-0 z-[60] flex items-center justify-center p-4 backdrop-blur-sm"
       onClick={close}
     >
       <div

@@ -23,7 +23,16 @@ const ICON_CLASS = 'h-5 w-5 shrink-0 text-foreground/50'
 
 function PencilIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
     </svg>
   )
@@ -31,7 +40,16 @@ function PencilIcon() {
 
 function TrashIcon() {
   return (
-    <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="h-4 w-4"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M3 6h18" />
       <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
       <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
@@ -77,7 +95,9 @@ export async function action({ request, context, params }: Route.ActionArgs) {
       where: { id: Number(params.phaseId) },
       include: { enigma: true },
     })
-    await context.prisma.enigmaPhase.delete({ where: { id: Number(params.phaseId) } })
+    await context.prisma.enigmaPhase.delete({
+      where: { id: Number(params.phaseId) },
+    })
     return redirect(`/enigmas/${phase.enigma.slug}/edit`)
   }
 
@@ -108,7 +128,8 @@ export async function action({ request, context, params }: Route.ActionArgs) {
       mediaUrl = existingPhase.mediaUrl
     }
   } catch (e) {
-    const msg = e instanceof Error ? e.message : 'Falha ao enviar o arquivo de mídia.'
+    const msg =
+      e instanceof Error ? e.message : 'Falha ao enviar o arquivo de mídia.'
     return data({ error: msg }, { status: 400 })
   }
 
@@ -151,7 +172,8 @@ export async function action({ request, context, params }: Route.ActionArgs) {
   try {
     extraMediaBlocks = await parseExtraMediaBlocksFromForm(formData)
   } catch (e) {
-    const msg = e instanceof Error ? e.message : 'Falha ao processar mídias adicionais.'
+    const msg =
+      e instanceof Error ? e.message : 'Falha ao processar mídias adicionais.'
     return data({ error: msg }, { status: 400 })
   }
 
@@ -193,7 +215,10 @@ export async function action({ request, context, params }: Route.ActionArgs) {
   return redirect(`/enigmas/${phase.enigma.slug}/edit`)
 }
 
-export default function Route({ loaderData, actionData }: Route.ComponentProps) {
+export default function Route({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
   const navigation = useNavigation()
   const formBusy = navigation.state === 'submitting'
   const { phase } = loaderData
@@ -215,12 +240,12 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
               <PencilIcon />
               Editar fase {phase.order}
             </h1>
-            <p className="mt-1 text-sm uppercase tracking-[0.2em] text-foreground/50">
+            <p className="text-foreground/50 mt-1 text-sm tracking-[0.2em] uppercase">
               {phase.enigma.name}
             </p>
           </header>
 
-          <section className="mb-8 rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
+          <section className="border-foreground/10 bg-background/60 mb-8 rounded-2xl border p-6 shadow-sm">
             <Form method="post" encType="multipart/form-data">
               <input type="hidden" name="intent" value="update" />
               <EnigmaPhaseForm
@@ -252,11 +277,11 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
             </Form>
           </section>
 
-          <section className="rounded-2xl border border-error/30 bg-error/10 p-6 shadow-sm">
-            <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-error">
+          <section className="border-error/30 bg-error/10 rounded-2xl border p-6 shadow-sm">
+            <h2 className="text-error mb-2 text-xs font-semibold tracking-[0.2em] uppercase">
               Zona de perigo
             </h2>
-            <p className="mb-4 text-sm text-error">
+            <p className="text-error mb-4 text-sm">
               Remover esta fase é irreversível.
             </p>
             <Form method="post">
@@ -264,9 +289,10 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
               <button
                 type="submit"
                 disabled={formBusy}
-                className="flex items-center gap-2 rounded-lg border border-error/40 bg-error px-4 py-2 text-sm font-medium text-on-error transition-colors hover:bg-error/90 disabled:cursor-not-allowed disabled:opacity-60"
+                className="border-error/40 bg-error text-on-error hover:bg-error/90 flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                 onClick={(e) => {
-                  if (!confirm('Remover esta fase permanentemente?')) e.preventDefault()
+                  if (!confirm('Remover esta fase permanentemente?'))
+                    e.preventDefault()
                 }}
               >
                 <TrashIcon />

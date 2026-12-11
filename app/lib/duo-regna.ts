@@ -221,9 +221,12 @@ export function createInitialDuoRegnaState(): DuoRegnaGameState {
 }
 
 /** Garante campos novos em partidas persistidas antes das correções. */
-export function normalizeDuoRegnaState(state: DuoRegnaGameState): DuoRegnaGameState {
+export function normalizeDuoRegnaState(
+  state: DuoRegnaGameState,
+): DuoRegnaGameState {
   if (!state.rematchReady) state.rematchReady = [false, false]
-  if (typeof state.lastActivityAt !== 'number') state.lastActivityAt = Date.now()
+  if (typeof state.lastActivityAt !== 'number')
+    state.lastActivityAt = Date.now()
   return state
 }
 
@@ -249,7 +252,8 @@ export function tryPlayCard(
 
   state.lastActivityAt = Date.now()
 
-  if (state.pending[seat] !== null) return 'Você já escolheu uma carta nesta rodada.'
+  if (state.pending[seat] !== null)
+    return 'Você já escolheu uma carta nesta rodada.'
 
   const hand = state.hands[seat]
   if (!takeFromHand(hand, card)) return 'Carta inválida ou indisponível na mão.'
@@ -286,8 +290,10 @@ export function tryPlayCard(
   if (state.capturedDragons[0] >= 4) state.winnerSeat = 0
   else if (state.capturedDragons[1] >= 4) state.winnerSeat = 1
   else if (!state.currentDragon && state.dragonDeck.length === 0) {
-    if (state.capturedDragons[0] > state.capturedDragons[1]) state.winnerSeat = 0
-    else if (state.capturedDragons[1] > state.capturedDragons[0]) state.winnerSeat = 1
+    if (state.capturedDragons[0] > state.capturedDragons[1])
+      state.winnerSeat = 0
+    else if (state.capturedDragons[1] > state.capturedDragons[0])
+      state.winnerSeat = 1
     else state.winnerSeat = null
   }
 
