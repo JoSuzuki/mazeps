@@ -160,7 +160,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
           </p>
           <div className="mt-5">
             <LinkButton styleType="secondary" to="/users/funcoes" viewTransition>
-              Ver admins, staff, apoiadores e críticos
+              Funções
             </LinkButton>
           </div>
         </header>

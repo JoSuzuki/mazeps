@@ -55,26 +55,21 @@ export async function loader({ context }: Route.LoaderArgs) {
       {
         key: 'admin',
         title: 'Admins',
-        description: 'Podem tudo no site.',
         people: users.filter((u) => u.role === Role.ADMIN).map(toPerson),
       },
       {
         key: 'staff',
         title: 'Staff',
-        description:
-          'Ajudam nos eventos: veem os secretos e adicionam participantes nos abertos.',
         people: users.filter((u) => u.role === Role.STAFF).map(toPerson),
       },
       {
         key: 'apoiadores',
         title: 'Apoiadores',
-        description: 'Aparecem com destaque e na faixa da página inicial.',
         people: users.filter((u) => u.isSupporter).map(toPerson),
       },
       {
         key: 'criticos',
         title: 'Críticos',
-        description: 'Escrevem e publicam no Prêmio B.E.P.I.S.',
         people: users.filter((u) => u.isCritic).map(toPerson),
       },
     ],
@@ -143,9 +138,6 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                   {group.people.length === 1 ? 'perfil' : 'perfis'}
                 </span>
               </div>
-              <p className="text-foreground/60 -mt-2 mb-4 text-sm">
-                {group.description}
-              </p>
               {group.people.length === 0 ? (
                 <p className="text-foreground/50 text-sm">Ninguém ainda.</p>
               ) : (
