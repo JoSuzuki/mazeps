@@ -30,6 +30,8 @@
   --color-on-secondary: var(--color-on-secondary);
   --color-accent: var(--color-accent);
   --color-on-accent: var(--color-on-accent);
+  /* Cor de premiação (nome do prêmio no B.E.P.I.S.): muda por tema */
+  --color-award: var(--color-award);
 
   --color-success: var(--color-success);
   --color-on-success: var(--color-on-success);
@@ -117,6 +119,17 @@
     --color-warning: var(--color-yellow);
     --color-on-warning: var(--color-dark-gray);
 
+    /* Premiação: dourado por padrão (fica ótimo no tema preto) */
+    --color-award: var(--color-yellow);
+
+    /* Amostras das cores de cada tema (bolinhas do menu). Valem em qualquer tema. */
+    --swatch-flamingo-bg: var(--color-green);
+    --swatch-flamingo-fg: var(--color-pink);
+    --swatch-pegasus-bg: var(--color-black);
+    --swatch-pegasus-fg: var(--color-white);
+    --swatch-golden-bg: #321014;
+    --swatch-golden-fg: #faa94f;
+
     --color-flamingo-beak-tip: var(--color-gray);
     --color-flamingo-beak-tip-dark: var(--color-dark-gray);
     --color-flamingo-beak: var(--color-yellow);
@@ -157,6 +170,9 @@
     --color-on-primary: var(--color-green);
     --color-secondary: var(--color-green);
     --color-on-secondary: var(--color-pink);
+
+    /* Premiação: menta, para não se confundir com o rosa do texto */
+    --color-award: #9fe3c8;
   }
 
   [data-theme='pegasus'] {
@@ -207,6 +223,8 @@
     --color-on-error: var(--color-golden-deep);
     --color-warning: #fcd34d;
     --color-on-warning: var(--color-golden-deep);
+    /* Premiação: champanhe prateado, para se destacar do âmbar do texto */
+    --color-award: #ebe5dd;
 
     /* Hexágonos da base dos botões da home (skin 03) */
     --color-tile-surface: #4b4a52;

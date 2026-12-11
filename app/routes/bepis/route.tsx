@@ -399,9 +399,12 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                     <div
                       className={`min-w-0 flex-1 ${titleOnly && pick.coverUrl ? 'self-center' : ''}`}
                     >
-                      <p className={UI_EYEBROW}>{pick.category}</p>
+                      <p className="text-award flex items-center gap-1.5 text-sm font-extrabold tracking-[0.14em] uppercase">
+                        <TrophyIcon className="h-4 w-4 shrink-0" />
+                        {pick.category}
+                      </p>
                       <p
-                        className={`mt-1 leading-[1.05] font-extrabold break-words ${titleSize}`}
+                        className={`mt-1.5 leading-[1.05] font-extrabold break-words ${titleSize}`}
                       >
                         {pick.gameName}
                       </p>

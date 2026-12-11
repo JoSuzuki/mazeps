@@ -8,6 +8,7 @@ import PageLoading from '~/components/page-loading/page-loading.component'
 import Title from '~/components/title/title.component'
 import { Role } from '~/generated/prisma/enums'
 import { getAvatarUrl } from '~/lib/avatar'
+import ThemeSwitcher from '~/components/theme-switcher/theme-switcher'
 
 export const meta = ({}: Route.MetaArgs) => {
   return [
@@ -126,6 +127,7 @@ export default function Route({ loaderData, matches }: Route.ComponentProps) {
             <Title size="navbar" />
           </Link>
         )}
+        <ThemeSwitcher />
 
         <div className="ml-auto flex items-center gap-1 max-sm:hidden">
           {NAV_ITEMS.map((item) => (
