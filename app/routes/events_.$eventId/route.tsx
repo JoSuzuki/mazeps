@@ -11,6 +11,10 @@ import { EventStatus } from '~/lib/event-status'
 import { EventType, Role } from '~/generated/prisma/enums'
 import { getAvatarUrl } from '~/lib/avatar'
 import SupporterNameDisplay from '~/components/supporter-name-display/supporter-name-display.component'
+import EventAnnouncementPanel from '~/components/events/event-announcement-panel'
+import PreCheckInButton from '~/components/events/pre-check-in-button'
+import { getAppUrl } from '~/lib/app-url.server'
+import { sendEventAnnouncement } from '~/lib/event-announcements.server'
 
 export async function loader({ context, params }: Route.LoaderArgs) {
   const eventId = Number(params.eventId)
@@ -87,18 +91,118 @@ export async function loader({ context, params }: Route.LoaderArgs) {
     participants: withAvatars,
   }
 
+  // Pré check-in (eventos EM BREVE): só avisos, não é participação.
+  const myPreCheckIn = context.currentUser
+    ? await context.prisma.eventPreCheckIn.findUnique({
+        where: {
+          eventId_userId: { eventId, userId: context.currentUser.id },
+        },
+        select: { id: true },
+      })
+    : null
+
+  const [preCheckIns, announcements] = isAdmin
+    ? await Promise.all([
+        context.prisma.eventPreCheckIn.findMany({
+          where: { eventId },
+          orderBy: { createdAt: 'asc' },
+          select: { emailOptOut: true, user: { select: { nickname: true } } },
+        }),
+        context.prisma.eventAnnouncement.findMany({
+          where: { eventId },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+          select: {
+            id: true,
+            createdAt: true,
+            message: true,
+            notifiedCount: true,
+            emailCount: true,
+            sentBy: { select: { nickname: true } },
+          },
+        }),
+      ])
+    : [[], []]
+
   return {
     event: eventWithAvatars,
     currentParticipant,
     currentUser: context.currentUser,
     isAdmin,
     canAddParticipants,
+    hasPreCheckIn: Boolean(myPreCheckIn),
+    preCheckIns: preCheckIns.map((item) => ({
+      nickname: item.user.nickname,
+      emailOptOut: item.emailOptOut,
+    })),
+    announcements: announcements.map((item) => ({
+      id: item.id,
+      createdAt: item.createdAt,
+      message: item.message,
+      notifiedCount: item.notifiedCount,
+      emailCount: item.emailCount,
+      sentBy: item.sentBy?.nickname ?? null,
+    })),
   }
 }
 
 export async function action({ request, context, params }: Route.ActionArgs) {
   const formData = await request.formData()
   const intent = formData.get('intent') as string
+
+  // Pré check-in: qualquer pessoa logada, só enquanto o evento está EM BREVE.
+  if (intent === 'pre-check-in' || intent === 'cancel-pre-check-in') {
+    if (!context.currentUser) return redirect('/login')
+    const eventId = Number(params.eventId)
+    const userId = context.currentUser.id
+    if (intent === 'cancel-pre-check-in') {
+      await context.prisma.eventPreCheckIn.deleteMany({
+        where: { eventId, userId },
+      })
+      return { preCheckIn: false }
+    }
+    const event = await context.prisma.event.findUnique({
+      where: { id: eventId },
+      select: { status: true },
+    })
+    if (event?.status !== EventStatus.EM_BREVE) {
+      return data(
+        { error: 'O pré check-in só vale enquanto o evento está em breve.' },
+        { status: 400 },
+      )
+    }
+    await context.prisma.eventPreCheckIn.upsert({
+      where: { eventId_userId: { eventId, userId } },
+      create: { eventId, userId },
+      // Fazer de novo volta a receber avisos.
+      update: { emailOptOut: false },
+    })
+    return { preCheckIn: true }
+  }
+
+  // Aviso do admin para quem fez pré check-in.
+  if (intent === 'send-announcement') {
+    if (context.currentUser?.role !== Role.ADMIN) {
+      return data(
+        { announcement: 'error' as const, error: 'Sem permissão.' },
+        { status: 403 },
+      )
+    }
+    const result = await sendEventAnnouncement(context.prisma, {
+      eventId: Number(params.eventId),
+      message: String(formData.get('message') ?? ''),
+      sentById: context.currentUser.id,
+      origin: getAppUrl(request),
+    })
+    return result.ok
+      ? {
+          announcement: 'sent' as const,
+          notified: result.notified,
+          emailed: result.emailed,
+          emailError: result.emailError,
+        }
+      : { announcement: 'error' as const, error: result.error }
+  }
 
   if (intent === 'add-participant') {
     const eventId = Number(params.eventId)
@@ -500,6 +604,9 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
     currentUser,
     isAdmin,
     canAddParticipants,
+    hasPreCheckIn,
+    preCheckIns,
+    announcements,
   } = loaderData
 
   const [searchQuery, setSearchQuery] = useState('')
@@ -642,6 +749,33 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
             </section>
           )}
 
+          {/* Pré check-in (EM BREVE): avisos do evento, não é participação */}
+          {event.status === EventStatus.EM_BREVE && !checkedIn && (
+            <section className="mb-8 rounded-2xl border-2 border-accent/60 bg-background/60 p-6 shadow-sm">
+              <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+                Pré check-in
+              </h2>
+              <p className="mb-4 text-foreground/80">
+                Quer ser avisado das novidades deste evento? Faça o pré check-in
+                e receba os avisos no site e por e-mail.
+              </p>
+              <PreCheckInButton
+                eventId={event.id}
+                isLoggedIn={Boolean(currentUser)}
+                done={hasPreCheckIn}
+              />
+            </section>
+          )}
+
+          {/* Admin: quem fez pré check-in + enviar aviso */}
+          {isAdmin && event.status !== EventStatus.SECRETO && (
+            <EventAnnouncementPanel
+              eventId={event.id}
+              preCheckIns={preCheckIns}
+              announcements={announcements}
+            />
+          )}
+
           {/* Participação (check-in) */}
           {currentUser && !isAdmin && (
             <section className="mb-8 rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
@@ -661,7 +795,7 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                 </fetcher.Form>
               ) : event.status === EventStatus.EM_BREVE ? (
                 <p className="text-foreground/70">
-                  Em breve! O check-in abre mais perto da data do evento. Fique de olho.
+                  O check-in abre no dia do evento.
                 </p>
               ) : (
                 <p className="text-foreground/60">

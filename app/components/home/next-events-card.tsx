@@ -13,6 +13,7 @@ import {
   HOME_GHOST_BUTTON_CLASS,
   HOME_PILL_BUTTON_CLASS,
 } from './home-section'
+import PreCheckInButton from '~/components/events/pre-check-in-button'
 import type { HomeUpcomingEvent } from '~/lib/home-data.server'
 
 const AUTO_ADVANCE_MS = 8000
@@ -44,7 +45,15 @@ function countdownLabel(daysUntil: number): string {
   return `Faltam ${daysUntil} dias`
 }
 
-function EventSlide({ event }: { event: HomeUpcomingEvent }) {
+function EventSlide({
+  event,
+  isLoggedIn,
+  preCheckedIn,
+}: {
+  event: HomeUpcomingEvent
+  isLoggedIn: boolean
+  preCheckedIn: boolean
+}) {
   const date = new Date(event.date)
   const month = monthFormat.format(date).replace('.', '')
 
@@ -93,7 +102,15 @@ function EventSlide({ event }: { event: HomeUpcomingEvent }) {
             {event.description}
           </p>
         )}
-        <div className="mt-4 flex flex-wrap gap-2 sm:mt-auto sm:pt-4">
+        <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-auto sm:pt-4">
+          {event.comingSoon && (
+            <PreCheckInButton
+              eventId={event.id}
+              isLoggedIn={isLoggedIn}
+              done={preCheckedIn}
+              compact
+            />
+          )}
           <Link to={`/events/${event.id}`} className={HOME_PILL_BUTTON_CLASS}>
             {event.registrationOpen ? 'Quero participar' : 'Ver detalhes'}
             <ArrowRightIcon className="h-4 w-4" />
@@ -110,8 +127,12 @@ function EventSlide({ event }: { event: HomeUpcomingEvent }) {
  */
 export default function NextEventsCard({
   events,
+  isLoggedIn = false,
+  preCheckedInEventIds = [],
 }: {
   events: HomeUpcomingEvent[]
+  isLoggedIn?: boolean
+  preCheckedInEventIds?: number[]
 }) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -185,7 +206,11 @@ export default function NextEventsCard({
       <div className="relative">
         {current ? (
           <div key={current.id} className="home-slide-in">
-            <EventSlide event={current} />
+            <EventSlide
+              event={current}
+              isLoggedIn={isLoggedIn}
+              preCheckedIn={preCheckedInEventIds.includes(current.id)}
+            />
           </div>
         ) : (
           <div className="flex flex-col items-center gap-3 py-6 text-center">

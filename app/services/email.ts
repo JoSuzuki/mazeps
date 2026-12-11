@@ -56,3 +56,161 @@ export async function sendPasswordResetEmail(
 
   return { success: true }
 }
+
+/*
+ * ASSINATURA DE TODOS OS E-MAILS DE AVISO — editar à vontade.
+ * Aparece no fim de cada e-mail, antes do link de descadastro.
+ */
+export const EMAIL_SIGNATURE_LINES = ['Até já,', 'Equipe Mazeps']
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+/** Texto digitado pelo admin → HTML seguro (parágrafos e quebras de linha). */
+function messageToHtml(message: string) {
+  return message
+    .trim()
+    .split(/\n{2,}/)
+    .map(
+      (paragraph) =>
+        `<p style="margin:0 0 14px">${escapeHtml(paragraph).replace(/\n/g, '<br>')}</p>`,
+    )
+    .join('')
+}
+
+export type EventAnnouncementRecipient = {
+  email: string
+  nickname: string
+  /** Link "Não quero mais avisos deste evento" desta pessoa. */
+  unsubscribeUrl: string
+}
+
+function eventAnnouncementHtml({
+  eventName,
+  eventUrl,
+  message,
+  unsubscribeUrl,
+}: {
+  eventName: string
+  eventUrl: string
+  message: string
+  unsubscribeUrl: string
+}) {
+  const signature = EMAIL_SIGNATURE_LINES.map(escapeHtml).join('<br>')
+  return `<!doctype html>
+<html lang="pt-BR"><body style="margin:0;padding:24px;background:#f4f1ee;font-family:Arial,Helvetica,sans-serif;color:#1d2c2a">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:14px;padding:28px">
+    <p style="margin:0 0 6px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#5c6666">Aviso do evento</p>
+    <h1 style="margin:0 0 20px;font-size:22px">${escapeHtml(eventName)}</h1>
+    <div style="font-size:15px;line-height:1.6">${messageToHtml(message)}</div>
+    <p style="margin:22px 0"><a href="${eventUrl}" style="display:inline-block;background:#1d2c2a;color:#ffba9c;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:bold">Ver o evento</a></p>
+    <p style="margin:24px 0 0;font-size:15px;line-height:1.6">${signature}</p>
+  </div>
+  <p style="max-width:560px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#5c6666;text-align:center">
+    Você recebeu este e-mail porque fez pré check-in neste evento no site do Mazeps.<br>
+    <a href="${unsubscribeUrl}" style="color:#5c6666">Não quero mais avisos deste evento</a>
+  </p>
+</body></html>`
+}
+
+function eventAnnouncementText({
+  eventName,
+  eventUrl,
+  message,
+  unsubscribeUrl,
+}: {
+  eventName: string
+  eventUrl: string
+  message: string
+  unsubscribeUrl: string
+}) {
+  return [
+    `Aviso do evento: ${eventName}`,
+    '',
+    message.trim(),
+    '',
+    `Ver o evento: ${eventUrl}`,
+    '',
+    ...EMAIL_SIGNATURE_LINES,
+    '',
+    '---',
+    'Você recebeu este e-mail porque fez pré check-in neste evento no site do Mazeps.',
+    `Não quero mais avisos deste evento: ${unsubscribeUrl}`,
+  ].join('\n')
+}
+
+/**
+ * Manda o aviso do admin por e-mail para cada pessoa, em lotes de 100.
+ * Cada e-mail é individual (ninguém vê o endereço dos outros) e tem o próprio
+ * link de descadastro. Retorna quantos foram aceitos pelo serviço de e-mail.
+ */
+export async function sendEventAnnouncementEmails({
+  eventName,
+  eventUrl,
+  message,
+  recipients,
+}: {
+  eventName: string
+  eventUrl: string
+  message: string
+  recipients: EventAnnouncementRecipient[]
+}): Promise<{ sent: number; error?: string }> {
+  if (recipients.length === 0) return { sent: 0 }
+  const subject = `${eventName}: novidades do evento`
+
+  if (!resend) {
+    if (process.env.NODE_ENV === 'development') {
+      console.log(
+        `\n📧 [DEV] Aviso "${subject}" (email não configurado) para ${recipients.length} pessoa(s):`,
+      )
+      for (const recipient of recipients) {
+        console.log(
+          `   ${recipient.email} · descadastro: ${recipient.unsubscribeUrl}`,
+        )
+      }
+      return { sent: recipients.length }
+    }
+    return { sent: 0, error: 'Email não configurado (RESEND_API_KEY).' }
+  }
+
+  let sent = 0
+  let lastError: string | undefined
+  for (let start = 0; start < recipients.length; start += 100) {
+    const chunk = recipients.slice(start, start + 100)
+    const { error } = await resend.batch.send(
+      chunk.map((recipient) => ({
+        from: FROM_EMAIL,
+        to: recipient.email,
+        subject,
+        html: eventAnnouncementHtml({
+          eventName,
+          eventUrl,
+          message,
+          unsubscribeUrl: recipient.unsubscribeUrl,
+        }),
+        text: eventAnnouncementText({
+          eventName,
+          eventUrl,
+          message,
+          unsubscribeUrl: recipient.unsubscribeUrl,
+        }),
+        headers: {
+          'List-Unsubscribe': `<${recipient.unsubscribeUrl}>`,
+        },
+      })),
+    )
+    if (error) {
+      console.error('[avisos] falha ao enviar lote de e-mails', error)
+      lastError = String((error as { message?: string }).message ?? 'erro')
+    } else {
+      sent += chunk.length
+    }
+  }
+  return { sent, error: lastError }
+}

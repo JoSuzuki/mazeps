@@ -1,5 +1,6 @@
 import { data, redirect } from 'react-router'
 import type { Route } from './+types/route'
+import NotificationsList from '~/components/notifications/notifications-list'
 import { ProfilePage } from '~/components/profile-page/profile-page.component'
 import { loadProfilePageData } from '~/lib/profile-page-data'
 
@@ -12,7 +13,43 @@ export async function loader({ context }: Route.LoaderArgs) {
   )
   if (!profileData) return redirect('/login')
 
-  return profileData
+  // Avisos dos eventos: mostra os últimos e marca os novos como vistos
+  // (some o ponto da foto de perfil).
+  const notifications = await context.prisma.notification
+    .findMany({
+      where: { userId: context.currentUser.id },
+      orderBy: { createdAt: 'desc' },
+      take: 15,
+      select: {
+        id: true,
+        createdAt: true,
+        title: true,
+        body: true,
+        link: true,
+        readAt: true,
+      },
+    })
+    .catch(() => [])
+  if (notifications.some((item) => !item.readAt)) {
+    await context.prisma.notification
+      .updateMany({
+        where: { userId: context.currentUser.id, readAt: null },
+        data: { readAt: new Date() },
+      })
+      .catch(() => null)
+  }
+
+  return {
+    ...profileData,
+    notifications: notifications.map((item) => ({
+      id: item.id,
+      createdAt: item.createdAt,
+      title: item.title,
+      body: item.body,
+      link: item.link,
+      isNew: !item.readAt,
+    })),
+  }
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
@@ -35,5 +72,10 @@ export async function action({ request, context }: Route.ActionArgs) {
 }
 
 export default function Route({ loaderData }: Route.ComponentProps) {
-  return <ProfilePage loaderData={loaderData} />
+  return (
+    <ProfilePage
+      loaderData={loaderData}
+      topSlot={<NotificationsList items={loaderData.notifications} />}
+    />
+  )
 }

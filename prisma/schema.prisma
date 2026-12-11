@@ -55,6 +55,9 @@ model User {
   passwordResetTokens PasswordResetToken[]
   enigmaPhaseCertificateAwards EnigmaPhaseCertificateAward[]
   bepisReviews BepisReview[]
+  eventPreCheckIns EventPreCheckIn[]
+  sentEventAnnouncements EventAnnouncement[]
+  notifications Notification[]
 
   @@index([email])
 }
@@ -117,6 +120,56 @@ model Event {
   tournament   Tournament? @relation(fields: [tournamentId], references: [id])
   tournamentId Int?         @unique
   participants EventParticipant[]
+  preCheckIns  EventPreCheckIn[]
+  announcements EventAnnouncement[]
+}
+
+/// Pré check-in: a pessoa quer receber avisos de um evento EM BREVE.
+/// Não conta como participação (não aparece no perfil nem na lista).
+model EventPreCheckIn {
+  id          Int      @id @default(autoincrement())
+  createdAt   DateTime @default(now())
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId     Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int
+  /// "Não quero mais avisos deste evento" (link do e-mail)
+  emailOptOut Boolean  @default(false)
+  /// Token do link de descadastro no e-mail (funciona sem login)
+  unsubscribeToken String @unique @default(uuid())
+
+  @@unique([eventId, userId])
+  @@index([userId])
+}
+
+/// Aviso enviado por um admin a quem fez pré check-in no evento.
+model EventAnnouncement {
+  id            Int      @id @default(autoincrement())
+  createdAt     DateTime @default(now())
+  event         Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId       Int
+  sentBy        User?    @relation(fields: [sentById], references: [id], onDelete: SetNull)
+  sentById      Int?
+  message       String   @db.Text
+  /// Quantas pessoas receberam no site e por e-mail
+  notifiedCount Int      @default(0)
+  emailCount    Int      @default(0)
+
+  @@index([eventId, createdAt])
+}
+
+/// Aviso no site (ponto na foto de perfil até a pessoa ver).
+model Notification {
+  id        Int       @id @default(autoincrement())
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int
+  title     String
+  body      String    @db.Text
+  link      String?
+  readAt    DateTime?
+
+  @@index([userId, readAt])
 }
 
 enum EventStatus {

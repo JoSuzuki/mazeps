@@ -45,6 +45,17 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
             .catch(() => null)
         )?.homePopupSeen ?? null)
       : null,
+    // Eventos EM BREVE em que a pessoa já fez pré check-in.
+    preCheckedInEventIds: context.currentUser
+      ? (
+          await context.prisma.eventPreCheckIn
+            .findMany({
+              where: { userId: context.currentUser.id },
+              select: { eventId: true },
+            })
+            .catch(() => [])
+        ).map((item) => item.eventId)
+      : [],
     ...home,
   }
 }
@@ -144,7 +155,11 @@ export default function Route({ loaderData }: Route.ComponentProps) {
           </Reveal>
 
           <Reveal data-trail-stop="">
-            <NextEventsCard events={loaderData.upcomingEvents} />
+            <NextEventsCard
+              events={loaderData.upcomingEvents}
+              isLoggedIn={loaderData.isLoggedIn}
+              preCheckedInEventIds={loaderData.preCheckedInEventIds}
+            />
           </Reveal>
 
           <Reveal data-trail-stop="" aria-labelledby="home-atalhos">

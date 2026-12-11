@@ -21,10 +21,18 @@ export const meta = ({}: Route.MetaArgs) => {
   ]
 }
 
-export const loader = async ({ context }: Route.LoaderArgs) => {
+export const loader = async ({ context, request }: Route.LoaderArgs) => {
   const currentUser = context.currentUser
   let avatarUrl: string | null = null
+  let unreadNotifications = 0
   if (currentUser) {
+    // No próprio perfil os avisos são marcados como vistos: sem ponto lá.
+    const onProfile = new URL(request.url).pathname === '/profile'
+    unreadNotifications = onProfile
+      ? 0
+      : await context.prisma.notification
+          .count({ where: { userId: currentUser.id, readAt: null } })
+          .catch(() => 0)
     const user = await context.prisma.user
       .findUnique({
         where: { id: currentUser.id },
@@ -37,8 +45,12 @@ export const loader = async ({ context }: Route.LoaderArgs) => {
       96,
     )
   }
-  return { currentUser, avatarUrl }
+  return { currentUser, avatarUrl, unreadNotifications }
 }
+
+// Recarrega o menu a cada navegação para o ponto de avisos ficar em dia
+// (aparecer quando chega aviso novo, sumir depois de abrir o perfil).
+export const shouldRevalidate = () => true
 
 type NavItem = { to: string; label: string; transitionName: string }
 
@@ -67,13 +79,16 @@ function Avatar({
   src,
   name,
   size = 'md',
+  hasNotice = false,
 }: {
   src: string | null
   name: string
   size?: 'md' | 'lg'
+  /** Ponto no canto: há avisos novos no perfil. */
+  hasNotice?: boolean
 }) {
   const dimension = size === 'lg' ? 'h-10 w-10' : 'h-9 w-9'
-  return src ? (
+  const image = src ? (
     <img
       src={src}
       alt=""
@@ -89,10 +104,21 @@ function Avatar({
       {name.charAt(0).toUpperCase()}
     </span>
   )
+  if (!hasNotice) return image
+  return (
+    <span className="relative inline-flex shrink-0">
+      {image}
+      <span
+        aria-hidden
+        className="bg-error ring-background absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full ring-2"
+      />
+    </span>
+  )
 }
 
 export default function Route({ loaderData, matches }: Route.ComponentProps) {
-  const { currentUser, avatarUrl } = loaderData
+  const { currentUser, avatarUrl, unreadNotifications } = loaderData
+  const hasNotice = unreadNotifications > 0
   const isInHome = matches.some((match) => match?.id === 'routes/_index')
   const isAdmin = currentUser?.role === Role.ADMIN
   const mainRef = useRef<HTMLElement>(null)
@@ -158,7 +184,7 @@ export default function Route({ loaderData, matches }: Route.ComponentProps) {
             <NavLink
               to="/profile"
               viewTransition
-              title="Meu perfil"
+              title={hasNotice ? 'Meu perfil · avisos novos' : 'Meu perfil'}
               className={({ isActive }) =>
                 `group flex items-center gap-2 rounded-full py-1 pr-1 pl-1 transition-colors sm:pl-3 ${
                   isActive ? 'bg-foreground/10' : 'hover:bg-foreground/10'
@@ -168,8 +194,16 @@ export default function Route({ loaderData, matches }: Route.ComponentProps) {
               <span className="text-foreground/90 max-w-[9rem] truncate text-sm font-medium max-sm:hidden">
                 {currentUser.nickname}
               </span>
-              <Avatar src={avatarUrl} name={currentUser.nickname} />
-              <span className="sr-only">Meu perfil</span>
+              <Avatar
+                src={avatarUrl}
+                name={currentUser.nickname}
+                hasNotice={hasNotice}
+              />
+              <span className="sr-only">
+                Meu perfil
+                {hasNotice &&
+                  ` (${unreadNotifications} ${unreadNotifications === 1 ? 'aviso novo' : 'avisos novos'})`}
+              </span>
             </NavLink>
           ) : (
             <Link
@@ -190,6 +224,7 @@ export default function Route({ loaderData, matches }: Route.ComponentProps) {
                       src={avatarUrl}
                       name={currentUser.nickname}
                       size="lg"
+                      hasNotice={hasNotice}
                     />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">
