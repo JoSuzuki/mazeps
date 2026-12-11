@@ -72,7 +72,15 @@ const EMAIL_SIGNATURE_LINKS = [
   },
 ]
 
-/** Respostas aos avisos vão para o Gmail do Mazeps (o remetente é noreply). */
+/**
+ * Remetente dos avisos de evento. O "esqueci minha senha" continua saindo de
+ * RESEND_FROM_EMAIL (noreply). Qualquer endereço @mazeps.com funciona, porque
+ * o domínio está verificado no Resend.
+ */
+const ANNOUNCEMENTS_FROM_EMAIL =
+  process.env.RESEND_ANNOUNCEMENTS_FROM ?? 'Equipe Mazeps <avisos@mazeps.com>'
+
+/** Respostas aos avisos vão para o Gmail do Mazeps. */
 const EMAIL_REPLY_TO = process.env.RESEND_REPLY_TO ?? 'mazeps.br@gmail.com'
 
 function escapeHtml(value: string) {
@@ -103,38 +111,46 @@ export type EventAnnouncementRecipient = {
   unsubscribeUrl: string
 }
 
+type AnnouncementContent = {
+  eventName: string
+  eventUrl: string
+  message: string
+  nickname: string
+  unsubscribeUrl: string
+}
+
+/*
+ * Visual de carta (texto simples, link em vez de botão): ajuda o Gmail a
+ * entregar na caixa Principal em vez de Promoções. A assinatura em GIF fica.
+ */
 export function eventAnnouncementHtml({
   eventName,
   eventUrl,
   message,
+  nickname,
   unsubscribeUrl,
-}: {
-  eventName: string
-  eventUrl: string
-  message: string
-  unsubscribeUrl: string
-}) {
+}: AnnouncementContent) {
   const origin = new URL(eventUrl).origin
   const signatureLinks = EMAIL_SIGNATURE_LINKS.map(
     (link) =>
       `<a href="${link.url}" style="color:#5c6666;text-decoration:underline">${escapeHtml(link.label)}</a>`,
   ).join(' &nbsp;·&nbsp; ')
   return `<!doctype html>
-<html lang="pt-BR"><body style="margin:0;padding:24px;background:#f4f1ee;font-family:Arial,Helvetica,sans-serif;color:#1d2c2a">
-  <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:14px;padding:28px">
-    <p style="margin:0 0 6px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#5c6666">Aviso do evento</p>
-    <h1 style="margin:0 0 20px;font-size:22px">${escapeHtml(eventName)}</h1>
-    <div style="font-size:15px;line-height:1.6">${messageToHtml(message)}</div>
-    <p style="margin:22px 0"><a href="${eventUrl}" style="display:inline-block;background:#1d2c2a;color:#ffba9c;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:bold">Ver o evento</a></p>
-    <div style="margin:28px 0 0;border-top:1px solid #eee;padding-top:18px">
+<html lang="pt-BR"><body style="margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#222222">
+  <div style="max-width:560px">
+    <p style="margin:0 0 14px">Oi, ${escapeHtml(nickname)}!</p>
+    ${messageToHtml(message)}
+    <p style="margin:0 0 14px">Todos os detalhes de <strong>${escapeHtml(eventName)}</strong> estão na página do evento: <a href="${eventUrl}" style="color:#1a5fb4">${eventUrl.replace(/^https?:\/\//, '')}</a></p>
+    <div style="margin:24px 0 0">
       <img src="${origin}${EMAIL_SIGNATURE_IMAGE_PATH}" width="320" alt="Mazeps · Seu labirinto lúdico" style="display:block;width:320px;max-width:100%;height:auto;border:0">
-      <p style="margin:8px 0 0;font-size:13px">${signatureLinks}</p>
+      <p style="margin:6px 0 0;font-size:13px">${signatureLinks}</p>
     </div>
+    <p style="margin:28px 0 0;font-size:12px;line-height:1.5;color:#777777">
+      Você recebeu este e-mail porque fez pré check-in neste evento no site do Mazeps.
+      Usa o Gmail e este e-mail caiu em Promoções? Arraste-o para a caixa Principal para receber os próximos lá.<br>
+      <a href="${unsubscribeUrl}" style="color:#777777">Não quero mais avisos deste evento</a>
+    </p>
   </div>
-  <p style="max-width:560px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#5c6666;text-align:center">
-    Você recebeu este e-mail porque fez pré check-in neste evento no site do Mazeps.<br>
-    <a href="${unsubscribeUrl}" style="color:#5c6666">Não quero mais avisos deste evento</a>
-  </p>
 </body></html>`
 }
 
@@ -142,21 +158,17 @@ function eventAnnouncementText({
   eventName,
   eventUrl,
   message,
+  nickname,
   unsubscribeUrl,
-}: {
-  eventName: string
-  eventUrl: string
-  message: string
-  unsubscribeUrl: string
-}) {
+}: AnnouncementContent) {
   return [
-    `Aviso do evento: ${eventName}`,
+    `Oi, ${nickname}!`,
     '',
     message.trim(),
     '',
-    `Ver o evento: ${eventUrl}`,
+    `Todos os detalhes de ${eventName} estão na página do evento: ${eventUrl}`,
     '',
-    'Mazeps · Seu labirinto lúdico',
+    'Equipe Mazeps · Seu labirinto lúdico',
     ...EMAIL_SIGNATURE_LINKS.map((link) => `${link.label}: ${link.url}`),
     '',
     '---',
@@ -182,7 +194,7 @@ export async function sendEventAnnouncementEmails({
   recipients: EventAnnouncementRecipient[]
 }): Promise<{ sent: number; error?: string }> {
   if (recipients.length === 0) return { sent: 0 }
-  const subject = `${eventName}: novidades do evento`
+  const subject = `Aviso sobre ${eventName}`
 
   if (!resend) {
     if (process.env.NODE_ENV === 'development') {
@@ -205,7 +217,7 @@ export async function sendEventAnnouncementEmails({
     const chunk = recipients.slice(start, start + 100)
     const { error } = await resend.batch.send(
       chunk.map((recipient) => ({
-        from: FROM_EMAIL,
+        from: ANNOUNCEMENTS_FROM_EMAIL,
         to: recipient.email,
         replyTo: EMAIL_REPLY_TO,
         subject,
@@ -213,12 +225,14 @@ export async function sendEventAnnouncementEmails({
           eventName,
           eventUrl,
           message,
+          nickname: recipient.nickname,
           unsubscribeUrl: recipient.unsubscribeUrl,
         }),
         text: eventAnnouncementText({
           eventName,
           eventUrl,
           message,
+          nickname: recipient.nickname,
           unsubscribeUrl: recipient.unsubscribeUrl,
         }),
         headers: {
