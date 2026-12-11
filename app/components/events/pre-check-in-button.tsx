@@ -1,5 +1,6 @@
 import { Link, useFetcher } from 'react-router'
 import { UI_BUTTON_PRIMARY } from '~/components/ui/ui-styles'
+import { loginUrl } from '~/lib/login-redirect'
 
 /**
  * Pré check-in de um evento EM BREVE. Não é participação: só faz a pessoa
@@ -23,7 +24,7 @@ export default function PreCheckInButton({
 
   if (!isLoggedIn) {
     return (
-      <Link to="/login" className={UI_BUTTON_PRIMARY}>
+      <Link to={loginUrl(`/events/${eventId}`)} className={UI_BUTTON_PRIMARY}>
         Entre para fazer o pré check-in
       </Link>
     )

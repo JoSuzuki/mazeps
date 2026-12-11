@@ -31,8 +31,9 @@ const GoogleIcon = () => (
   </svg>
 )
 
-const GoogleLoginButton = () => (
+const GoogleLoginButton = ({ returnTo }: { returnTo?: string | null }) => (
   <Form method="post" action="/oauth/google">
+    {returnTo && <input type="hidden" name="voltar" value={returnTo} />}
     <button
       type="submit"
       className="active:pressed flex w-full items-center rounded-sm bg-[#fff] p-2 text-[#1f1f1f] hover:cursor-pointer"

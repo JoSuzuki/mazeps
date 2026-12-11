@@ -57,7 +57,7 @@ function getShortcuts(isLoggedIn: boolean): Shortcut[] {
     {
       label: 'Meu Perfil',
       hint: isLoggedIn ? 'Conquistas e dados' : 'Entre ou cadastre-se',
-      to: isLoggedIn ? '/profile' : '/login',
+      to: isLoggedIn ? '/profile' : '/login?voltar=%2Fprofile',
       icon: <UserIcon className="h-7 w-7" />,
     },
   ]

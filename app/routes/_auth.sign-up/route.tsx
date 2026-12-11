@@ -9,21 +9,26 @@ import Spacer from '~/components/spacer/spacer.component'
 import TextInput from '~/components/text-input/text-input.component'
 import ThemedCheckbox from '~/components/themed-checkbox/themed-checkbox.component'
 import { PrismaClientKnownRequestError } from '~/generated/prisma/internal/prismaNamespace'
+import { safeReturnPath } from '~/lib/login-redirect'
 import { cookieUserFields, setSession } from '~/services/session'
 
-export async function loader({ context }: Route.LoaderArgs) {
-  if (context.currentUser) return redirect('/')
+export async function loader({ context, request }: Route.LoaderArgs) {
+  const returnTo = safeReturnPath(new URL(request.url).searchParams.get('voltar'))
+  if (context.currentUser) return redirect(returnTo ?? '/')
 
-  return data(null)
+  return data({ returnTo })
 }
 
-export default function Route({ actionData }: Route.ComponentProps) {
+export default function Route({ loaderData, actionData }: Route.ComponentProps) {
   return (
     <>
       <BackButtonPortal to="/login" />
       <Center className="align-center grid place-content-center">
         <h1 className="flex justify-center text-lg">Cadastrar</h1>
         <Form method="post" viewTransition>
+          {loaderData?.returnTo && (
+            <input type="hidden" name="voltar" value={loaderData.returnTo} />
+          )}
           <TextInput
             id="name"
             name="name"
@@ -78,7 +83,7 @@ export default function Route({ actionData }: Route.ComponentProps) {
           </Button>
         </Form>
         <Spacer size="sm" />
-        <GoogleLoginButton />
+        <GoogleLoginButton returnTo={loaderData?.returnTo} />
       </Center>
     </>
   )
@@ -92,6 +97,7 @@ export async function action({ request, context }: Route.ActionArgs) {
     const email = formData.get('email') as string
     const password = formData.get('password') as string
     const newsletterSubscribed = formData.get('newsletterSubscribed') === 'on'
+    const returnTo = safeReturnPath(formData.get('voltar'))
     const hashedPassword = await bcrypt.hash(password, 10)
 
     const user = await context.prisma.user.create({
@@ -105,7 +111,7 @@ export async function action({ request, context }: Route.ActionArgs) {
       select: cookieUserFields,
     })
 
-    return redirect('/', {
+    return redirect(returnTo ?? '/', {
       headers: {
         'Set-Cookie': await setSession(request, user),
       },
