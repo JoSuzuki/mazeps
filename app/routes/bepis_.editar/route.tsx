@@ -33,8 +33,24 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const yearParam = Number(url.searchParams.get('ano'))
   const year = years.includes(yearParam) ? yearParam : null
 
+  // Admin+ pode escrever pela conta de outro crítico (?como=id).
+  const isOwner = Boolean(context.currentUser.isOwner)
+  const critics = isOwner
+    ? await context.prisma.user.findMany({
+        where: { OR: [{ isCritic: true }, { id: context.currentUser.id }] },
+        orderBy: { nickname: 'asc' },
+        select: { id: true, nickname: true },
+      })
+    : []
+  const asParam = Number(url.searchParams.get('como'))
+  const actingAs =
+    isOwner && critics.some((critic) => critic.id === asParam)
+      ? critics.find((critic) => critic.id === asParam)!
+      : null
+  const criticId = actingAs?.id ?? context.currentUser.id
+
   const myReviews = await context.prisma.bepisReview.findMany({
-    where: { criticId: context.currentUser.id },
+    where: { criticId },
     select: {
       year: true,
       published: true,
@@ -55,6 +71,10 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return {
     years,
     year,
+    critics,
+    selfId: context.currentUser.id,
+    actingAs:
+      actingAs && actingAs.id !== context.currentUser.id ? actingAs : null,
     statusByYear: Object.fromEntries(
       myReviews.map((review) => [
         review.year,
@@ -78,7 +98,20 @@ export async function action({ request, context }: Route.ActionArgs) {
     throw data('Ano inválido', { status: 400 })
   }
   const intent = String(formData.get('intent'))
-  const criticId = context.currentUser.id
+  let criticId = context.currentUser.id
+  // Admin+ escrevendo pela conta de outro crítico.
+  const asId = Number(formData.get('como'))
+  if (asId && asId !== criticId) {
+    if (!context.currentUser.isOwner) {
+      throw data('Sem permissão', { status: 403 })
+    }
+    const other = await context.prisma.user.findUnique({
+      where: { id: asId },
+      select: { isCritic: true },
+    })
+    if (!other?.isCritic) throw data('Crítico não encontrado', { status: 400 })
+    criticId = asId
+  }
 
   const picks = BEPIS_CATEGORIES.map((category, index) => ({
     category,
@@ -145,7 +178,9 @@ export default function Route({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const { years, year, statusByYear, review } = loaderData
+  const { years, year, statusByYear, review, critics, selfId, actingAs } =
+    loaderData
+  const asQuery = actingAs ? `&como=${actingAs.id}` : ''
   const navigation = useNavigation()
   const saving = navigation.state === 'submitting'
   const status = year ? statusByYear[year] : undefined
@@ -158,13 +193,50 @@ export default function Route({
       <header className="mb-8 text-center">
         <p className={UI_EYEBROW}>Prêmio B.E.P.I.S.</p>
         <h1 className="mt-1 text-4xl font-black tracking-tight uppercase sm:text-5xl">
-          Minhas críticas
+          {actingAs ? `Críticas de @${actingAs.nickname}` : 'Minhas críticas'}
         </h1>
         <p className="text-foreground/70 mt-2 text-sm">
           Escolha o ano e preencha as categorias. Só aparece no site o que você
           publicar.
         </p>
       </header>
+
+      {/* Admin+: escolher por qual crítico escrever */}
+      {critics.length > 1 && (
+        <nav
+          aria-label="Escrever como"
+          className="border-award/40 mb-8 rounded-2xl border-2 border-dashed p-4"
+        >
+          <p className="text-award mb-3 text-center text-xs font-bold tracking-[0.2em] uppercase">
+            ★ Escrevendo como
+          </p>
+          <ul className="flex flex-wrap justify-center gap-2">
+            {critics.map((critic) => {
+              const active = (actingAs?.id ?? selfId) === critic.id
+              const query = new URLSearchParams()
+              if (year) query.set('ano', String(year))
+              if (critic.id !== selfId) query.set('como', String(critic.id))
+              const qs = query.toString()
+              return (
+                <li key={critic.id}>
+                  <Link
+                    to={qs ? `?${qs}` : '?'}
+                    preventScrollReset
+                    aria-current={active ? 'page' : undefined}
+                    className={`block rounded-full border-2 px-3.5 py-1 text-sm font-semibold transition-colors ${
+                      active
+                        ? 'border-award bg-award text-background'
+                        : 'border-foreground/20 hover:border-award'
+                    }`}
+                  >
+                    {critic.id === selfId ? 'Eu' : `@${critic.nickname}`}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+      )}
 
       {/* Anos, agrupados por década */}
       <nav aria-label="Escolha o ano" className="mb-10 space-y-5">
@@ -194,7 +266,7 @@ export default function Route({
                 return (
                   <li key={item}>
                     <Link
-                      to={`?ano=${item}`}
+                      to={`?ano=${item}${asQuery}`}
                       preventScrollReset
                       aria-current={active ? 'page' : undefined}
                       title={`${item}: ${label}`}
@@ -242,6 +314,7 @@ export default function Route({
       ) : (
         <Form method="post" key={year} className="home-slide-in space-y-5">
           <input type="hidden" name="year" value={year} />
+          {actingAs && <input type="hidden" name="como" value={actingAs.id} />}
 
           <h2 className="text-center text-3xl font-black tracking-tight">
             {year}

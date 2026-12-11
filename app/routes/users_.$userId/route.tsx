@@ -308,20 +308,20 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                     isSupporter={user.isSupporter}
                     nameClassName="text-foreground/60"
                   />
-                </p>
-                <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                  {user.isOwner ? (
+                  {user.isOwner && (
                     <span
-                      className="bg-award text-background inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold tracking-wide"
-                      title="Dono do site"
+                      className="text-award ml-1"
+                      title="Admin+"
+                      aria-label="Admin+"
                     >
-                      <span aria-hidden>★</span> Admin+
-                    </span>
-                  ) : (
-                    <span className="bg-foreground/10 rounded-full px-2.5 py-0.5 text-xs font-medium">
-                      {ROLE_LABELS[user.role]}
+                      ★
                     </span>
                   )}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                  <span className="bg-foreground/10 rounded-full px-2.5 py-0.5 text-xs font-medium">
+                    {ROLE_LABELS[user.role]}
+                  </span>
                   {user.isCritic && (
                     <span className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 text-xs font-medium">
                       Crítico
