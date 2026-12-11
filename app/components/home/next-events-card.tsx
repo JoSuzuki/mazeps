@@ -79,7 +79,7 @@ function EventSlide({
             width={88}
             height={88}
             loading="lazy"
-            className="border-on-background/10 bg-surface h-[5.5rem] w-[5.5rem] shrink-0 rounded-2xl border object-contain shadow-md sm:hidden"
+            className="h-[5.5rem] w-[5.5rem] shrink-0 object-contain sm:hidden"
           />
         )}
       </div>
@@ -139,7 +139,7 @@ function EventSlide({
             width={160}
             height={160}
             loading="lazy"
-            className="border-on-background/10 h-36 w-36 rounded-3xl border object-contain shadow-lg lg:h-40 lg:w-40"
+            className="h-36 w-36 object-contain lg:h-40 lg:w-40"
           />
         </div>
       )}
