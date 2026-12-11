@@ -22,7 +22,6 @@ export async function loadProfilePageData(
         favoriteGame: true,
         favoriteEvent: true,
         isSupporter: true,
-        isOwner: true,
         newsletterSubscribed: true,
       },
     }),
