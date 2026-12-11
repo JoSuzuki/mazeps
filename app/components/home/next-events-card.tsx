@@ -59,17 +59,29 @@ function EventSlide({
 
   return (
     <div className="flex flex-col gap-5 sm:flex-row sm:items-stretch sm:gap-7">
-      {/* Bloco da data, estilo folhinha */}
-      <div className="bg-primary text-on-primary flex shrink-0 flex-row items-center justify-center gap-4 rounded-2xl px-5 py-4 shadow-md sm:w-36 sm:flex-col sm:gap-0 sm:py-5">
-        <span className="text-xs font-semibold tracking-[0.25em] uppercase opacity-80">
-          {month}
-        </span>
-        <span className="font-brand text-5xl leading-none sm:my-1 sm:text-6xl">
-          {dayFormat.format(date)}
-        </span>
-        <span className="text-xs font-medium capitalize opacity-80">
-          {weekdayFormat.format(date)}
-        </span>
+      {/* Bloco da data, estilo folhinha (no celular, com a badge ao lado) */}
+      <div className="flex gap-3 sm:contents">
+        <div className="bg-primary text-on-primary flex min-w-0 flex-1 shrink-0 flex-row items-center justify-center gap-4 rounded-2xl px-5 py-4 shadow-md sm:w-36 sm:flex-none sm:flex-col sm:gap-0 sm:py-5">
+          <span className="text-xs font-semibold tracking-[0.25em] uppercase opacity-80">
+            {month}
+          </span>
+          <span className="font-brand text-5xl leading-none sm:my-1 sm:text-6xl">
+            {dayFormat.format(date)}
+          </span>
+          <span className="text-xs font-medium capitalize opacity-80">
+            {weekdayFormat.format(date)}
+          </span>
+        </div>
+        {event.badgeFile && (
+          <img
+            src={event.badgeFile}
+            alt={`Badge de ${event.name}`}
+            width={88}
+            height={88}
+            loading="lazy"
+            className="border-on-background/10 bg-surface h-[5.5rem] w-[5.5rem] shrink-0 rounded-2xl border object-contain shadow-md sm:hidden"
+          />
+        )}
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -117,6 +129,20 @@ function EventSlide({
           </Link>
         </div>
       </div>
+
+      {/* Badge do evento: coluna própria no computador */}
+      {event.badgeFile && (
+        <div className="hidden shrink-0 items-center sm:flex">
+          <img
+            src={event.badgeFile}
+            alt={`Badge de ${event.name}`}
+            width={160}
+            height={160}
+            loading="lazy"
+            className="border-on-background/10 h-36 w-36 rounded-3xl border object-contain shadow-lg lg:h-40 lg:w-40"
+          />
+        </div>
+      )}
     </div>
   )
 }

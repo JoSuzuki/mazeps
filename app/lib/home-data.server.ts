@@ -56,6 +56,8 @@ export type HomeUpcomingEvent = {
   id: number
   name: string
   description: string | null
+  /** Imagem da badge do evento (mesma da página do evento). */
+  badgeFile: string | null
   /** ISO da data (date-only em UTC). */
   date: string
   isTournament: boolean
@@ -133,6 +135,7 @@ export async function loadHomeData(prisma: PrismaClient) {
         date: true,
         status: true,
         tournamentId: true,
+        badgeFile: true,
       },
     }),
     prisma.enigma.findMany({
@@ -190,6 +193,7 @@ export async function loadHomeData(prisma: PrismaClient) {
         id: event.id,
         name: event.name,
         description: event.description,
+        badgeFile: event.badgeFile,
         date: event.date.toISOString(),
         isTournament: event.tournamentId !== null,
         registrationOpen: event.status === EventStatus.ABERTO,
