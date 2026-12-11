@@ -436,6 +436,20 @@ export default function Route({ loaderData }: Route.ComponentProps) {
               )
             })}
           </ul>
+
+          {critic.picks.some((pick) => pick.coverUrl) && (
+            <p className="text-foreground/45 mt-8 text-center text-xs">
+              Capas de jogos:{' '}
+              <a
+                href="https://www.igdb.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-foreground/70 underline underline-offset-2"
+              >
+                IGDB.com
+              </a>
+            </p>
+          )}
         </section>
       )}
     </div>
