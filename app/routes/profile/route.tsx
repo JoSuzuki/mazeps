@@ -15,8 +15,16 @@ export async function loader({ context }: Route.LoaderArgs) {
 
   // Avisos dos eventos: mostra os últimos e marca os novos como vistos
   // (some o ponto da foto de perfil).
-  const notifications = await context.prisma.notification
-    .findMany({
+  let notifications: Array<{
+    id: number
+    createdAt: Date
+    title: string
+    body: string
+    link: string | null
+    readAt: Date | null
+  }> = []
+  try {
+    notifications = await context.prisma.notification.findMany({
       where: { userId: context.currentUser.id },
       orderBy: { createdAt: 'desc' },
       take: 15,
@@ -29,14 +37,14 @@ export async function loader({ context }: Route.LoaderArgs) {
         readAt: true,
       },
     })
-    .catch(() => [])
-  if (notifications.some((item) => !item.readAt)) {
-    await context.prisma.notification
-      .updateMany({
+    if (notifications.some((item) => !item.readAt)) {
+      await context.prisma.notification.updateMany({
         where: { userId: context.currentUser.id, readAt: null },
         data: { readAt: new Date() },
       })
-      .catch(() => null)
+    }
+  } catch (error) {
+    console.error('[perfil] falha ao carregar avisos', error)
   }
 
   return {

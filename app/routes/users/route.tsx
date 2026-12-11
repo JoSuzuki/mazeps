@@ -158,6 +158,11 @@ export default function Route({ loaderData }: Route.ComponentProps) {
           <p className="text-foreground/60 text-sm uppercase tracking-[0.2em]">
             Busque e gerencie os membros do Mazeps
           </p>
+          <div className="mt-5">
+            <LinkButton styleType="secondary" to="/users/funcoes" viewTransition>
+              Ver admins, staff, apoiadores e críticos
+            </LinkButton>
+          </div>
         </header>
 
         {/* Barra de pesquisa */}

@@ -28,11 +28,16 @@ export const loader = async ({ context, request }: Route.LoaderArgs) => {
   if (currentUser) {
     // No próprio perfil os avisos são marcados como vistos: sem ponto lá.
     const onProfile = new URL(request.url).pathname === '/profile'
-    unreadNotifications = onProfile
-      ? 0
-      : await context.prisma.notification
-          .count({ where: { userId: currentUser.id, readAt: null } })
-          .catch(() => 0)
+    // O menu nunca deve quebrar por causa dos avisos.
+    try {
+      unreadNotifications = onProfile
+        ? 0
+        : await context.prisma.notification.count({
+            where: { userId: currentUser.id, readAt: null },
+          })
+    } catch {
+      unreadNotifications = 0
+    }
     const user = await context.prisma.user
       .findUnique({
         where: { id: currentUser.id },
