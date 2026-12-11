@@ -52,11 +52,11 @@ const ThemedCheckbox = forwardRef<HTMLInputElement, ThemedCheckboxProps>(
           ref={ref}
           type="checkbox"
           disabled={disabled}
-          className={`peer ${v.input} cursor-pointer appearance-none rounded border-2 border-primary/55 bg-primary/15 shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)] transition-colors checked:border-primary checked:bg-primary hover:border-primary/70 hover:bg-primary/25 checked:hover:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/50 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)] ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
+          className={`peer ${v.input} border-primary/55 bg-primary/15 checked:border-primary checked:bg-primary hover:border-primary/70 hover:bg-primary/25 checked:hover:bg-primary focus-visible:outline-primary/50 cursor-pointer appearance-none rounded border-2 shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)] ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
           {...rest}
         />
         <svg
-          className={`pointer-events-none absolute text-on-primary opacity-0 transition-opacity peer-checked:opacity-100 ${v.icon}`}
+          className={`text-on-primary pointer-events-none absolute opacity-0 transition-opacity peer-checked:opacity-100 ${v.icon}`}
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"

@@ -21,7 +21,9 @@ export async function loader({ context }: Route.LoaderArgs) {
 export default function Route({ actionData }: Route.ComponentProps) {
   const [type, setType] = useState<EventType>(EventType.GENERAL)
   const [selectedBadge, setSelectedBadge] = useState<string | null>(null)
-  const [selectedStatus, setSelectedStatus] = useState<string>(EventStatus.ABERTO)
+  const [selectedStatus, setSelectedStatus] = useState<string>(
+    EventStatus.ABERTO,
+  )
 
   return (
     <>
@@ -30,20 +32,20 @@ export default function Route({ actionData }: Route.ComponentProps) {
         <div className="mx-auto max-w-xl px-6 py-10">
           <header className="mb-10">
             <h1 className="font-brand text-3xl tracking-wide">Criar evento</h1>
-            <p className="mt-2 text-foreground/70">
+            <p className="text-foreground/70 mt-2">
               Preencha os dados para cadastrar um novo evento ou torneio.
             </p>
           </header>
 
           <Form method="post" className="space-y-8">
             {actionData && 'error' in actionData && actionData.error && (
-              <p className="rounded-xl border border-error/30 bg-error/10 px-4 py-3 text-sm text-error">
+              <p className="border-error/30 bg-error/10 text-error rounded-xl border px-4 py-3 text-sm">
                 {actionData.error}
               </p>
             )}
             {/* Tipo */}
-            <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
+              <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                 Tipo
               </h2>
               <div className="flex gap-4">
@@ -85,8 +87,8 @@ export default function Route({ actionData }: Route.ComponentProps) {
             </section>
 
             {/* Dados básicos */}
-            <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
+              <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                 Dados básicos
               </h2>
               <div className="space-y-5">
@@ -104,7 +106,7 @@ export default function Route({ actionData }: Route.ComponentProps) {
                   <textarea
                     id="description"
                     name="description"
-                    className="mt-1 w-full rounded-xl border border-foreground/20 bg-background px-4 py-3 text-base transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="border-foreground/20 bg-background focus:border-primary focus:ring-primary/20 mt-1 w-full rounded-xl border px-4 py-3 text-base transition-colors focus:ring-2 focus:outline-none"
                     rows={4}
                     placeholder="Descreva o evento..."
                   />
@@ -120,8 +122,8 @@ export default function Route({ actionData }: Route.ComponentProps) {
             </section>
 
             {/* Badge */}
-            <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
+              <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                 Badge
               </h2>
               <div className="flex flex-wrap gap-4">
@@ -140,14 +142,14 @@ export default function Route({ actionData }: Route.ComponentProps) {
                     checked={selectedBadge === null}
                     onChange={() => setSelectedBadge(null)}
                   />
-                  <span className="text-xs text-foreground/50">Nenhum</span>
+                  <span className="text-foreground/50 text-xs">Nenhum</span>
                 </label>
                 {AVAILABLE_BADGES.map((badge) => (
                   <label
                     key={badge.path}
                     className={`flex h-20 w-20 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 transition-all ${
                       selectedBadge === badge.path
-                        ? 'border-primary bg-primary/10 ring-2 ring-primary/30'
+                        ? 'border-primary bg-primary/10 ring-primary/30 ring-2'
                         : 'border-foreground/10 hover:border-foreground/20'
                     }`}
                   >
@@ -177,17 +179,17 @@ export default function Route({ actionData }: Route.ComponentProps) {
                   required={false}
                   placeholder="https://i.imgur.com/…"
                 />
-                <p className="text-xs text-foreground/50">
-                  Para uma imagem própria, publique no Imgur e cole aqui um URL https. Tem prioridade
-                  sobre a badge selecionada acima.
+                <p className="text-foreground/50 text-xs">
+                  Para uma imagem própria, publique no Imgur e cole aqui um URL
+                  https. Tem prioridade sobre a badge selecionada acima.
                 </p>
               </div>
             </section>
 
             {/* Tamanho da mesa (torneio) */}
             {type === EventType.TOURNAMENT && (
-              <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-                <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+              <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
+                <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                   Configuração do torneio
                 </h2>
                 <TextInput
@@ -201,20 +203,36 @@ export default function Route({ actionData }: Route.ComponentProps) {
             )}
 
             {/* Status */}
-            <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
+              <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                 Status
               </h2>
               <div className="flex flex-wrap gap-3">
                 {[
-                  { value: EventStatus.SECRETO, label: 'Secreto', desc: 'Só admins veem' },
-                  { value: EventStatus.EM_BREVE, label: 'Em breve', desc: 'Na home, sem check-in' },
-                  { value: EventStatus.ABERTO, label: 'Aberto', desc: 'Inscrições abertas' },
-                  { value: EventStatus.ENCERRADO, label: 'Encerrado', desc: 'Inscrições fechadas' },
+                  {
+                    value: EventStatus.SECRETO,
+                    label: 'Secreto',
+                    desc: 'Só admins veem',
+                  },
+                  {
+                    value: EventStatus.EM_BREVE,
+                    label: 'Em breve',
+                    desc: 'Na home, sem check-in',
+                  },
+                  {
+                    value: EventStatus.ABERTO,
+                    label: 'Aberto',
+                    desc: 'Inscrições abertas',
+                  },
+                  {
+                    value: EventStatus.ENCERRADO,
+                    label: 'Encerrado',
+                    desc: 'Inscrições fechadas',
+                  },
                 ].map((opt) => (
                   <label
                     key={opt.value}
-                    className={`flex flex-1 min-w-[100px] cursor-pointer flex-col rounded-xl border-2 px-4 py-3 transition-all ${
+                    className={`flex min-w-[100px] flex-1 cursor-pointer flex-col rounded-xl border-2 px-4 py-3 transition-all ${
                       selectedStatus === opt.value
                         ? 'border-primary bg-primary/10'
                         : 'border-foreground/10 hover:border-foreground/20'
@@ -229,7 +247,9 @@ export default function Route({ actionData }: Route.ComponentProps) {
                       onChange={() => setSelectedStatus(opt.value)}
                     />
                     <span className="font-medium">{opt.label}</span>
-                    <span className="mt-0.5 text-xs text-foreground/50">{opt.desc}</span>
+                    <span className="text-foreground/50 mt-0.5 text-xs">
+                      {opt.desc}
+                    </span>
                   </label>
                 ))}
               </div>
@@ -279,7 +299,9 @@ export async function action({ request, context }: Route.ActionArgs) {
     EventStatus.ENCERRADO,
     EventStatus.EM_BREVE,
   ]
-  const status = validStatuses.includes(statusRaw) ? statusRaw : EventStatus.ABERTO
+  const status = validStatuses.includes(statusRaw)
+    ? statusRaw
+    : EventStatus.ABERTO
 
   const eventData = {
     name,

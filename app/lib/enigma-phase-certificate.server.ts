@@ -39,7 +39,9 @@ export async function resolvePhaseCertificateFromForm(
       certificateImageUrl = await saveEnigmaCertificateJpeg(file, titleRaw)
     } catch (e) {
       const msg =
-        e instanceof Error ? e.message : 'Falha ao enviar a imagem do certificado.'
+        e instanceof Error
+          ? e.message
+          : 'Falha ao enviar a imagem do certificado.'
       return { ok: false, error: msg }
     }
   }

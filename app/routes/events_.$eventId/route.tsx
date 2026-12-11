@@ -208,7 +208,11 @@ export async function action({ request, context, params }: Route.ActionArgs) {
     const eventId = Number(params.eventId)
     const event = await context.prisma.event.findUniqueOrThrow({
       where: { id: eventId },
-      select: { type: true, status: true, tournament: { select: { id: true } } },
+      select: {
+        type: true,
+        status: true,
+        tournament: { select: { id: true } },
+      },
     })
 
     const canAdd =
@@ -229,7 +233,9 @@ export async function action({ request, context, params }: Route.ActionArgs) {
 
     if (event.type === 'TOURNAMENT' && event.tournament) {
       await context.prisma.tournamentPlayer.upsert({
-        where: { tournamentId_userId: { tournamentId: event.tournament.id, userId } },
+        where: {
+          tournamentId_userId: { tournamentId: event.tournament.id, userId },
+        },
         update: {},
         create: { tournamentId: event.tournament.id, userId },
       })
@@ -242,19 +248,21 @@ export async function action({ request, context, params }: Route.ActionArgs) {
     const participantId = Number(formData.get('participantId'))
     const eventId = Number(params.eventId)
 
-    const participant = await context.prisma.eventParticipant.findUniqueOrThrow({
-      where: { id: participantId },
-      select: {
-        userId: true,
-        event: {
-          select: {
-            type: true,
-            status: true,
-            tournament: { select: { id: true } },
+    const participant = await context.prisma.eventParticipant.findUniqueOrThrow(
+      {
+        where: { id: participantId },
+        select: {
+          userId: true,
+          event: {
+            select: {
+              type: true,
+              status: true,
+              tournament: { select: { id: true } },
+            },
           },
         },
       },
-    })
+    )
 
     const canRemove =
       context.currentUser?.role === Role.ADMIN ||
@@ -264,7 +272,9 @@ export async function action({ request, context, params }: Route.ActionArgs) {
       return data({ error: 'Não autorizado' })
     }
 
-    await context.prisma.eventParticipant.delete({ where: { id: participantId } })
+    await context.prisma.eventParticipant.delete({
+      where: { id: participantId },
+    })
 
     if (
       participant.event.type === 'TOURNAMENT' &&
@@ -384,7 +394,17 @@ function getInitials(name: string) {
 
 function TrophyIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
       <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
       <path d="M4 22h16" />
@@ -444,10 +464,10 @@ function ParticipantRow({
     <li
       className={`relative flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 transition-colors ${
         isChampion
-          ? 'border-2 border-warning/70 bg-gradient-to-br from-warning/15 via-warning/10 to-warning/10 shadow-[0_0_24px_-4px_rgba(245,158,11,0.45)] ring-1 ring-warning/40 dark:shadow-[0_0_28px_-4px_rgba(251,191,36,0.35)]'
+          ? 'border-warning/70 from-warning/15 via-warning/10 to-warning/10 ring-warning/40 border-2 bg-gradient-to-br shadow-[0_0_24px_-4px_rgba(245,158,11,0.45)] ring-1 dark:shadow-[0_0_28px_-4px_rgba(251,191,36,0.35)]'
           : isPodium
             ? podiumRowClass
-            : 'rounded-lg hover:bg-foreground/5'
+            : 'hover:bg-foreground/5 rounded-lg'
       }`}
     >
       {isChampion && (
@@ -455,7 +475,7 @@ function ParticipantRow({
           className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] opacity-30 motion-reduce:hidden"
           aria-hidden
         >
-          <span className="absolute -left-full top-0 h-full w-1/2 skew-x-12 bg-gradient-to-r from-transparent via-surface/40 to-transparent motion-reduce:animate-none [animation:champion-shimmer_2.5s_ease-in-out_infinite]" />
+          <span className="via-surface/40 absolute top-0 -left-full h-full w-1/2 skew-x-12 [animation:champion-shimmer_2.5s_ease-in-out_infinite] bg-gradient-to-r from-transparent to-transparent motion-reduce:animate-none" />
         </span>
       )}
       <div className="relative z-[1] flex min-w-0 flex-1 items-center gap-3">
@@ -465,15 +485,15 @@ function ParticipantRow({
             alt=""
             width={isChampion || isPodium ? 40 : 32}
             height={isChampion || isPodium ? 40 : 32}
-            className={`shrink-0 rounded-full object-cover ring-2 ring-offset-2 ring-offset-background ${
+            className={`ring-offset-background shrink-0 rounded-full object-cover ring-2 ring-offset-2 ${
               isChampion
-                ? 'h-10 w-10 ring-warning'
+                ? 'ring-warning h-10 w-10'
                 : isPodium
                   ? place === 1
-                    ? 'h-10 w-10 ring-warning'
+                    ? 'ring-warning h-10 w-10'
                     : place === 2
-                      ? 'h-10 w-10 ring-foreground/30'
-                      : 'h-10 w-10 ring-warning'
+                      ? 'ring-foreground/30 h-10 w-10'
+                      : 'ring-warning h-10 w-10'
                   : 'h-8 w-8'
             }`}
             loading="lazy"
@@ -482,15 +502,15 @@ function ParticipantRow({
           />
         ) : (
           <div
-            className={`flex shrink-0 items-center justify-center rounded-full bg-foreground/10 text-xs font-semibold ${
+            className={`bg-foreground/10 flex shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
               isChampion
-                ? 'h-10 w-10 ring-2 ring-warning ring-offset-2 ring-offset-background'
+                ? 'ring-warning ring-offset-background h-10 w-10 ring-2 ring-offset-2'
                 : isPodium
                   ? place === 1
-                    ? 'h-10 w-10 ring-2 ring-warning ring-offset-2 ring-offset-background'
+                    ? 'ring-warning ring-offset-background h-10 w-10 ring-2 ring-offset-2'
                     : place === 2
-                      ? 'h-10 w-10 ring-2 ring-foreground/30 ring-offset-2 ring-offset-background'
-                      : 'h-10 w-10 ring-2 ring-warning ring-offset-2 ring-offset-background'
+                      ? 'ring-foreground/30 ring-offset-background h-10 w-10 ring-2 ring-offset-2'
+                      : 'ring-warning ring-offset-background h-10 w-10 ring-2 ring-offset-2'
                   : 'h-8 w-8'
             }`}
           >
@@ -511,14 +531,14 @@ function ParticipantRow({
               }`}
             />
             {isChampion && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-warning/50 bg-warning/25 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-warning shadow-sm">
+              <span className="border-warning/50 bg-warning/25 text-warning inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold tracking-wider uppercase shadow-sm">
                 <TrophyIcon className="h-3.5 w-3.5" />
                 Campeão
               </span>
             )}
             {place != null && place >= 1 && place <= 3 && (
               <span
-                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider shadow-sm ${
+                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold tracking-wider uppercase shadow-sm ${
                   place === 1
                     ? 'border-warning/50 bg-warning/35 text-warning'
                     : place === 2
@@ -538,7 +558,10 @@ function ParticipantRow({
           <placeFetcher.Form method="post" className="flex flex-col">
             <input type="hidden" name="intent" value="set-tournament-place" />
             <input type="hidden" name="participantId" value={participant.id} />
-            <label className="sr-only" htmlFor={`podium-place-${participant.id}`}>
+            <label
+              className="sr-only"
+              htmlFor={`podium-place-${participant.id}`}
+            >
               Colocação no pódio
             </label>
             <select
@@ -548,7 +571,7 @@ function ParticipantRow({
               onChange={(e) => {
                 e.currentTarget.form?.requestSubmit()
               }}
-              className="max-w-[11rem] rounded-lg border border-foreground/20 bg-background px-2 py-1.5 text-xs font-medium text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="border-foreground/20 bg-background text-foreground focus:border-primary focus:ring-primary/20 max-w-[11rem] rounded-lg border px-2 py-1.5 text-xs font-medium focus:ring-2 focus:outline-none"
             >
               <option value="">Sem colocação</option>
               <option value="1">1º lugar</option>
@@ -579,9 +602,10 @@ function ParticipantRow({
             <input type="hidden" name="participantId" value={participant.id} />
             <button
               type="submit"
-              className="text-sm text-error transition-colors hover:text-error hover:underline"
+              className="text-error hover:text-error text-sm transition-colors hover:underline"
               onClick={(e) => {
-                if (!confirm(`Remover ${participant.user.name}?`)) e.preventDefault()
+                if (!confirm(`Remover ${participant.user.name}?`))
+                  e.preventDefault()
               }}
             >
               Remover
@@ -614,24 +638,28 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
   const searchTimeoutRef = useRef<ReturnType<typeof setTimeout>>()
   const searchFetcher = useFetcher()
   const searchResults =
-    (searchFetcher.data as
-      | {
-          users?: Array<{
-            id: number
-            name: string
-            nickname: string
-            email: string
-            isSupporter: boolean
-          }>
-        }
-      | undefined)?.users ?? []
+    (
+      searchFetcher.data as
+        | {
+            users?: Array<{
+              id: number
+              name: string
+              nickname: string
+              email: string
+              isSupporter: boolean
+            }>
+          }
+        | undefined
+    )?.users ?? []
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (searchQuery.length < 2) return
     if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current)
     searchTimeoutRef.current = setTimeout(() => {
-      searchFetcher.load(`/events/${params.eventId}/search-users?q=${encodeURIComponent(searchQuery)}`)
+      searchFetcher.load(
+        `/events/${params.eventId}/search-users?q=${encodeURIComponent(searchQuery)}`,
+      )
     }, 300)
     return () => {
       if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current)
@@ -640,7 +668,10 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
         setShowResults(false)
       }
     }
@@ -671,15 +702,18 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
               <img
                 src={event.badgeFile}
                 alt={`Badge de ${event.name}`}
-                className="h-32 w-32 shrink-0 rounded-2xl border border-foreground/10 object-contain shadow-md"
+                className="border-foreground/10 h-32 w-32 shrink-0 rounded-2xl border object-contain shadow-md"
               />
             )}
             <div className="min-w-0 flex-1 text-center sm:text-left">
-              <h1 className="font-brand text-3xl tracking-wide">{event.name}</h1>
+              <h1 className="font-brand text-3xl tracking-wide">
+                {event.name}
+              </h1>
               <div className="mt-3 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
                 <span
                   className={`rounded-full border px-4 py-1.5 text-sm font-medium ${
-                    STATUS_STYLES[event.status] ?? STATUS_STYLES[EventStatus.ABERTO]
+                    STATUS_STYLES[event.status] ??
+                    STATUS_STYLES[EventStatus.ABERTO]
                   }`}
                 >
                   {event.status === EventStatus.SECRETO
@@ -691,13 +725,14 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                         : 'Encerrado'}
                 </span>
                 {event.type === EventType.TOURNAMENT && (
-                  <span className="rounded-full border border-foreground/20 bg-foreground/5 px-4 py-1.5 text-sm font-medium uppercase tracking-wider">
+                  <span className="border-foreground/20 bg-foreground/5 rounded-full border px-4 py-1.5 text-sm font-medium tracking-wider uppercase">
                     Torneio
                   </span>
                 )}
               </div>
-              {((currentUser?.role === Role.ADMIN) ||
-                (currentUser?.role === Role.STAFF && event.status === EventStatus.ABERTO)) && (
+              {(currentUser?.role === Role.ADMIN ||
+                (currentUser?.role === Role.STAFF &&
+                  event.status === EventStatus.ABERTO)) && (
                 <div className="mt-4">
                   <LinkButton
                     styleType="secondary"
@@ -717,33 +752,31 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
               <Link
                 to={`/tournaments/${event.tournament.id}`}
                 viewTransition
-                className="flex items-center justify-center gap-3 rounded-2xl border-2 border-primary bg-primary/10 px-4 py-4 text-base font-semibold text-primary transition-colors hover:bg-primary/20 sm:px-8 sm:py-5 sm:text-lg sm:justify-center"
+                className="border-primary bg-primary/10 text-primary hover:bg-primary/20 flex items-center justify-center gap-3 rounded-2xl border-2 px-4 py-4 text-base font-semibold transition-colors sm:justify-center sm:px-8 sm:py-5 sm:text-lg"
               >
                 <span className="text-center">Ir para tabela e mesas</span>
-                <span className="shrink-0 text-primary/80">→</span>
+                <span className="text-primary/80 shrink-0">→</span>
               </Link>
             </section>
           )}
 
           {/* Data */}
           {event.date && (
-            <section className="mb-8 rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-foreground/10 bg-background/60 mb-8 rounded-2xl border p-6 shadow-sm">
+              <h2 className="text-foreground/60 mb-2 text-xs font-semibold tracking-[0.2em] uppercase">
                 Data
               </h2>
-              <p className="text-lg">
-                {formatEventDateLong(event.date)}
-              </p>
+              <p className="text-lg">{formatEventDateLong(event.date)}</p>
             </section>
           )}
 
           {/* Descrição */}
           {event.description && (
-            <section className="mb-8 rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-              <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-foreground/10 bg-background/60 mb-8 rounded-2xl border p-6 shadow-sm">
+              <h2 className="text-foreground/60 mb-3 text-xs font-semibold tracking-[0.2em] uppercase">
                 Descrição
               </h2>
-              <p className="whitespace-pre-wrap leading-relaxed text-foreground/90">
+              <p className="text-foreground/90 leading-relaxed whitespace-pre-wrap">
                 {event.description}
               </p>
             </section>
@@ -751,11 +784,11 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
 
           {/* Pré check-in (EM BREVE): avisos do evento, não é participação */}
           {event.status === EventStatus.EM_BREVE && !checkedIn && (
-            <section className="mb-8 rounded-2xl border-2 border-accent/60 bg-background/60 p-6 shadow-sm">
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-accent/60 bg-background/60 mb-8 rounded-2xl border-2 p-6 shadow-sm">
+              <h2 className="text-foreground/60 mb-2 text-xs font-semibold tracking-[0.2em] uppercase">
                 Pré check-in
               </h2>
-              <p className="mb-4 text-foreground/80">
+              <p className="text-foreground/80 mb-4">
                 Quer ser avisado das novidades deste evento? Faça o pré check-in
                 e receba os avisos no site e por e-mail.
               </p>
@@ -778,19 +811,24 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
 
           {/* Participação (check-in) */}
           {currentUser && !isAdmin && (
-            <section className="mb-8 rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-foreground/10 bg-background/60 mb-8 rounded-2xl border p-6 shadow-sm">
+              <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                 Participação
               </h2>
               {checkedIn ? (
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-success/15 text-success">
+                  <span className="bg-success/15 text-success inline-flex h-10 w-10 items-center justify-center rounded-full">
                     ✓
                   </span>
-                  <p className="font-medium">Você está participando deste evento.</p>
+                  <p className="font-medium">
+                    Você está participando deste evento.
+                  </p>
                 </div>
               ) : event.status === EventStatus.ABERTO ? (
-                <fetcher.Form method="post" action={`/events/${params.eventId}/check-in`}>
+                <fetcher.Form
+                  method="post"
+                  action={`/events/${params.eventId}/check-in`}
+                >
                   <Button type="submit">Fazer check-in</Button>
                 </fetcher.Form>
               ) : event.status === EventStatus.EM_BREVE ? (
@@ -806,22 +844,28 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
           )}
 
           {/* Lista de participantes */}
-          <section className="mb-8 rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
+          <section className="border-foreground/10 bg-background/60 mb-8 rounded-2xl border p-6 shadow-sm">
             <style>{`
               @keyframes champion-shimmer {
                 0% { transform: translateX(0); }
                 100% { transform: translateX(350%); }
               }
             `}</style>
-            <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
               Participantes ({event.participants.length})
             </h2>
-            {event.type === EventType.GENERAL && isAdmin && event.participants.length > 0 && (
-              <p className="mb-3 text-sm text-foreground/55">
-                Você pode destacar <strong className="text-foreground/80">um ou mais participantes</strong> como{' '}
-                <strong className="text-foreground/80">campeões</strong> na página pública.
-              </p>
-            )}
+            {event.type === EventType.GENERAL &&
+              isAdmin &&
+              event.participants.length > 0 && (
+                <p className="text-foreground/55 mb-3 text-sm">
+                  Você pode destacar{' '}
+                  <strong className="text-foreground/80">
+                    um ou mais participantes
+                  </strong>{' '}
+                  como <strong className="text-foreground/80">campeões</strong>{' '}
+                  na página pública.
+                </p>
+              )}
             {event.participants.length === 0 ? (
               <p className="text-foreground/50">Nenhum participante ainda.</p>
             ) : (
@@ -831,8 +875,12 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                     key={p.id}
                     participant={p}
                     canAddParticipants={canAddParticipants}
-                    canToggleChampion={isAdmin && event.type === EventType.GENERAL}
-                    canSetTournamentPlace={isAdmin && event.type === EventType.TOURNAMENT}
+                    canToggleChampion={
+                      isAdmin && event.type === EventType.GENERAL
+                    }
+                    canSetTournamentPlace={
+                      isAdmin && event.type === EventType.TOURNAMENT
+                    }
                     fetcher={fetcher}
                     championFetcher={championFetcher}
                     placeFetcher={placeFetcher}
@@ -844,11 +892,11 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
 
           {/* Adicionar participante (ADMIN em qualquer evento, STAFF em eventos abertos) */}
           {canAddParticipants && (
-            <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
+              <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                 Adicionar participante
               </h2>
-              <p className="mb-3 text-sm text-foreground/60">
+              <p className="text-foreground/60 mb-3 text-sm">
                 Pesquise por nome, email ou apelido para adicionar.
               </p>
               <div ref={containerRef} className="relative">
@@ -859,43 +907,64 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                     setSearchQuery(e.target.value)
                     setShowResults(true)
                   }}
-                  onFocus={() => searchQuery.length >= 2 && setShowResults(true)}
+                  onFocus={() =>
+                    searchQuery.length >= 2 && setShowResults(true)
+                  }
                   placeholder="Digite para buscar..."
-                  className="w-full rounded-xl border border-foreground/20 bg-background px-4 py-3 text-base transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="border-foreground/20 bg-background focus:border-primary focus:ring-primary/20 w-full rounded-xl border px-4 py-3 text-base transition-colors focus:ring-2 focus:outline-none"
                 />
                 {showResults && searchQuery.length >= 2 && (
-                  <ul className="absolute top-full left-0 right-0 z-10 mt-1 max-h-60 overflow-auto rounded-xl border border-foreground/10 bg-background shadow-lg">
+                  <ul className="border-foreground/10 bg-background absolute top-full right-0 left-0 z-10 mt-1 max-h-60 overflow-auto rounded-xl border shadow-lg">
                     {searchFetcher.state === 'loading' ? (
-                      <li className="px-4 py-3 text-foreground/50">Buscando...</li>
+                      <li className="text-foreground/50 px-4 py-3">
+                        Buscando...
+                      </li>
                     ) : searchResults.length === 0 ? (
-                      <li className="px-4 py-3 text-foreground/50">
+                      <li className="text-foreground/50 px-4 py-3">
                         Nenhum usuário encontrado.
                       </li>
                     ) : (
                       searchResults.map((user) => (
                         <li key={user.id}>
                           <addParticipantFetcher.Form method="post">
-                            <input type="hidden" name="intent" value="add-participant" />
-                            <input type="hidden" name="userId" value={user.id} />
+                            <input
+                              type="hidden"
+                              name="intent"
+                              value="add-participant"
+                            />
+                            <input
+                              type="hidden"
+                              name="userId"
+                              value={user.id}
+                            />
                             <button
                               type="submit"
-                              className="flex w-full min-w-0 flex-col gap-0.5 px-4 py-3 text-left transition-colors hover:bg-foreground/5 sm:flex-row sm:items-center sm:gap-2"
+                              className="hover:bg-foreground/5 flex w-full min-w-0 flex-col gap-0.5 px-4 py-3 text-left transition-colors sm:flex-row sm:items-center sm:gap-2"
                             >
-                              <span className="min-w-0 line-clamp-2 font-medium" title={user.name}>
+                              <span
+                                className="line-clamp-2 min-w-0 font-medium"
+                                title={user.name}
+                              >
                                 <SupporterNameDisplay
                                   name={user.name}
                                   isSupporter={user.isSupporter}
                                   nameClassName="font-medium"
                                 />
                               </span>
-                              <span className="min-w-0 truncate text-sm text-foreground/50" title={`@${user.nickname}`}>
+                              <span
+                                className="text-foreground/50 min-w-0 truncate text-sm"
+                                title={`@${user.nickname}`}
+                              >
                                 <SupporterNameDisplay
                                   name={`@${user.nickname}`}
                                   isSupporter={user.isSupporter}
                                   nameClassName="text-sm text-foreground/50"
                                 />
                               </span>
-                              <span className="min-w-0 truncate text-sm text-foreground/40 sm:ml-auto" title={user.email}>
+                              <span
+                                className="text-foreground/40 min-w-0 truncate text-sm sm:ml-auto"
+                                title={user.email}
+                              >
                                 {user.email}
                               </span>
                             </button>

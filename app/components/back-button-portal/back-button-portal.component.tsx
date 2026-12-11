@@ -27,11 +27,7 @@ const BackButtonPortal = ({
   }
 
   return createPortal(
-    <Link
-      to={to}
-      className="flex"
-      {...(viewTransition && { viewTransition })}
-    >
+    <Link to={to} className="flex" {...(viewTransition && { viewTransition })}>
       <ChevronLeftIcon />
     </Link>,
     container,

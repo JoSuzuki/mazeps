@@ -18,7 +18,10 @@ export function resolvePublicPhaseOrderBounds(
 
 /** Só ADMIN vê todas as fases; STAFF e visitantes seguem o intervalo público quando publicado. */
 export function getPlayablePhasesOrdered<T extends { order: number }>(
-  enigma: Pick<Enigma, 'published' | 'publicPhaseOrderFrom' | 'publicPhaseOrderTo'>,
+  enigma: Pick<
+    Enigma,
+    'published' | 'publicPhaseOrderFrom' | 'publicPhaseOrderTo'
+  >,
   phasesOrderedAsc: T[],
   userRole: string | undefined,
 ): T[] {
@@ -49,7 +52,8 @@ export function hasMorePhasesAfterPlayableWindow<T extends { order: number }>(
   if (playableOrderedAsc.length === 0) {
     return allPhasesOrderedAsc.length > 0
   }
-  const lastPlayableOrder = playableOrderedAsc[playableOrderedAsc.length - 1]!.order
+  const lastPlayableOrder =
+    playableOrderedAsc[playableOrderedAsc.length - 1]!.order
   return allPhasesOrderedAsc.some((p) => p.order > lastPlayableOrder)
 }
 

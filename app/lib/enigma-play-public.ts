@@ -45,7 +45,9 @@ export function toPublicEnigmaPhase<
     extraMediaBlocks: mediaExtras,
     extraPhrases: trimNonEmptyStrings(parseStringArrayJson(extraPhrases)),
     extraTipPhrases: trimNonEmptyStrings(parseStringArrayJson(extraTipPhrases)),
-    extraHiddenHints: trimNonEmptyStrings(parseStringArrayJson(extraHiddenHints)),
+    extraHiddenHints: trimNonEmptyStrings(
+      parseStringArrayJson(extraHiddenHints),
+    ),
   }
 }
 

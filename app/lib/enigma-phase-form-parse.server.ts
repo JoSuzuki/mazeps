@@ -23,13 +23,19 @@ export function parsePhaseTextExtrasFromForm(formData: FormData) {
   }
 }
 
-export function parseWhiteScreenHintsFromForm(formData: FormData): WhiteScreenHint[] {
+export function parseWhiteScreenHintsFromForm(
+  formData: FormData,
+): WhiteScreenHint[] {
   const n = Number(formData.get('whiteScreen_count'))
   if (!Number.isFinite(n) || n < 0) return []
   const out: WhiteScreenHint[] = []
   for (let i = 0; i < n; i++) {
-    const trigger = String(formData.get(`whiteScreen_${i}_trigger`) ?? '').trim()
-    const popupText = String(formData.get(`whiteScreen_${i}_popupText`) ?? '').trim()
+    const trigger = String(
+      formData.get(`whiteScreen_${i}_trigger`) ?? '',
+    ).trim()
+    const popupText = String(
+      formData.get(`whiteScreen_${i}_popupText`) ?? '',
+    ).trim()
     if (!trigger) continue
     out.push({ trigger, popupText })
   }
@@ -44,13 +50,17 @@ export async function parseExtraMediaBlocksFromForm(
   const blocks: ExtraMediaBlock[] = []
 
   for (let i = 0; i < n; i++) {
-    const mediaTypeRaw = (formData.get(`extraMedia_${i}_mediaType`) as string) || 'NONE'
+    const mediaTypeRaw =
+      (formData.get(`extraMedia_${i}_mediaType`) as string) || 'NONE'
     if (!['NONE', 'IMAGE', 'VIDEO', 'AUDIO'].includes(mediaTypeRaw)) continue
     const mediaType = mediaTypeRaw as MediaType
 
     const uploadedFile = formData.get(`extraMedia_${i}_mediaFile`)
-    const rawUrl = ((formData.get(`extraMedia_${i}_mediaUrl`) as string) || '').trim()
-    const persistRaw = (formData.get(`extraMedia_${i}_persistUrl`) as string) || ''
+    const rawUrl = (
+      (formData.get(`extraMedia_${i}_mediaUrl`) as string) || ''
+    ).trim()
+    const persistRaw =
+      (formData.get(`extraMedia_${i}_persistUrl`) as string) || ''
     const persistUrl = persistRaw.trim() === '' ? null : persistRaw.trim()
 
     let mediaUrl: string | null = null
@@ -69,8 +79,12 @@ export async function parseExtraMediaBlocksFromForm(
       mediaUrl = persistUrl
     }
 
-    const imageFile = ((formData.get(`extraMedia_${i}_imageFile`) as string) || '').trim() || null
-    const imageAlt = ((formData.get(`extraMedia_${i}_imageAlt`) as string) || '').trim() || null
+    const imageFile =
+      ((formData.get(`extraMedia_${i}_imageFile`) as string) || '').trim() ||
+      null
+    const imageAlt =
+      ((formData.get(`extraMedia_${i}_imageAlt`) as string) || '').trim() ||
+      null
 
     blocks.push({
       mediaType,

@@ -14,7 +14,10 @@ function trimBucket(key: string, now: number): number[] {
 /**
  * @returns `false` se excedeu o limite (ação deve responder 429 / mensagem).
  */
-export function allowEnigmaAnswerAttempt(request: Request, slug: string): boolean {
+export function allowEnigmaAnswerAttempt(
+  request: Request,
+  slug: string,
+): boolean {
   const ip = getClientIp(request)
   const key = `${ip}:${slug}`
   const now = Date.now()

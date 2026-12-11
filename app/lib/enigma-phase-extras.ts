@@ -34,7 +34,8 @@ export function parseExtraMediaBlocksJson(v: unknown): ExtraMediaBlock[] {
       if (!item || typeof item !== 'object') return null
       const o = item as Record<string, unknown>
       const t = o.mediaType
-      if (t !== 'NONE' && t !== 'IMAGE' && t !== 'VIDEO' && t !== 'AUDIO') return null
+      if (t !== 'NONE' && t !== 'IMAGE' && t !== 'VIDEO' && t !== 'AUDIO')
+        return null
       return {
         mediaType: t as MediaType,
         mediaUrl: typeof o.mediaUrl === 'string' ? o.mediaUrl : null,

@@ -41,48 +41,55 @@ export default function Route({ actionData }: Route.ComponentProps) {
         <h1 className="font-brand text-center text-3xl tracking-wide">
           Redefinir senha
         </h1>
-        <p className="mt-2 text-center text-base text-foreground/60">
+        <p className="text-foreground/60 mt-2 text-center text-base">
           Digite sua nova senha abaixo.
         </p>
         <Spacer size="md" />
         <div className="mx-auto w-full max-w-sm">
-        <Form method="post" viewTransition className="w-full">
-          <TextInput
-            id="password"
-            name="password"
-            label="Nova senha"
-            type="password"
-            required={true}
-            autoComplete="new-password"
-            inputClassName="text-lg px-4 py-3 rounded-xl border border-foreground/20"
-          />
-          <Spacer size="sm" />
-          <TextInput
-            id="confirmPassword"
-            name="confirmPassword"
-            label="Confirmar senha"
-            type="password"
-            required={true}
-            autoComplete="new-password"
-            inputClassName="text-lg px-4 py-3 rounded-xl border border-foreground/20"
-          />
-          {actionData?.error ? (
-            <>
-              <Spacer size="sm" />
-              <div className="rounded-lg border border-error/30 bg-error/10 px-4 py-3 text-base text-error">
-                {actionData.error}
-              </div>
-            </>
-          ) : null}
+          <Form method="post" viewTransition className="w-full">
+            <TextInput
+              id="password"
+              name="password"
+              label="Nova senha"
+              type="password"
+              required={true}
+              autoComplete="new-password"
+              inputClassName="text-lg px-4 py-3 rounded-xl border border-foreground/20"
+            />
+            <Spacer size="sm" />
+            <TextInput
+              id="confirmPassword"
+              name="confirmPassword"
+              label="Confirmar senha"
+              type="password"
+              required={true}
+              autoComplete="new-password"
+              inputClassName="text-lg px-4 py-3 rounded-xl border border-foreground/20"
+            />
+            {actionData?.error ? (
+              <>
+                <Spacer size="sm" />
+                <div className="border-error/30 bg-error/10 text-error rounded-lg border px-4 py-3 text-base">
+                  {actionData.error}
+                </div>
+              </>
+            ) : null}
+            <Spacer size="md" />
+            <Button
+              className="w-full rounded-xl px-4 py-3 text-lg"
+              type="submit"
+            >
+              Redefinir senha
+            </Button>
+          </Form>
           <Spacer size="md" />
-          <Button className="w-full text-lg px-4 py-3 rounded-xl" type="submit">
-            Redefinir senha
-          </Button>
-        </Form>
-        <Spacer size="md" />
-        <LinkButton to="/login" styleType="secondary" className="block w-full text-center text-lg px-4 py-3 rounded-xl">
-          Voltar ao login
-        </LinkButton>
+          <LinkButton
+            to="/login"
+            styleType="secondary"
+            className="block w-full rounded-xl px-4 py-3 text-center text-lg"
+          >
+            Voltar ao login
+          </LinkButton>
         </div>
       </Center>
     </>
@@ -114,7 +121,9 @@ export async function action({ request, context }: Route.ActionArgs) {
   })
 
   if (!resetToken || resetToken.expiresAt < new Date()) {
-    return data({ error: 'Link expirado. Solicite um novo link de redefinição.' })
+    return data({
+      error: 'Link expirado. Solicite um novo link de redefinição.',
+    })
   }
 
   const hashedPassword = await bcrypt.hash(password, 10)

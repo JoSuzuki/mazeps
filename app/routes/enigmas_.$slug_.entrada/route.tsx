@@ -1,4 +1,10 @@
-import { data, Form, redirect, useNavigation, useSearchParams } from 'react-router'
+import {
+  data,
+  Form,
+  redirect,
+  useNavigation,
+  useSearchParams,
+} from 'react-router'
 import type { Route } from './+types/route'
 import BackButtonPortal from '~/components/back-button-portal/back-button-portal.component'
 import Button from '~/components/button/button.component'
@@ -67,7 +73,11 @@ export async function loader({ context, params, request }: Route.LoaderArgs) {
     enigma.phases,
     context.currentUser?.role,
   )
-  if (enigma.published && playable.length === 0 && context.currentUser?.role !== Role.ADMIN) {
+  if (
+    enigma.published &&
+    playable.length === 0 &&
+    context.currentUser?.role !== Role.ADMIN
+  ) {
     throw new Response('Not Found', { status: 404 })
   }
 
@@ -103,7 +113,11 @@ export async function action({ request, context, params }: Route.ActionArgs) {
     phases,
     context.currentUser?.role,
   )
-  if (enigma.published && playable.length === 0 && context.currentUser?.role !== Role.ADMIN) {
+  if (
+    enigma.published &&
+    playable.length === 0 &&
+    context.currentUser?.role !== Role.ADMIN
+  ) {
     throw new Response('Not Found', { status: 404 })
   }
 
@@ -115,9 +129,19 @@ export async function action({ request, context, params }: Route.ActionArgs) {
     const nextRaw = (formData.get('next') as string) || null
     const nextPath = safeEnigmaInternalPath(slug, nextRaw)
 
-    if (await userBypassesEnigmaPasswordGateLive(context.prisma, context.currentUser)) {
+    if (
+      await userBypassesEnigmaPasswordGateLive(
+        context.prisma,
+        context.currentUser,
+      )
+    ) {
       if (hash) {
-        const cookie = await setEnigmaUnlockCookieHeader(request, slug, enigma.id, hash)
+        const cookie = await setEnigmaUnlockCookieHeader(
+          request,
+          slug,
+          enigma.id,
+          hash,
+        )
         return redirect(nextPath, {
           headers: { 'Set-Cookie': cookie },
         })
@@ -148,7 +172,12 @@ export async function action({ request, context, params }: Route.ActionArgs) {
       })
     }
 
-    const cookie = await setEnigmaUnlockCookieHeader(request, slug, enigma.id, hash)
+    const cookie = await setEnigmaUnlockCookieHeader(
+      request,
+      slug,
+      enigma.id,
+      hash,
+    )
     return redirect(nextPath, {
       headers: { 'Set-Cookie': cookie },
     })
@@ -168,8 +197,7 @@ export async function action({ request, context, params }: Route.ActionArgs) {
   if (!allowEnigmaAnswerAttempt(request, slug)) {
     return data(
       {
-        error:
-          'Muitas tentativas. Aguarda cerca de um minuto e tenta de novo.',
+        error: 'Muitas tentativas. Aguarda cerca de um minuto e tenta de novo.',
       },
       { status: 429 },
     )
@@ -185,7 +213,8 @@ export async function action({ request, context, params }: Route.ActionArgs) {
   const matchIndex = playable.findIndex((p) => normalize(p.answer) === keyNorm)
   if (matchIndex === -1) {
     return data({
-      error: 'Não encontramos essa resposta neste enigma. Confira ortografia e espaços.',
+      error:
+        'Não encontramos essa resposta neste enigma. Confira ortografia e espaços.',
     })
   }
 
@@ -241,7 +270,9 @@ function LockedGateView({
   const next = searchParams.get('next') ?? ''
 
   const displayPrompt =
-    actionData && 'prompt' in actionData && typeof actionData.prompt === 'string'
+    actionData &&
+    'prompt' in actionData &&
+    typeof actionData.prompt === 'string'
       ? actionData.prompt
       : prompt
 
@@ -251,40 +282,40 @@ function LockedGateView({
       <Center>
         <div className="mx-auto w-full max-w-md px-6 py-10">
           <div
-            className="rounded-2xl border border-foreground/15 bg-background/95 p-6 shadow-xl"
+            className="border-foreground/15 bg-background/95 rounded-2xl border p-6 shadow-xl"
             role="dialog"
             aria-modal="true"
             aria-labelledby="enigma-gate-title"
           >
             <h1
               id="enigma-gate-title"
-              className="mb-4 text-center font-brand text-2xl tracking-wide text-foreground/95"
+              className="font-brand text-foreground/95 mb-4 text-center text-2xl tracking-wide"
             >
               {enigmaName}
             </h1>
-            <p className="mb-6 whitespace-pre-wrap text-center text-sm leading-relaxed text-foreground/80">
+            <p className="text-foreground/80 mb-6 text-center text-sm leading-relaxed whitespace-pre-wrap">
               {displayPrompt || DEFAULT_ENIGMA_ENTRANCE_PROMPT}
             </p>
             <Form method="post" className="flex flex-col gap-4">
               <input type="hidden" name="intent" value="unlock" />
               <input type="hidden" name="next" value={next} />
-                <label htmlFor="gate-password" className="sr-only">
-                  Senha do enigma
-                </label>
-                <input
-                  id="gate-password"
-                  name="password"
-                  type="password"
-                  autoComplete="off"
-                  disabled={formBusy}
-                  className="w-full rounded-md border-1 p-2 disabled:cursor-not-allowed disabled:opacity-60"
-                  placeholder="Senha"
-                />
-                {actionData?.error && (
-                  <p className="text-center text-sm text-error" role="alert">
-                    {actionData.error}
-                  </p>
-                )}
+              <label htmlFor="gate-password" className="sr-only">
+                Senha do enigma
+              </label>
+              <input
+                id="gate-password"
+                name="password"
+                type="password"
+                autoComplete="off"
+                disabled={formBusy}
+                className="w-full rounded-md border-1 p-2 disabled:cursor-not-allowed disabled:opacity-60"
+                placeholder="Senha"
+              />
+              {actionData?.error && (
+                <p className="text-error text-center text-sm" role="alert">
+                  {actionData.error}
+                </p>
+              )}
               <Button
                 type="submit"
                 disabled={formBusy}
@@ -325,15 +356,15 @@ export default function Route({
       <Center>
         <div className="mx-auto w-full max-w-md px-6 py-10">
           <header className="mb-10 text-center">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-foreground/50">
+            <p className="text-foreground/50 mb-2 text-xs font-semibold tracking-[0.25em] uppercase">
               Enigma
             </p>
-            <h1 className="font-brand text-3xl tracking-wide text-foreground/95">
+            <h1 className="font-brand text-foreground/95 text-3xl tracking-wide">
               {loaderData.enigmaName}
             </h1>
           </header>
 
-          <div className="space-y-8 rounded-2xl border border-foreground/15 bg-background/60 p-6 shadow-sm">
+          <div className="border-foreground/15 bg-background/60 space-y-8 rounded-2xl border p-6 shadow-sm">
             <section className="text-center">
               <LinkButton
                 to={`/enigmas/${params.slug}`}
@@ -345,8 +376,8 @@ export default function Route({
               </LinkButton>
             </section>
 
-            <div className="border-t border-foreground/10 pt-8">
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-foreground/50">
+            <div className="border-foreground/10 border-t pt-8">
+              <h2 className="text-foreground/50 mb-4 text-xs font-semibold tracking-wider uppercase">
                 Continuar
               </h2>
 
@@ -364,7 +395,7 @@ export default function Route({
                   className="w-full rounded-md border-1 p-2 disabled:cursor-not-allowed disabled:opacity-60"
                 />
                 {actionData?.error && (
-                  <p className="text-sm text-error" role="alert">
+                  <p className="text-error text-sm" role="alert">
                     {actionData.error}
                   </p>
                 )}

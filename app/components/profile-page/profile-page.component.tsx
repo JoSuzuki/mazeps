@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Form, Link as RouterLink, useFetcher, useRevalidator } from 'react-router'
+import {
+  Form,
+  Link as RouterLink,
+  useFetcher,
+  useRevalidator,
+} from 'react-router'
 import { formatEventDate } from '~/lib/date'
 import type { ProfilePageData } from '~/lib/profile-page-data'
 import { Role } from '~/generated/prisma/enums'
@@ -19,7 +24,16 @@ const ICON_CLASS = 'h-5 w-5 shrink-0 text-foreground/50'
 
 function MailIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <rect width="20" height="16" x="2" y="4" rx="2" />
       <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
     </svg>
@@ -28,7 +42,16 @@ function MailIcon() {
 
 function CalendarIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M8 2v4" />
       <path d="M16 2v4" />
       <rect width="18" height="18" x="3" y="4" rx="2" />
@@ -39,7 +62,16 @@ function CalendarIcon() {
 
 function UserIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
       <circle cx="12" cy="7" r="4" />
     </svg>
@@ -48,7 +80,16 @@ function UserIcon() {
 
 function LinkIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
       <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
     </svg>
@@ -57,7 +98,16 @@ function LinkIcon() {
 
 function GamepadIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <line x1="6" x2="10" y1="12" y2="12" />
       <line x1="8" x2="8" y1="10" y2="14" />
       <line x1="15" x2="15.01" y1="13" y2="13" />
@@ -70,7 +120,16 @@ function GamepadIcon() {
 
 function EventIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
     </svg>
   )
@@ -78,7 +137,16 @@ function EventIcon() {
 
 function CertificateIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
       <polyline points="14 2 14 8 20 8" />
       <path d="M12 18v-6" />
@@ -89,7 +157,16 @@ function CertificateIcon() {
 
 function PencilIcon() {
   return (
-    <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="h-4 w-4"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
     </svg>
   )
@@ -97,7 +174,16 @@ function PencilIcon() {
 
 function LogoutIcon() {
   return (
-    <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="h-4 w-4"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
       <polyline points="16 17 21 12 16 7" />
       <line x1="21" x2="9" y1="12" y2="12" />
@@ -107,7 +193,16 @@ function LogoutIcon() {
 
 function ChevronRightIcon() {
   return (
-    <svg className="h-4 w-4 text-foreground/40" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="text-foreground/40 h-4 w-4"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="m9 18 6-6-6-6" />
     </svg>
   )
@@ -115,7 +210,17 @@ function ChevronRightIcon() {
 
 function DownloadIcon() {
   return (
-    <svg className="h-4 w-4 shrink-0 text-foreground/50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      className="text-foreground/50 h-4 w-4 shrink-0"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
       <polyline points="7 10 12 15 17 10" />
       <line x1="12" x2="12" y1="15" y2="3" />
@@ -128,13 +233,24 @@ function certificateDownloadFilename(title: string) {
     .replace(/[/\\?%*:|"<>]/g, '-')
     .trim()
     .slice(0, 120)
-  const withExt = base.toLowerCase().endsWith('.jpg') ? base : `${base || 'certificado'}.jpg`
+  const withExt = base.toLowerCase().endsWith('.jpg')
+    ? base
+    : `${base || 'certificado'}.jpg`
   return withExt
 }
 
 function TrophyIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
       <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
       <path d="M4 22h16" />
@@ -171,7 +287,12 @@ function TrophyMedalHeroIcon({ className }: { className?: string }) {
 /** Estrela preenchida — identidade “celebração / evento”, distinta do troféu de pódio. */
 function ChampionStarIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden
+    >
       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
     </svg>
   )
@@ -187,8 +308,7 @@ function TournamentPodiumMedal({
   event: TrophyEvent
   place: 1 | 2 | 3
 }) {
-  const shineDuration =
-    place === 1 ? '2s' : place === 2 ? '2.8s' : '2.4s'
+  const shineDuration = place === 1 ? '2s' : place === 2 ? '2.8s' : '2.4s'
 
   const meta =
     place === 1
@@ -213,18 +333,15 @@ function TournamentPodiumMedal({
           shineHighlight: 'rgba(255,255,255,0.95)',
           iconWrap:
             'bg-gradient-to-br from-[#FFFACD] via-[#FFE066] to-[#F59E0B] shadow-[inset_0_3px_12px_rgba(255,255,255,0.95),0_0_0_2px_rgba(180,83,9,0.5),0_10px_36px_rgba(251,191,36,0.75)] ring-[3px] ring-[#FDE047]/90',
-          icon:
-            'text-[#92400E] drop-shadow-[0_2px_0_rgba(255,255,255,0.5)]',
+          icon: 'text-[#92400E] drop-shadow-[0_2px_0_rgba(255,255,255,0.5)]',
           headerFg:
             'text-[#1a0a00] [text-shadow:_0_1px_0_rgba(255,255,255,0.95),0_0_1px_rgba(255,255,255,0.9),0_2px_8px_rgba(0,0,0,0.35)]',
-          footer:
-            'bg-gradient-to-b from-[#FFFBEB] to-[#FEF3C7] dark:ring-1',
+          footer: 'bg-gradient-to-b from-[#FFFBEB] to-[#FEF3C7] dark:ring-1',
           bodyPanel:
             'rounded-xl border-2 border-gold/25 bg-paper px-3 py-3 shadow-md sm:px-4 sm:py-4',
           bodyTitle:
             'text-[#0a0a0a] [text-shadow:_0_1px_0_rgba(255,255,255,0.8)] dark:[text-shadow:none]',
-          bodyDate:
-            'text-[#262626]',
+          bodyDate: 'text-[#262626]',
           link: 'text-[#713f12] font-bold underline-offset-2 group-hover:text-[#451a03] group-hover:underline',
         }
       : place === 2
@@ -249,8 +366,7 @@ function TournamentPodiumMedal({
             shineHighlight: 'rgba(255,255,255,0.98)',
             iconWrap:
               'bg-gradient-to-br from-paper via-silver/15 to-silver/30 shadow-[inset_0_3px_12px_rgba(255,255,255,1),0_0_0_2px_rgba(100,116,139,0.35),0_10px_32px_rgba(148,163,184,0.65)] ring-[3px] ring-silver/80',
-            icon:
-              '!text-ink [filter:drop-shadow(0_0_1px_rgba(255,255,255,1))_drop-shadow(0_1px_0_rgba(255,255,255,0.9))]',
+            icon: '!text-ink [filter:drop-shadow(0_0_1px_rgba(255,255,255,1))_drop-shadow(0_1px_0_rgba(255,255,255,0.9))]',
             headerFg:
               '!text-ink [text-shadow:_0_0_6px_rgba(255,255,255,1),0_0_2px_rgba(255,255,255,1),0_1px_0_#fff]',
             footer:
@@ -282,18 +398,15 @@ function TournamentPodiumMedal({
             shineHighlight: 'rgba(255,235,200,0.85)',
             iconWrap:
               'bg-gradient-to-br from-[#FFEDD5] via-[#D97706] to-[#9A3412] shadow-[inset_0_3px_10px_rgba(255,255,255,0.4),0_0_0_2px_rgba(124,45,18,0.45),0_10px_32px_rgba(154,52,18,0.5)] ring-[3px] ring-[#CD7F32]/80 dark:to-[#431407]',
-            icon:
-              'text-[#431407] drop-shadow-[0_1px_0_rgba(255,255,255,0.25)]',
+            icon: 'text-[#431407] drop-shadow-[0_1px_0_rgba(255,255,255,0.25)]',
             headerFg:
               'text-[#1c0a02] [text-shadow:_0_1px_0_rgba(255,237,213,0.9),0_0_12px_rgba(255,255,255,0.45),0_2px_10px_rgba(0,0,0,0.5)]',
-            footer:
-              'bg-gradient-to-b from-[#FFF7ED] to-[#FFEDD5] dark:ring-1',
+            footer: 'bg-gradient-to-b from-[#FFF7ED] to-[#FFEDD5] dark:ring-1',
             bodyPanel:
               'rounded-xl border-2 border-bronze/25 bg-paper px-3 py-3 shadow-md sm:px-4 sm:py-4',
             bodyTitle:
               'text-[#0a0a0a] [text-shadow:_0_1px_0_rgba(255,255,255,0.85)] dark:[text-shadow:none]',
-            bodyDate:
-              'text-[#262626]',
+            bodyDate: 'text-[#262626]',
             link: 'text-[#7c2d12] font-bold underline-offset-2 group-hover:text-[#431407] group-hover:underline',
           }
 
@@ -306,15 +419,15 @@ function TournamentPodiumMedal({
       data-profile-trophy
       {...(isSilver ? { 'data-trophy-podium-silver': '' } : {})}
       style={isSilver ? ({ color: '#000000' } as const) : undefined}
-      className={`group relative flex h-full min-h-[188px] w-full min-w-0 flex-col overflow-hidden bg-paper text-center transition-all hover:-translate-y-1 focus-visible:outline-none ${meta.card}${
+      className={`group bg-paper relative flex h-full min-h-[188px] w-full min-w-0 flex-col overflow-hidden text-center transition-all hover:-translate-y-1 focus-visible:outline-none ${meta.card}${
         isSilver
-          ? ' !text-ink visited:!text-ink hover:!text-ink focus-visible:!text-ink active:!text-ink'
+          ? '!text-ink visited:!text-ink hover:!text-ink focus-visible:!text-ink active:!text-ink'
           : ''
       }`}
     >
       {/* Barra lateral metálica + brilho — identidade “pódio” */}
       <div
-        className={`pointer-events-none absolute bottom-0 left-0 top-0 z-0 w-3 sm:w-3.5 ${meta.sideBar}`}
+        className={`pointer-events-none absolute top-0 bottom-0 left-0 z-0 w-3 sm:w-3.5 ${meta.sideBar}`}
         aria-hidden
       />
 
@@ -345,10 +458,12 @@ function TournamentPodiumMedal({
           <div
             className={`relative mx-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full sm:h-[3.25rem] sm:w-[3.25rem] ${meta.iconWrap}`}
           >
-            <TrophyMedalHeroIcon className={`h-6 w-6 sm:h-7 sm:w-7 ${meta.icon}`} />
+            <TrophyMedalHeroIcon
+              className={`h-6 w-6 sm:h-7 sm:w-7 ${meta.icon}`}
+            />
           </div>
           <p
-            className={`font-black uppercase tracking-[0.18em] sm:text-base ${meta.headerFg}`}
+            className={`font-black tracking-[0.18em] uppercase sm:text-base ${meta.headerFg}`}
           >
             {place}º lugar
           </p>
@@ -356,13 +471,13 @@ function TournamentPodiumMedal({
             className={`w-full max-w-full space-y-1.5 text-center ${meta.bodyPanel}`}
           >
             <p
-              className={`font-brand line-clamp-5 text-balance text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl sm:leading-tight ${meta.bodyTitle}`}
+              className={`font-brand line-clamp-5 text-2xl leading-snug font-extrabold tracking-tight text-balance sm:text-3xl sm:leading-tight ${meta.bodyTitle}`}
             >
               {event.name}
             </p>
             {event.date && (
               <p
-                className={`text-lg font-bold leading-snug sm:text-xl ${meta.bodyDate}`}
+                className={`text-lg leading-snug font-bold sm:text-xl ${meta.bodyDate}`}
               >
                 {formatEventDate(event.date)}
               </p>
@@ -384,11 +499,7 @@ function TournamentPodiumMedal({
  * Campeão (evento GENERAL): mesma lógica visual dos cartões de torneio (borda, barra, faixa com brilho + pulso),
  * paleta platina + turquesa (sem ouro/prata/bronze de pódio).
  */
-function ChampionTrophyMedal({
-  event,
-}: {
-  event: TrophyEvent
-}) {
+function ChampionTrophyMedal({ event }: { event: TrophyEvent }) {
   const shineDuration = '2.6s'
   const shineHighlight = 'rgba(236,254,255,0.92)'
 
@@ -415,8 +526,7 @@ function ChampionTrophyMedal({
   const iconWrap =
     'bg-gradient-to-br from-paper via-champion/10 to-champion/20 shadow-[inset_0_3px_12px_rgba(255,255,255,0.95),0_0_0_2px_rgba(13,148,136,0.35),0_10px_32px_rgba(34,211,238,0.45)] ring-[3px] ring-champion/90 dark:shadow-[inset_0_2px_12px_rgba(0,0,0,0.35),0_0_24px_rgba(45,212,191,0.2)]'
 
-  const footer =
-    'bg-gradient-to-b from-[#f0fdfa] to-[#ccfbf1] dark:ring-1'
+  const footer = 'bg-gradient-to-b from-[#f0fdfa] to-[#ccfbf1] dark:ring-1'
 
   const bodyPanel =
     'rounded-xl border-2 border-champion/20 bg-paper px-3 py-3 shadow-md sm:px-4 sm:py-4'
@@ -426,10 +536,10 @@ function ChampionTrophyMedal({
       to={`/events/${event.id}`}
       viewTransition
       data-profile-trophy
-      className={`group relative flex h-full min-h-[188px] w-full min-w-0 flex-col overflow-hidden bg-paper text-center transition-all hover:-translate-y-1 focus-visible:outline-none ${cardShell}`}
+      className={`group bg-paper relative flex h-full min-h-[188px] w-full min-w-0 flex-col overflow-hidden text-center transition-all hover:-translate-y-1 focus-visible:outline-none ${cardShell}`}
     >
       <div
-        className={`pointer-events-none absolute bottom-0 left-0 top-0 z-0 w-3 sm:w-3.5 ${sideBar}`}
+        className={`pointer-events-none absolute top-0 bottom-0 left-0 z-0 w-3 sm:w-3.5 ${sideBar}`}
         aria-hidden
       />
 
@@ -458,22 +568,24 @@ function ChampionTrophyMedal({
           <div
             className={`relative mx-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full sm:h-[3.25rem] sm:w-[3.25rem] ${iconWrap}`}
           >
-            <ChampionStarIcon className="relative h-6 w-6 text-ink sm:h-7 sm:w-7" />
+            <ChampionStarIcon className="text-ink relative h-6 w-6 sm:h-7 sm:w-7" />
           </div>
-          <p className="font-black uppercase tracking-[0.18em] text-ink sm:text-base">
+          <p className="text-ink font-black tracking-[0.18em] uppercase sm:text-base">
             Campeão
           </p>
-          <div className={`w-full max-w-full space-y-1.5 text-center ${bodyPanel}`}>
-            <p className="font-brand line-clamp-5 text-balance text-2xl font-extrabold leading-snug tracking-tight text-ink sm:text-3xl sm:leading-tight">
+          <div
+            className={`w-full max-w-full space-y-1.5 text-center ${bodyPanel}`}
+          >
+            <p className="font-brand text-ink line-clamp-5 text-2xl leading-snug font-extrabold tracking-tight text-balance sm:text-3xl sm:leading-tight">
               {event.name}
             </p>
             {event.date && (
-              <p className="text-lg font-bold leading-snug text-ink sm:text-xl">
+              <p className="text-ink text-lg leading-snug font-bold sm:text-xl">
                 {formatEventDate(event.date)}
               </p>
             )}
           </div>
-          <span className="inline-flex items-center justify-center gap-1 text-sm font-bold leading-none text-ink underline-offset-2 group-hover:underline">
+          <span className="text-ink inline-flex items-center justify-center gap-1 text-sm leading-none font-bold underline-offset-2 group-hover:underline">
             Ver evento
             <span aria-hidden>→</span>
           </span>
@@ -520,7 +632,7 @@ function InfoRow({
     <div className="flex items-start gap-3">
       <span className="mt-0.5">{icon}</span>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium uppercase tracking-wider text-foreground/50">
+        <p className="text-foreground/50 text-xs font-medium tracking-wider uppercase">
           {label}
         </p>
         <p
@@ -537,7 +649,7 @@ function InfoRow({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="block rounded-lg p-3 transition-colors hover:bg-foreground/5"
+        className="hover:bg-foreground/5 block rounded-lg p-3 transition-colors"
       >
         {content}
       </a>
@@ -584,10 +696,11 @@ export function ProfilePage({
           {topSlot}
           {adminPreview && (
             <p
-              className="mb-6 rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-gold"
+              className="border-gold/30 bg-gold/10 text-gold mb-6 rounded-xl border px-4 py-3 text-sm"
               role="status"
             >
-              Pré-visualização do perfil público deste utilizador (só administradores).
+              Pré-visualização do perfil público deste utilizador (só
+              administradores).
             </p>
           )}
           {/* Header: avatar + nome + editar (sempre no topo) */}
@@ -597,12 +710,12 @@ export function ProfilePage({
                 <img
                   src={currentUser.avatarUrl}
                   alt={`Avatar de ${currentUser.name}`}
-                  className="h-20 w-20 shrink-0 rounded-2xl object-cover ring-2 ring-foreground/10"
+                  className="ring-foreground/10 h-20 w-20 shrink-0 rounded-2xl object-cover ring-2"
                   referrerPolicy="no-referrer"
                   onError={() => setAvatarError(true)}
                 />
               ) : (
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-foreground/10 text-2xl font-semibold">
+                <div className="bg-foreground/10 flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl text-2xl font-semibold">
                   {getInitials(currentUser.name)}
                 </div>
               )}
@@ -614,7 +727,7 @@ export function ProfilePage({
                       isSupporter={currentUser.isSupporter}
                     />
                   </h1>
-                  <p className="mt-1 text-foreground/60">
+                  <p className="text-foreground/60 mt-1">
                     <SupporterNameDisplay
                       name={`@${currentUser.nickname}`}
                       isSupporter={currentUser.isSupporter}
@@ -622,12 +735,12 @@ export function ProfilePage({
                     />
                   </p>
                   <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                    <span className="rounded-full bg-foreground/10 px-2.5 py-0.5 text-xs font-medium uppercase">
+                    <span className="bg-foreground/10 rounded-full px-2.5 py-0.5 text-xs font-medium uppercase">
                       {currentUser.role}
                     </span>
                   </div>
                   <p
-                    className="mt-1.5 text-center font-mono text-[10px] leading-snug tracking-wide text-background sm:text-left"
+                    className="text-background mt-1.5 text-center font-mono text-[10px] leading-snug tracking-wide sm:text-left"
                     aria-hidden="true"
                   >
                     investigador_mazeps
@@ -637,10 +750,10 @@ export function ProfilePage({
                   <newsEmailsFetcher.Form
                     method="post"
                     action="/profile"
-                    className="relative w-full max-w-full shrink-0 overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/[0.14] via-accent/[0.1] to-primary/[0.05] px-4 py-3.5 shadow-[0_12px_36px_-14px_color-mix(in_oklab,var(--color-primary)_45%,transparent)] ring-1 ring-inset ring-primary/20 backdrop-blur-[2px] sm:max-w-[min(100%,17.5rem)]"
+                    className="border-primary/30 from-primary/[0.14] via-accent/[0.1] to-primary/[0.05] ring-primary/20 relative w-full max-w-full shrink-0 overflow-hidden rounded-2xl border bg-gradient-to-br px-4 py-3.5 shadow-[0_12px_36px_-14px_color-mix(in_oklab,var(--color-primary)_45%,transparent)] ring-1 backdrop-blur-[2px] ring-inset sm:max-w-[min(100%,17.5rem)]"
                   >
                     <div
-                      className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-primary via-accent to-primary/50"
+                      className="from-primary via-accent to-primary/50 pointer-events-none absolute inset-y-0 left-0 w-1 bg-gradient-to-b"
                       aria-hidden
                     />
                     <input
@@ -650,7 +763,7 @@ export function ProfilePage({
                     />
                     <label className="relative flex cursor-pointer items-start gap-3 pl-1.5 text-left text-sm leading-snug">
                       <span
-                        className="mt-0.5 shrink-0 [&_svg]:!text-primary [&_svg]:stroke-[2.25]"
+                        className="[&_svg]:!text-primary mt-0.5 shrink-0 [&_svg]:stroke-[2.25]"
                         aria-hidden
                       >
                         <MailIcon />
@@ -667,7 +780,7 @@ export function ProfilePage({
                             if (form) newsEmailsFetcher.submit(form)
                           }}
                         />
-                        <span className="min-w-0 font-medium text-foreground/95 [text-wrap:balance]">
+                        <span className="text-foreground/95 min-w-0 font-medium [text-wrap:balance]">
                           Desejo receber e-mails com novidades
                         </span>
                       </span>
@@ -692,8 +805,8 @@ export function ProfilePage({
           {/* Mobile: Informações → Troféus → Participações → Certificados. lg: col1 = Info + Participações + Certificados; col2 = troféus row-span-3 */}
           <div className="mb-8 flex flex-col gap-8 lg:mb-10 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
             {/* Informações — lg: col1 L1 (Participações fica L2 na mesma coluna; troféus ocupam a direita em 2 linhas) */}
-            <section className="min-w-0 rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm lg:col-start-1 lg:row-start-1 lg:self-start">
-              <h2 className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-foreground/10 bg-background/60 min-w-0 rounded-2xl border p-6 shadow-sm lg:col-start-1 lg:row-start-1 lg:self-start">
+              <h2 className="text-foreground/60 mb-4 flex items-center gap-2 text-xs font-semibold tracking-[0.2em] uppercase">
                 <UserIcon />
                 Informações
               </h2>
@@ -752,14 +865,14 @@ export function ProfilePage({
             </section>
 
             {/* Prateleira — lg: col2 com row-span-3 para cobrir Informações + Participações + Certificados */}
-            <section className="min-w-0 rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:min-h-0 lg:self-start">
-              <h2 className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-foreground/10 bg-background/60 min-w-0 rounded-2xl border p-6 shadow-sm lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:min-h-0 lg:self-start">
+              <h2 className="text-foreground/60 mb-4 flex items-center gap-2 text-xs font-semibold tracking-[0.2em] uppercase">
                 <TrophyIcon />
                 Prateleira de Troféus
               </h2>
               {championTrophies.length === 0 &&
               tournamentTrophies.length === 0 ? (
-                <p className="text-sm text-foreground/50">
+                <p className="text-foreground/50 text-sm">
                   {adminPreview
                     ? 'Medalhas de campeão e colocações em torneios (1º, 2º e 3º lugar) aparecem aqui quando um admin marcar este utilizador no evento.'
                     : 'Medalhas de campeão e colocações em torneios (1º, 2º e 3º lugar) aparecem aqui quando um admin te marcar no evento.'}
@@ -838,14 +951,14 @@ export function ProfilePage({
                     color: #000000 !important;
                   }
                   `}</style>
-                  <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:auto-rows-fr lg:grid-cols-1 xl:grid-cols-2 xl:auto-rows-fr">
+                  <ul className="grid grid-cols-1 gap-5 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-1 xl:auto-rows-fr xl:grid-cols-2">
                     {championTrophies.map((trophy) => (
-                      <li key={trophy.key} className="flex min-h-0 h-full">
+                      <li key={trophy.key} className="flex h-full min-h-0">
                         <ChampionTrophyMedal event={trophy.event} />
                       </li>
                     ))}
                     {tournamentTrophies.map((trophy) => (
-                      <li key={trophy.key} className="flex min-h-0 h-full">
+                      <li key={trophy.key} className="flex h-full min-h-0">
                         <TournamentPodiumMedal
                           event={trophy.event}
                           place={trophy.place}
@@ -858,26 +971,26 @@ export function ProfilePage({
             </section>
 
             {/* Participações — lg: col1 L2, logo abaixo de Informações, independente da altura da prateleira */}
-            <section className="min-w-0 overflow-hidden rounded-2xl border border-foreground/10 bg-background/60 shadow-sm lg:col-start-1 lg:row-start-2 lg:self-start">
-              <div className="flex items-center gap-2 border-b border-foreground/10 bg-foreground/5 px-6 py-4">
+            <section className="border-foreground/10 bg-background/60 min-w-0 overflow-hidden rounded-2xl border shadow-sm lg:col-start-1 lg:row-start-2 lg:self-start">
+              <div className="border-foreground/10 bg-foreground/5 flex items-center gap-2 border-b px-6 py-4">
                 <EventIcon />
-                <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+                <h2 className="text-foreground/60 text-xs font-semibold tracking-[0.2em] uppercase">
                   Participações ({eventParticipants.length})
                 </h2>
               </div>
               <div>
                 {eventParticipants.length === 0 ? (
-                  <p className="px-6 py-8 text-center text-sm text-foreground/50">
+                  <p className="text-foreground/50 px-6 py-8 text-center text-sm">
                     Nenhum evento ainda.
                   </p>
                 ) : (
-                  <ul className="divide-y divide-foreground/10">
+                  <ul className="divide-foreground/10 divide-y">
                     {eventParticipants.map((ep) => (
                       <li key={ep.id}>
                         <Link
                           to={`/events/${ep.event.id}`}
                           viewTransition
-                          className="flex items-center gap-3 px-6 py-4 transition-colors hover:bg-foreground/5"
+                          className="hover:bg-foreground/5 flex items-center gap-3 px-6 py-4 transition-colors"
                         >
                           {ep.event.badgeFile ? (
                             <img
@@ -886,14 +999,14 @@ export function ProfilePage({
                               className="h-10 w-10 shrink-0 rounded-lg object-cover"
                             />
                           ) : (
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-foreground/10">
+                            <div className="bg-foreground/10 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
                               <EventIcon />
                             </div>
                           )}
                           <div className="min-w-0 flex-1">
                             <p className="font-medium">{ep.event.name}</p>
                             {ep.event.date && (
-                              <p className="text-sm text-foreground/50">
+                              <p className="text-foreground/50 text-sm">
                                 {formatEventDate(ep.event.date)}
                               </p>
                             )}
@@ -908,28 +1021,30 @@ export function ProfilePage({
             </section>
 
             {/* Certificados — enigmas: primeira conclusão de fase com certificado (utilizador autenticado) */}
-            <section className="min-w-0 overflow-hidden rounded-2xl border border-foreground/10 bg-background/60 shadow-sm lg:col-start-1 lg:row-start-3 lg:self-start">
-              <div className="flex items-center gap-2 border-b border-foreground/10 bg-foreground/5 px-6 py-4">
+            <section className="border-foreground/10 bg-background/60 min-w-0 overflow-hidden rounded-2xl border shadow-sm lg:col-start-1 lg:row-start-3 lg:self-start">
+              <div className="border-foreground/10 bg-foreground/5 flex items-center gap-2 border-b px-6 py-4">
                 <CertificateIcon />
-                <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+                <h2 className="text-foreground/60 text-xs font-semibold tracking-[0.2em] uppercase">
                   Certificados ({certificates.length})
                 </h2>
               </div>
               <div>
                 {certificates.length === 0 ? (
-                  <p className="px-6 py-8 text-center text-sm text-foreground/50">
+                  <p className="text-foreground/50 px-6 py-8 text-center text-sm">
                     Nenhum certificado ainda.
                   </p>
                 ) : (
-                  <ul className="divide-y divide-foreground/10">
+                  <ul className="divide-foreground/10 divide-y">
                     {certificates.map((c) => (
                       <li key={c.id}>
                         <div className="flex items-center gap-3 px-6 py-4">
-                          <p className="min-w-0 flex-1 font-medium">{c.title}</p>
+                          <p className="min-w-0 flex-1 font-medium">
+                            {c.title}
+                          </p>
                           <a
                             href={c.imageUrl}
                             download={certificateDownloadFilename(c.title)}
-                            className="text-foreground/60 hover:text-foreground flex shrink-0 items-center gap-1.5 rounded-lg p-2 transition-colors hover:bg-foreground/5"
+                            className="text-foreground/60 hover:text-foreground hover:bg-foreground/5 flex shrink-0 items-center gap-1.5 rounded-lg p-2 transition-colors"
                             aria-label={`Descarregar certificado: ${c.title}`}
                           >
                             <DownloadIcon />
@@ -950,7 +1065,7 @@ export function ProfilePage({
                 <RouterLink
                   to="/profile/newsletter-emails"
                   reloadDocument
-                  className="bg-secondary text-on-secondary border-on-secondary flex w-full min-w-[12rem] items-center justify-center gap-2 rounded-md border p-2 text-center transition-transform hover:scale-[1.02] active:scale-[0.98] motion-reduce:transform-none sm:w-auto sm:self-center [&_svg]:!text-on-secondary"
+                  className="bg-secondary text-on-secondary border-on-secondary [&_svg]:!text-on-secondary flex w-full min-w-[12rem] items-center justify-center gap-2 rounded-md border p-2 text-center transition-transform hover:scale-[1.02] active:scale-[0.98] motion-reduce:transform-none sm:w-auto sm:self-center"
                 >
                   <MailIcon />
                   Receber e-mails válidos:

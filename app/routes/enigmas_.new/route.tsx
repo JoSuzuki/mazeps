@@ -14,7 +14,16 @@ const ICON_CLASS = 'h-5 w-5 shrink-0 text-foreground/50'
 
 function PlusIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M5 12h14" />
       <path d="M12 5v14" />
     </svg>
@@ -23,7 +32,16 @@ function PlusIcon() {
 
 function InfoIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <circle cx="12" cy="12" r="10" />
       <path d="M12 16v-4" />
       <path d="M12 8h.01" />
@@ -52,13 +70,13 @@ export default function Route() {
               <PlusIcon />
               Criar enigma
             </h1>
-            <p className="mt-1 text-sm uppercase tracking-[0.2em] text-foreground/50">
+            <p className="text-foreground/50 mt-1 text-sm tracking-[0.2em] uppercase">
               Dê um nome e um slug para o novo enigma
             </p>
           </header>
 
-          <section className="overflow-hidden rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-            <h2 className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+          <section className="border-foreground/10 bg-background/60 overflow-hidden rounded-2xl border p-6 shadow-sm">
+            <h2 className="text-foreground/60 mb-4 flex items-center gap-2 text-xs font-semibold tracking-[0.2em] uppercase">
               <InfoIcon />
               Informações
             </h2>
@@ -85,8 +103,14 @@ export default function Route() {
                 helperText={
                   <>
                     Ícone na listagem{' '}
-                    <span className="font-mono text-foreground/70">/enigmas</span>. Depois podes
-                    mudar em <strong className="text-foreground/80">Gerenciar enigma</strong>.
+                    <span className="text-foreground/70 font-mono">
+                      /enigmas
+                    </span>
+                    . Depois podes mudar em{' '}
+                    <strong className="text-foreground/80">
+                      Gerenciar enigma
+                    </strong>
+                    .
                   </>
                 }
               />

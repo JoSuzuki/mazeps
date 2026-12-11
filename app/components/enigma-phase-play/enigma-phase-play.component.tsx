@@ -63,9 +63,9 @@ function renderMediaBlock(
             }
           }}
         />
-        <p className="hidden text-center text-sm text-foreground/50">
-          Não foi possível carregar a imagem. Se o ficheiro foi removido do servidor, edite a fase e envie de
-          novo ou use uma URL externa.
+        <p className="text-foreground/50 hidden text-center text-sm">
+          Não foi possível carregar a imagem. Se o ficheiro foi removido do
+          servidor, edite a fase e envie de novo ou use uma URL externa.
         </p>
       </div>
     )
@@ -172,16 +172,16 @@ export default function EnigmaPhasePlay({
     <div className="flex w-full flex-col items-center gap-4 px-6 py-2 pb-8">
       <dialog
         ref={whiteScreenDialogRef}
-        className="fixed left-1/2 top-1/2 z-50 w-[min(100%-2rem,28rem)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 border-primary/35 bg-background p-6 text-primary shadow-2xl backdrop:bg-background/80"
+        className="border-primary/35 bg-background text-primary backdrop:bg-background/80 fixed top-1/2 left-1/2 z-50 w-[min(100%-2rem,28rem)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 p-6 shadow-2xl"
         onClose={() => answerRef.current?.focus()}
       >
-        <p className="mb-6 max-h-[min(60dvh,20rem)] overflow-y-auto whitespace-pre-wrap text-center text-base font-medium leading-relaxed text-primary">
+        <p className="text-primary mb-6 max-h-[min(60dvh,20rem)] overflow-y-auto text-center text-base leading-relaxed font-medium whitespace-pre-wrap">
           {whiteScreenMessage ?? ''}
         </p>
         <div className="flex justify-center">
           <button
             type="button"
-            className="rounded-lg bg-primary px-8 py-2.5 font-medium text-on-primary hover:opacity-90"
+            className="bg-primary text-on-primary rounded-lg px-8 py-2.5 font-medium hover:opacity-90"
             onClick={() => whiteScreenDialogRef.current?.close()}
           >
             OK
@@ -190,14 +190,14 @@ export default function EnigmaPhasePlay({
       </dialog>
       <div className="flex w-full shrink-0 items-center justify-between gap-2">
         <span className="w-16 shrink-0" aria-hidden />
-        <h1 className="min-w-0 flex-1 text-balance text-center text-xl font-bold leading-snug break-words whitespace-normal sm:leading-normal">
+        <h1 className="min-w-0 flex-1 text-center text-xl leading-snug font-bold text-balance break-words whitespace-normal sm:leading-normal">
           {phase!.title}
         </h1>
         {loaderData.isAdmin ? (
           <Link
             to={`/enigmas/${slug}/edit/phases/${phase!.id}`}
             reloadDocument
-            className="relative z-10 w-16 shrink-0 text-right text-sm hover:underline active:pressed"
+            className="active:pressed relative z-10 w-16 shrink-0 text-right text-sm hover:underline"
           >
             Editar
           </Link>
@@ -216,7 +216,7 @@ export default function EnigmaPhasePlay({
 
         const phraseEl = (
           <p
-            className={`w-full shrink-0 whitespace-pre-line text-center leading-relaxed${hasMedia ? ' mt-2' : ''}`}
+            className={`w-full shrink-0 text-center whitespace-pre-line leading-relaxed${hasMedia ? 'mt-2' : ''}`}
           >
             {phase!.phrase}
           </p>
@@ -255,14 +255,17 @@ export default function EnigmaPhasePlay({
         )
       })()}
       {extraPhrases.map((p, i) => (
-        <p key={`xp-${i}`} className="shrink-0 whitespace-pre-line text-center leading-relaxed">
+        <p
+          key={`xp-${i}`}
+          className="shrink-0 text-center leading-relaxed whitespace-pre-line"
+        >
           {p}
         </p>
       ))}
 
       {phase!.hiddenHint ? (
         <p
-          className="shrink-0 max-w-full whitespace-pre-wrap text-center text-sm select-text"
+          className="max-w-full shrink-0 text-center text-sm whitespace-pre-wrap select-text"
           style={{ color: 'var(--color-background)' }}
         >
           {phase!.hiddenHint}
@@ -271,14 +274,17 @@ export default function EnigmaPhasePlay({
       {extraHidden.map((h, i) => (
         <p
           key={`xh-${i}`}
-          className="shrink-0 max-w-full whitespace-pre-wrap text-center text-sm select-text"
+          className="max-w-full shrink-0 text-center text-sm whitespace-pre-wrap select-text"
           style={{ color: 'var(--color-background)' }}
         >
           {h}
         </p>
       ))}
 
-      <fetcher.Form method="post" className="flex shrink-0 flex-col items-center gap-2">
+      <fetcher.Form
+        method="post"
+        className="flex shrink-0 flex-col items-center gap-2"
+      >
         <label htmlFor="answer" className="block font-medium">
           Resposta
         </label>
@@ -293,14 +299,14 @@ export default function EnigmaPhasePlay({
           className="w-48 rounded-md border-1 p-1 text-center disabled:opacity-60"
         />
         {answerError ? (
-          <p className="text-center text-sm text-error" role="alert">
+          <p className="text-error text-center text-sm" role="alert">
             {answerError}
           </p>
         ) : null}
         <button
           type="submit"
           disabled={submitBusy}
-          className="active:pressed cursor-pointer rounded-md bg-primary px-6 py-2 text-on-primary hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="active:pressed bg-primary text-on-primary cursor-pointer rounded-md px-6 py-2 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           Enviar
         </button>
@@ -312,7 +318,10 @@ export default function EnigmaPhasePlay({
         </p>
       )}
       {extraTips.map((t, i) => (
-        <p key={`xt-${i}`} className="shrink-0 pb-2 text-center text-sm italic opacity-60">
+        <p
+          key={`xt-${i}`}
+          className="shrink-0 pb-2 text-center text-sm italic opacity-60"
+        >
           {t}
         </p>
       ))}

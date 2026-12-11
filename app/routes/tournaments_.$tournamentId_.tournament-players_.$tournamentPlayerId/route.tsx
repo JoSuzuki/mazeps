@@ -14,8 +14,10 @@ const STATUS_LABELS: Record<TournamentPlayerStatus, string> = {
 }
 
 const STATUS_STYLES: Record<TournamentPlayerStatus, string> = {
-  [TournamentPlayerStatus.ACTIVE]: 'bg-success/15 text-success border-success/30',
-  [TournamentPlayerStatus.DROPPED]: 'bg-foreground/5 text-foreground/70 border-foreground/15',
+  [TournamentPlayerStatus.ACTIVE]:
+    'bg-success/15 text-success border-success/30',
+  [TournamentPlayerStatus.DROPPED]:
+    'bg-foreground/5 text-foreground/70 border-foreground/15',
 }
 
 export async function loader({ context, params }: Route.LoaderArgs) {
@@ -33,7 +35,9 @@ export async function loader({ context, params }: Route.LoaderArgs) {
             matchResults: {
               include: {
                 player: {
-                  include: { user: { select: { nickname: true, isSupporter: true } } },
+                  include: {
+                    user: { select: { nickname: true, isSupporter: true } },
+                  },
                 },
               },
             },
@@ -87,7 +91,7 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                     nameClassName="font-brand text-3xl tracking-wide"
                   />
                 </h1>
-                <p className="mt-1 text-foreground/70">
+                <p className="text-foreground/70 mt-1">
                   <SupporterNameDisplay
                     name={tournamentPlayer.user.name}
                     isSupporter={tournamentPlayer.user.isSupporter}
@@ -104,7 +108,7 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                     {STATUS_LABELS[tournamentPlayer.status] ??
                       tournamentPlayer.status}
                   </span>
-                  <span className="rounded-full border border-foreground/20 bg-foreground/5 px-4 py-1.5 text-sm font-medium">
+                  <span className="border-foreground/20 bg-foreground/5 rounded-full border px-4 py-1.5 text-sm font-medium">
                     {tournamentPlayer.tournament.name}
                   </span>
                 </div>
@@ -113,8 +117,8 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
           </header>
 
           {/* Partidas */}
-          <section className="mb-8 rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-            <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+          <section className="border-foreground/10 bg-background/60 mb-8 rounded-2xl border p-6 shadow-sm">
+            <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
               Partidas ({sortedMatches.length})
             </h2>
             {sortedMatches.length === 0 ? (
@@ -128,7 +132,7 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                     key={match.id}
                     viewTransition
                     to={`/tournaments/${params.tournamentId}/matches/${match.id}`}
-                    className="block rounded-xl border border-foreground/10 bg-background/40 p-4 transition-colors hover:border-foreground/20 hover:bg-foreground/5"
+                    className="border-foreground/10 bg-background/40 hover:border-foreground/20 hover:bg-foreground/5 block rounded-xl border p-4 transition-colors"
                   >
                     <div className="mb-3 flex items-center justify-between">
                       <span className="font-medium">
@@ -156,12 +160,14 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                                 isSupporter={result.player.user.isSupporter}
                               />
                               {result.playerId === tournamentPlayer.id && (
-                                <span className="ml-2 text-foreground/50">
+                                <span className="text-foreground/50 ml-2">
                                   (você)
                                 </span>
                               )}
                             </span>
-                            <span className="font-medium">{result.points} pts</span>
+                            <span className="font-medium">
+                              {result.points} pts
+                            </span>
                           </li>
                         ))}
                     </ul>
@@ -173,8 +179,8 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
 
           {/* Ações admin */}
           {isAdmin && (
-            <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">
+            <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
+              <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                 Ações
               </h2>
               {tournamentPlayer.status === TournamentPlayerStatus.ACTIVE ? (

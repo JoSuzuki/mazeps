@@ -66,7 +66,11 @@ export async function saveEnigmaPhaseUpload(
   await writeFile(join(uploadDir, filename), buffer)
 
   const downloadLabel = sanitizeEnigmaDownloadFilename(file.name)
-  await writeFile(join(uploadDir, `${filename}.download-name`), downloadLabel, 'utf8')
+  await writeFile(
+    join(uploadDir, `${filename}.download-name`),
+    downloadLabel,
+    'utf8',
+  )
 
   return `/uploads/enigmas/${filename}`
 }
@@ -97,7 +101,10 @@ export async function saveEnigmaCertificateJpeg(
   await writeFile(join(uploadDir, filename), buffer)
 
   const base =
-    displayTitle.replace(/^.*[/\\]/, '').trim().slice(0, 200) || 'certificado'
+    displayTitle
+      .replace(/^.*[/\\]/, '')
+      .trim()
+      .slice(0, 200) || 'certificado'
   const downloadLabel = base.toLowerCase().endsWith('.jpg')
     ? base
     : `${base}.jpg`
@@ -166,7 +173,7 @@ export async function resolveEventBadgeFile(
       ok: true,
       badgeFile:
         options.previousBadgeFile !== undefined
-          ? options.previousBadgeFile ?? null
+          ? (options.previousBadgeFile ?? null)
           : null,
     }
   }

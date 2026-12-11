@@ -13,13 +13,18 @@ import { safeReturnPath } from '~/lib/login-redirect'
 import { cookieUserFields, setSession } from '~/services/session'
 
 export async function loader({ context, request }: Route.LoaderArgs) {
-  const returnTo = safeReturnPath(new URL(request.url).searchParams.get('voltar'))
+  const returnTo = safeReturnPath(
+    new URL(request.url).searchParams.get('voltar'),
+  )
   if (context.currentUser) return redirect(returnTo ?? '/')
 
   return data({ returnTo })
 }
 
-export default function Route({ loaderData, actionData }: Route.ComponentProps) {
+export default function Route({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
   return (
     <>
       <BackButtonPortal to="/login" />

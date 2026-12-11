@@ -22,7 +22,10 @@ export function scheduleDuoRegnaAfkCheck(
   onAfk: (roomCode: string) => Promise<void>,
 ) {
   clearDuoRegnaAfkTimer(roomCode)
-  const delay = Math.max(0, lastActivityAt + DUO_REGNA_AFK_TIMEOUT_MS - Date.now())
+  const delay = Math.max(
+    0,
+    lastActivityAt + DUO_REGNA_AFK_TIMEOUT_MS - Date.now(),
+  )
   afkTimers.set(
     roomCode,
     setTimeout(() => {

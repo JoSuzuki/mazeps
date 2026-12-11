@@ -129,7 +129,7 @@ function UserAvatar({
   if (error) {
     return (
       <div
-        className={`${sizeClass} flex shrink-0 items-center justify-center rounded-full bg-foreground/10 text-sm font-semibold`}
+        className={`${sizeClass} bg-foreground/10 flex shrink-0 items-center justify-center rounded-full text-sm font-semibold`}
       >
         {getInitials(user.name)}
       </div>
@@ -155,22 +155,29 @@ export default function Route({ loaderData }: Route.ComponentProps) {
         {/* Header */}
         <header className="mb-10 text-center">
           <h1 className="font-brand mb-2 text-4xl tracking-wide">Usuários</h1>
-          <p className="text-foreground/60 text-sm uppercase tracking-[0.2em]">
+          <p className="text-foreground/60 text-sm tracking-[0.2em] uppercase">
             Busque e gerencie os membros do Mazeps
           </p>
           <div className="mt-5">
-            <LinkButton styleType="secondary" to="/users/funcoes" viewTransition>
+            <LinkButton
+              styleType="secondary"
+              to="/users/funcoes"
+              viewTransition
+            >
               Funções
             </LinkButton>
           </div>
         </header>
 
         {/* Barra de pesquisa */}
-        <section className="mb-8 rounded-2xl border border-foreground/10 bg-background/60 p-5 shadow-sm">
-          <Form method="get" className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <section className="border-foreground/10 bg-background/60 mb-8 rounded-2xl border p-5 shadow-sm">
+          <Form
+            method="get"
+            className="flex flex-col gap-4 sm:flex-row sm:items-center"
+          >
             <input type="hidden" name="page" value="1" />
             <div className="relative flex-1">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground/50">
+              <span className="text-foreground/50 absolute top-1/2 left-4 -translate-y-1/2">
                 <SearchIcon />
               </span>
               <input
@@ -178,13 +185,13 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                 name="search"
                 placeholder="Buscar por nome, apelido ou e-mail..."
                 defaultValue={loaderData.search}
-                className="border-foreground/20 focus:border-foreground/50 w-full rounded-xl border bg-transparent py-3 pl-12 pr-4 text-sm outline-none transition-colors placeholder:text-foreground/40"
+                className="border-foreground/20 focus:border-foreground/50 placeholder:text-foreground/40 w-full rounded-xl border bg-transparent py-3 pr-4 pl-12 text-sm transition-colors outline-none"
               />
             </div>
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="bg-primary text-on-primary hover:opacity-90 flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-medium transition-opacity"
+                className="bg-primary text-on-primary flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-medium transition-opacity hover:opacity-90"
               >
                 <SearchIcon className="opacity-90" />
                 Buscar
@@ -202,12 +209,12 @@ export default function Route({ loaderData }: Route.ComponentProps) {
         </section>
 
         {/* Resultados */}
-        <section className="rounded-2xl border border-foreground/10 bg-background/60 shadow-sm overflow-hidden">
+        <section className="border-foreground/10 bg-background/60 overflow-hidden rounded-2xl border shadow-sm">
           <div className="border-foreground/10 flex flex-col gap-4 border-b px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-foreground/60 text-sm">
               {loaderData.search ? (
                 <>
-                  <span className="font-semibold text-foreground/80">
+                  <span className="text-foreground/80 font-semibold">
                     {loaderData.pagination.totalCount}
                   </span>{' '}
                   {loaderData.pagination.totalCount === 1
@@ -216,10 +223,12 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                 </>
               ) : (
                 <>
-                  <span className="font-semibold text-foreground/80">
+                  <span className="text-foreground/80 font-semibold">
                     {loaderData.pagination.totalCount}
                   </span>{' '}
-                  {loaderData.pagination.totalCount === 1 ? 'usuário' : 'usuários'}
+                  {loaderData.pagination.totalCount === 1
+                    ? 'usuário'
+                    : 'usuários'}
                 </>
               )}
             </p>
@@ -227,7 +236,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
 
           {loaderData.users.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-20 text-center">
-              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-foreground/10 text-2xl">
+              <div className="bg-foreground/10 mb-4 flex h-16 w-16 items-center justify-center rounded-full text-2xl">
                 <SearchIcon className="text-foreground/40" />
               </div>
               <p className="text-foreground/60 mb-1 text-base font-medium">
@@ -255,22 +264,22 @@ export default function Route({ loaderData }: Route.ComponentProps) {
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-foreground/10 border-b bg-foreground/5">
-                      <th className="text-foreground/60 px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">
+                    <tr className="border-foreground/10 bg-foreground/5 border-b">
+                      <th className="text-foreground/60 px-6 py-4 text-left text-xs font-semibold tracking-wider uppercase">
                         Usuário
                       </th>
-                      <th className="text-foreground/60 px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">
+                      <th className="text-foreground/60 px-6 py-4 text-left text-xs font-semibold tracking-wider uppercase">
                         E-mail
                       </th>
-                      <th className="text-foreground/60 px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">
+                      <th className="text-foreground/60 px-6 py-4 text-left text-xs font-semibold tracking-wider uppercase">
                         Role
                       </th>
-                      <th className="text-foreground/60 px-6 py-4 text-right text-xs font-semibold uppercase tracking-wider">
+                      <th className="text-foreground/60 px-6 py-4 text-right text-xs font-semibold tracking-wider uppercase">
                         Ações
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-foreground/10">
+                  <tbody className="divide-foreground/10 divide-y">
                     {loaderData.users.map((user) => (
                       <tr
                         key={user.id}
@@ -303,7 +312,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                           {user.email}
                         </td>
                         <td className="px-6 py-4">
-                          <span className="rounded-full border border-foreground/20 bg-foreground/5 px-2.5 py-1 text-xs font-medium uppercase tracking-wider">
+                          <span className="border-foreground/20 bg-foreground/5 rounded-full border px-2.5 py-1 text-xs font-medium tracking-wider uppercase">
                             {user.role}
                           </span>
                         </td>
@@ -323,7 +332,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
               </div>
 
               {/* Cards mobile */}
-              <div className="divide-y divide-foreground/10 md:hidden">
+              <div className="divide-foreground/10 divide-y md:hidden">
                 {loaderData.users.map((user) => (
                   <div
                     key={user.id}
@@ -333,7 +342,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                       <Link to={`/users/${user.id}`} viewTransition>
                         <UserAvatar user={user} size="md" />
                       </Link>
-                      <span className="rounded-full border border-foreground/20 bg-foreground/5 px-2 py-0.5 text-xs font-medium uppercase">
+                      <span className="border-foreground/20 bg-foreground/5 rounded-full border px-2 py-0.5 text-xs font-medium uppercase">
                         {user.role}
                       </span>
                     </div>
@@ -353,7 +362,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                           <SupporterNameDisplay
                             name={`@${user.nickname}`}
                             isSupporter={user.isSupporter}
-                            className="min-w-0 max-w-full"
+                            className="max-w-full min-w-0"
                             nameClassName="text-foreground/50 text-sm"
                           />
                         </p>
@@ -392,34 +401,44 @@ export default function Route({ loaderData }: Route.ComponentProps) {
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const message =
-    error && error instanceof Error ? error.message : 'Erro ao carregar usuários'
+    error && error instanceof Error
+      ? error.message
+      : 'Erro ao carregar usuários'
   const stack = error && error instanceof Error ? error.stack : undefined
 
   return (
     <div className="mx-auto max-w-xl p-8">
       <h1 className="mb-4 text-xl font-semibold">Erro na página de Usuários</h1>
-      <p className="mb-4 text-error">{message}</p>
+      <p className="text-error mb-4">{message}</p>
       {import.meta.env.DEV && stack && (
-        <pre className="overflow-x-auto rounded bg-foreground/5 p-4 text-xs">
+        <pre className="bg-foreground/5 overflow-x-auto rounded p-4 text-xs">
           <code>{stack}</code>
         </pre>
       )}
-      <p className="mt-4 text-sm text-foreground/70">
-        Se o erro mencionar &quot;column does not exist&quot;, &quot;isCritic&quot; ou &quot;isSupporter&quot;, a base
-        pode estar atrás do schema do código.
+      <p className="text-foreground/70 mt-4 text-sm">
+        Se o erro mencionar &quot;column does not exist&quot;,
+        &quot;isCritic&quot; ou &quot;isSupporter&quot;, a base pode estar atrás
+        do schema do código.
         {import.meta.env.DEV ? (
           <>
             {' '}
             Aqui em desenvolvimento, execute{' '}
-            <code className="rounded bg-foreground/5 px-1">npx prisma migrate dev</code>.
+            <code className="bg-foreground/5 rounded px-1">
+              npx prisma migrate dev
+            </code>
+            .
           </>
         ) : (
           <>
             {' '}
-            Em produção as migrations devem aplicar-se no deploy; o arranque do servidor também corre{' '}
-            <code className="rounded bg-foreground/5 px-1">npx prisma migrate deploy</code>. Verifique os logs do
-            release/deploy e se o <code className="rounded bg-foreground/5 px-1">DATABASE_URL</code> aponta para a
-            base certa.
+            Em produção as migrations devem aplicar-se no deploy; o arranque do
+            servidor também corre{' '}
+            <code className="bg-foreground/5 rounded px-1">
+              npx prisma migrate deploy
+            </code>
+            . Verifique os logs do release/deploy e se o{' '}
+            <code className="bg-foreground/5 rounded px-1">DATABASE_URL</code>{' '}
+            aponta para a base certa.
           </>
         )}
       </p>

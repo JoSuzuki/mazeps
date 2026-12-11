@@ -54,7 +54,9 @@ export default function DuoRegnaPlay({
   const navigate = useNavigate()
   const revalidator = useRevalidator()
   const leaveFetcher = useFetcher()
-  const [state, setState] = useState<DuoRegnaClientState | null>(initialClientState)
+  const [state, setState] = useState<DuoRegnaClientState | null>(
+    initialClientState,
+  )
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
@@ -134,8 +136,9 @@ export default function DuoRegnaPlay({
   return (
     <div className="mx-auto flex max-w-lg flex-col gap-4 px-2 py-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-foreground/60">
-          Você: <strong className="text-foreground">{myColor}</strong> · Oponente: {oppColor}
+        <p className="text-foreground/60 text-sm">
+          Você: <strong className="text-foreground">{myColor}</strong> ·
+          Oponente: {oppColor}
         </p>
         {!finished && (
           <leaveFetcher.Form method="post">
@@ -153,28 +156,28 @@ export default function DuoRegnaPlay({
       </div>
 
       {notice && (
-        <div className="rounded-lg border border-foreground/15 bg-foreground/[0.04] px-3 py-2 text-center text-sm text-foreground/75">
+        <div className="border-foreground/15 bg-foreground/[0.04] text-foreground/75 rounded-lg border px-3 py-2 text-center text-sm">
           {notice}
         </div>
       )}
 
       {error && (
-        <div className="rounded-lg border border-error/40 bg-error/10 px-3 py-2 text-center text-sm text-error">
+        <div className="border-error/40 bg-error/10 text-error rounded-lg border px-3 py-2 text-center text-sm">
           {error}
         </div>
       )}
 
       {state && (
         <>
-          <div className="rounded-xl border border-foreground/15 bg-foreground/[0.03] p-4">
-            <p className="text-center text-xs uppercase tracking-wider text-foreground/45">
+          <div className="border-foreground/15 bg-foreground/[0.03] rounded-xl border p-4">
+            <p className="text-foreground/45 text-center text-xs tracking-wider uppercase">
               Dragão no panorama
             </p>
             <div className="mt-3 flex items-center justify-between gap-2 text-sm">
               <span
                 className={
                   state.dragonPosition === 'p0'
-                    ? 'font-semibold text-primary'
+                    ? 'text-primary font-semibold'
                     : 'text-foreground/40'
                 }
               >
@@ -183,7 +186,7 @@ export default function DuoRegnaPlay({
               <span
                 className={
                   state.dragonPosition === 'center'
-                    ? 'font-semibold text-primary'
+                    ? 'text-primary font-semibold'
                     : 'text-foreground/40'
                 }
               >
@@ -192,7 +195,7 @@ export default function DuoRegnaPlay({
               <span
                 className={
                   state.dragonPosition === 'p1'
-                    ? 'font-semibold text-primary'
+                    ? 'text-primary font-semibold'
                     : 'text-foreground/40'
                 }
               >
@@ -209,19 +212,19 @@ export default function DuoRegnaPlay({
                   <span className="text-2xl leading-none">
                     {state.currentDragon.dragons === 2 ? '🐉🐉' : '🐉'}
                   </span>
-                  <p className="mt-0.5 text-[0.65rem] font-medium text-foreground/55">
+                  <p className="text-foreground/55 mt-0.5 text-[0.65rem] font-medium">
                     {state.currentDragon.dragons} cabeça
                     {state.currentDragon.dragons > 1 ? 's' : ''}
                   </p>
                 </div>
               ) : (
-                <p className="absolute inset-0 flex items-center justify-center text-sm text-foreground/50">
+                <p className="text-foreground/50 absolute inset-0 flex items-center justify-center text-sm">
                   Sem dragão em jogo
                 </p>
               )}
             </div>
 
-            <p className="mt-1 text-center text-xs text-foreground/40">
+            <p className="text-foreground/40 mt-1 text-center text-xs">
               Baralho: {state.dragonDeckRemaining} cartas
             </p>
           </div>
@@ -233,7 +236,9 @@ export default function DuoRegnaPlay({
             </div>
             <div>
               <span className="text-foreground/50">Oponente: </span>
-              <strong>{state.capturedDragons[initialSeat === 0 ? 1 : 0]}</strong>
+              <strong>
+                {state.capturedDragons[initialSeat === 0 ? 1 : 0]}
+              </strong>
             </div>
           </div>
 
@@ -241,14 +246,14 @@ export default function DuoRegnaPlay({
             <LastRoundPanel lastRound={state.lastRound} mySeat={initialSeat} />
           )}
           {state.opponentHasLocked && state.myPending === null && !finished && (
-            <p className="text-center text-sm italic text-foreground/50">
+            <p className="text-foreground/50 text-center text-sm italic">
               O oponente já escolheu. Escolha a sua carta.
             </p>
           )}
           {state.myPending !== null && !finished && (
-            <p className="text-center text-sm text-foreground/60">
-              Carta escolhida: <strong>{formatCard(state.myPending)}</strong> — aguardando o
-              oponente…
+            <p className="text-foreground/60 text-center text-sm">
+              Carta escolhida: <strong>{formatCard(state.myPending)}</strong> —
+              aguardando o oponente…
             </p>
           )}
 
@@ -268,10 +273,16 @@ export default function DuoRegnaPlay({
                       type="button"
                       styleType="secondary"
                       className="min-w-[3.25rem] flex-col gap-0 py-2 text-xs"
-                      onClick={() => socket.emit('duo_regna_play_card', roomCode, c)}
+                      onClick={() =>
+                        socket.emit('duo_regna_play_card', roomCode, c)
+                      }
                     >
-                      <span className="text-base font-bold">{k === 'X' ? 'X' : k}</span>
-                      <span className="text-[0.65rem] opacity-70">{LABELS[k]}</span>
+                      <span className="text-base font-bold">
+                        {k === 'X' ? 'X' : k}
+                      </span>
+                      <span className="text-[0.65rem] opacity-70">
+                        {LABELS[k]}
+                      </span>
                       {n > 1 && <span className="text-[0.6rem]">×{n}</span>}
                     </Button>
                   )
@@ -281,34 +292,43 @@ export default function DuoRegnaPlay({
           )}
 
           {finished && (
-            <div className="rounded-2xl border-2 border-primary/25 bg-primary/[0.06] p-6 text-center shadow-sm">
-              <p className="font-brand text-xl font-semibold uppercase tracking-wide text-foreground">
+            <div className="border-primary/25 bg-primary/[0.06] rounded-2xl border-2 p-6 text-center shadow-sm">
+              <p className="font-brand text-foreground text-xl font-semibold tracking-wide uppercase">
                 Fim de jogo
               </p>
-              <p className="mt-3 text-lg font-medium text-foreground/90">{winnerLabel}</p>
-              {state.winnerSeat !== null && state.winnerSeat !== initialSeat && (
-                <p className="mt-2 text-sm text-foreground/60">
-                  Vencedor:{' '}
-                  <SupporterNameDisplay
-                    name={
-                      players.find((p) => p.seat === state.winnerSeat)?.nickname ?? 'Oponente'
-                    }
-                    isSupporter={
-                      players.find((p) => p.seat === state.winnerSeat)?.isSupporter ?? false
-                    }
-                    className="inline font-semibold text-foreground"
-                  />
-                </p>
-              )}
+              <p className="text-foreground/90 mt-3 text-lg font-medium">
+                {winnerLabel}
+              </p>
+              {state.winnerSeat !== null &&
+                state.winnerSeat !== initialSeat && (
+                  <p className="text-foreground/60 mt-2 text-sm">
+                    Vencedor:{' '}
+                    <SupporterNameDisplay
+                      name={
+                        players.find((p) => p.seat === state.winnerSeat)
+                          ?.nickname ?? 'Oponente'
+                      }
+                      isSupporter={
+                        players.find((p) => p.seat === state.winnerSeat)
+                          ?.isSupporter ?? false
+                      }
+                      className="text-foreground inline font-semibold"
+                    />
+                  </p>
+                )}
 
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
                 <Button
                   type="button"
                   disabled={myRematchReady}
-                  onClick={() => socket.emit('duo_regna_rematch_vote', roomCode)}
+                  onClick={() =>
+                    socket.emit('duo_regna_rematch_vote', roomCode)
+                  }
                   className="px-4 py-2.5"
                 >
-                  {myRematchReady ? 'Aguardando o oponente…' : 'Jogar novamente'}
+                  {myRematchReady
+                    ? 'Aguardando o oponente…'
+                    : 'Jogar novamente'}
                 </Button>
                 <LinkButton
                   styleType="secondary"
@@ -321,12 +341,14 @@ export default function DuoRegnaPlay({
               </div>
 
               {myRematchReady && !oppRematchReady && (
-                <p className="mt-3 text-xs text-foreground/50">
+                <p className="text-foreground/50 mt-3 text-xs">
                   Você aceitou revanche. Falta o oponente confirmar.
                 </p>
               )}
               {myRematchReady && oppRematchReady && (
-                <p className="mt-3 text-xs text-foreground/50">Iniciando nova partida…</p>
+                <p className="text-foreground/50 mt-3 text-xs">
+                  Iniciando nova partida…
+                </p>
               )}
             </div>
           )}
@@ -334,7 +356,9 @@ export default function DuoRegnaPlay({
       )}
 
       {!state && !finished && (
-        <p className="text-center text-sm text-foreground/50">A carregar estado…</p>
+        <p className="text-foreground/50 text-center text-sm">
+          A carregar estado…
+        </p>
       )}
 
       <DuoRegnaRules />
@@ -372,8 +396,8 @@ function LastRoundPanel({
       : 'border-error/40 bg-error/10 text-error'
 
   return (
-    <div className="rounded-xl border border-foreground/15 bg-background/90 p-4 shadow-sm">
-      <p className="text-center text-xs font-semibold uppercase tracking-[0.18em] text-foreground/50">
+    <div className="border-foreground/15 bg-background/90 rounded-xl border p-4 shadow-sm">
+      <p className="text-foreground/50 text-center text-xs font-semibold tracking-[0.18em] uppercase">
         Última rodada
       </p>
 
@@ -389,7 +413,7 @@ function LastRoundPanel({
         />
 
         <div className="flex flex-col items-center justify-center px-1">
-          <span className="text-[0.65rem] font-bold uppercase tracking-wider text-foreground/35">
+          <span className="text-foreground/35 text-[0.65rem] font-bold tracking-wider uppercase">
             vs
           </span>
         </div>
@@ -423,7 +447,7 @@ function LastRoundPanel({
       </p>
 
       {lastRound.summary && (
-        <p className="mt-3 text-center text-xs leading-relaxed text-foreground/55">
+        <p className="text-foreground/55 mt-3 text-center text-xs leading-relaxed">
           {lastRound.summary}
         </p>
       )}
@@ -467,16 +491,18 @@ function RoundCardTile({
         : baseTone
 
   return (
-    <div className={`flex flex-col items-center rounded-xl border-2 px-2 py-3 transition-all ${stateTone}`}>
+    <div
+      className={`flex flex-col items-center rounded-xl border-2 px-2 py-3 transition-all ${stateTone}`}
+    >
       <span
-        className={`text-[0.625rem] font-bold uppercase tracking-[0.14em] ${
+        className={`text-[0.625rem] font-bold tracking-[0.14em] uppercase ${
           isGreen ? 'text-success' : 'text-error'
         }`}
       >
         {realm}
       </span>
       {isMine && (
-        <span className="mt-0.5 text-[0.6rem] font-medium uppercase tracking-wide text-foreground/45">
+        <span className="text-foreground/45 mt-0.5 text-[0.6rem] font-medium tracking-wide uppercase">
           Você
         </span>
       )}
@@ -488,17 +514,17 @@ function RoundCardTile({
             : 'border-error/30 bg-background/80'
         }`}
       >
-        <span className="font-brand text-2xl font-bold leading-none text-foreground">
+        <span className="font-brand text-foreground text-2xl leading-none font-bold">
           {k === 'X' ? 'X' : k}
         </span>
-        <span className="mt-0.5 text-[0.6rem] font-medium text-foreground/55">{LABELS[k]}</span>
+        <span className="text-foreground/55 mt-0.5 text-[0.6rem] font-medium">
+          {LABELS[k]}
+        </span>
       </div>
 
-      {isWinner && (
-        <WinnerBadge isGreen={isGreen} />
-      )}
+      {isWinner && <WinnerBadge isGreen={isGreen} />}
       {isTie && (
-        <span className="mt-2 text-[0.625rem] font-semibold uppercase tracking-wide text-foreground/45">
+        <span className="text-foreground/45 mt-2 text-[0.625rem] font-semibold tracking-wide uppercase">
           Empate
         </span>
       )}
@@ -509,10 +535,8 @@ function RoundCardTile({
 function WinnerBadge({ isGreen }: { isGreen: boolean }) {
   return (
     <span
-      className={`mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide ${
-        isGreen
-          ? 'bg-success text-on-success'
-          : 'bg-error text-on-error'
+      className={`mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.625rem] font-bold tracking-wide uppercase ${
+        isGreen ? 'bg-success text-on-success' : 'bg-error text-on-error'
       }`}
     >
       <TrophyIcon className="h-3 w-3" />

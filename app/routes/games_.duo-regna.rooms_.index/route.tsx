@@ -31,7 +31,16 @@ function UsersIcon({ className }: { className?: string }) {
 
 function PlusIcon() {
   return (
-    <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="h-4 w-4"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M5 12h14" />
       <path d="M12 5v14" />
     </svg>
@@ -40,7 +49,16 @@ function PlusIcon() {
 
 function HashIcon({ className }: { className?: string }) {
   return (
-    <svg className={className ?? ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={className ?? ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M4 9h16" />
       <path d="M4 15h16" />
       <path d="M10 3 8 21" />
@@ -51,7 +69,16 @@ function HashIcon({ className }: { className?: string }) {
 
 function UserIcon({ className }: { className?: string }) {
   return (
-    <svg className={className ?? ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={className ?? ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
       <circle cx="12" cy="7" r="4" />
     </svg>
@@ -60,7 +87,16 @@ function UserIcon({ className }: { className?: string }) {
 
 function ChevronRightIcon() {
   return (
-    <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="h-4 w-4"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="m9 18 6-6-6-6" />
     </svg>
   )
@@ -103,7 +139,10 @@ export const loader = async ({ context }: Route.LoaderArgs) => {
   return { currentUser: context.currentUser, rooms }
 }
 
-export default function Route({ loaderData, actionData }: Route.ComponentProps) {
+export default function Route({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
   const fetcher = useFetcher()
   const socket = useSocket()
   const revalidator = useRevalidator()
@@ -127,82 +166,94 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
 
   return (
     <div className="mx-auto w-full max-w-sm py-1">
-        <header className="mb-5">
-          <h1 className="font-brand text-xl tracking-wide">Salas — Duo Regna</h1>
-          <p className="mt-1 text-xs uppercase tracking-[0.2em] text-foreground/50">
-            Crie uma sala ou entre em uma existente
-          </p>
-        </header>
+      <header className="mb-5">
+        <h1 className="font-brand text-xl tracking-wide">Salas — Duo Regna</h1>
+        <p className="text-foreground/50 mt-1 text-xs tracking-[0.2em] uppercase">
+          Crie uma sala ou entre em uma existente
+        </p>
+      </header>
 
-        <fetcher.Form method="post" action="/games/duo-regna/rooms/new" className="mb-5">
-          <Button
-            type="submit"
-            disabled={fetcher.state !== 'idle'}
-            className="flex w-full items-center justify-center gap-2 py-2.5 text-sm font-semibold"
-          >
-            <PlusIcon />
-            Criar nova sala
-          </Button>
-        </fetcher.Form>
+      <fetcher.Form
+        method="post"
+        action="/games/duo-regna/rooms/new"
+        className="mb-5"
+      >
+        <Button
+          type="submit"
+          disabled={fetcher.state !== 'idle'}
+          className="flex w-full items-center justify-center gap-2 py-2.5 text-sm font-semibold"
+        >
+          <PlusIcon />
+          Criar nova sala
+        </Button>
+      </fetcher.Form>
 
-        {actionData?.error && (
-          <div className="mb-4 rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-xs text-error">
-            {actionData.error}
-          </div>
-        )}
+      {actionData?.error && (
+        <div className="border-error/30 bg-error/10 text-error mb-4 rounded-lg border px-3 py-2 text-xs">
+          {actionData.error}
+        </div>
+      )}
 
-        <section className="overflow-hidden rounded-xl border border-foreground/10 bg-background/60 shadow-sm">
-          <div className="flex items-center gap-2 border-b border-foreground/10 bg-foreground/5 px-3 py-2.5">
-            <UsersIcon className="h-4 w-4" />
-            <h2 className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-foreground/60">
-              Salas disponíveis ({rooms.length})
-            </h2>
-          </div>
-          <div>
-            {rooms.length === 0 ? (
-              <div className="px-4 py-6 text-center">
-                <UsersIcon className="mx-auto mb-2 h-8 w-8 opacity-40" />
-                <p className="text-xs text-foreground/50">Nenhuma sala criada ainda.</p>
-              </div>
-            ) : (
-              <ul className="divide-y divide-foreground/10">
-                {rooms.map((room) => (
-                  <li key={room.id}>
-                    <div className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="min-w-0 flex-1 space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <HashIcon className="h-4 w-4 shrink-0" />
-                          <span className="font-mono text-xs font-semibold">{room.roomCode}</span>
-                          <span className="rounded-full bg-foreground/10 px-1.5 py-0.5 text-[0.65rem] font-medium">
-                            {room.players.length}/2
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1.5 pl-5">
-                          <UserIcon className="h-4 w-4 shrink-0 text-foreground/50" />
-                          <SupporterNameDisplay
-                            name={`@${room.creator.nickname}`}
-                            isSupporter={room.creator.isSupporter}
-                            nameClassName="text-xs text-foreground/60"
-                          />
-                        </div>
+      <section className="border-foreground/10 bg-background/60 overflow-hidden rounded-xl border shadow-sm">
+        <div className="border-foreground/10 bg-foreground/5 flex items-center gap-2 border-b px-3 py-2.5">
+          <UsersIcon className="h-4 w-4" />
+          <h2 className="text-foreground/60 text-[0.65rem] font-semibold tracking-[0.18em] uppercase">
+            Salas disponíveis ({rooms.length})
+          </h2>
+        </div>
+        <div>
+          {rooms.length === 0 ? (
+            <div className="px-4 py-6 text-center">
+              <UsersIcon className="mx-auto mb-2 h-8 w-8 opacity-40" />
+              <p className="text-foreground/50 text-xs">
+                Nenhuma sala criada ainda.
+              </p>
+            </div>
+          ) : (
+            <ul className="divide-foreground/10 divide-y">
+              {rooms.map((room) => (
+                <li key={room.id}>
+                  <div className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <HashIcon className="h-4 w-4 shrink-0" />
+                        <span className="font-mono text-xs font-semibold">
+                          {room.roomCode}
+                        </span>
+                        <span className="bg-foreground/10 rounded-full px-1.5 py-0.5 text-[0.65rem] font-medium">
+                          {room.players.length}/2
+                        </span>
                       </div>
-                      <Form method="post" className="shrink-0">
-                        <input type="hidden" name="roomCode" value={room.roomCode} />
-                        <Button
-                          type="submit"
-                          className="flex w-full items-center justify-center gap-1.5 bg-primary px-3 py-2 text-xs font-semibold text-on-primary sm:w-auto"
-                        >
-                          Entrar
-                          <ChevronRightIcon />
-                        </Button>
-                      </Form>
+                      <div className="flex items-center gap-1.5 pl-5">
+                        <UserIcon className="text-foreground/50 h-4 w-4 shrink-0" />
+                        <SupporterNameDisplay
+                          name={`@${room.creator.nickname}`}
+                          isSupporter={room.creator.isSupporter}
+                          nameClassName="text-xs text-foreground/60"
+                        />
+                      </div>
                     </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
+                    <Form method="post" className="shrink-0">
+                      <input
+                        type="hidden"
+                        name="roomCode"
+                        value={room.roomCode}
+                      />
+                      <Button
+                        type="submit"
+                        className="bg-primary text-on-primary flex w-full items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold sm:w-auto"
+                      >
+                        Entrar
+                        <ChevronRightIcon />
+                      </Button>
+                    </Form>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
     </div>
   )
 }

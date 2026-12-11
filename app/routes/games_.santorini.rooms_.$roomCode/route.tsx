@@ -22,7 +22,9 @@ export const loader = async ({ context, params }: Route.LoaderArgs) => {
     },
     include: {
       players: {
-        include: { user: { select: { id: true, nickname: true, isSupporter: true } } },
+        include: {
+          user: { select: { id: true, nickname: true, isSupporter: true } },
+        },
       },
     },
   })

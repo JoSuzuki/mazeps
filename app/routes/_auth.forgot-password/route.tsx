@@ -23,12 +23,18 @@ export const meta = ({}: Route.MetaArgs) => {
 }
 
 function getAppUrl(request: Request): string {
-  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host')
-  const proto = request.headers.get('x-forwarded-proto') ?? (host?.includes('localhost') ? 'http' : 'https')
+  const host =
+    request.headers.get('x-forwarded-host') ?? request.headers.get('host')
+  const proto =
+    request.headers.get('x-forwarded-proto') ??
+    (host?.includes('localhost') ? 'http' : 'https')
   return process.env.APP_URL ?? `${proto}://${host}`
 }
 
-export default function Route({ loaderData, actionData }: Route.ComponentProps) {
+export default function Route({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
   return (
     <>
       <BackButtonPortal to="/login" />
@@ -36,51 +42,58 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
         <h1 className="font-brand text-center text-3xl tracking-wide">
           Esqueci minha senha
         </h1>
-        <p className="mt-2 text-center text-base text-foreground/60">
+        <p className="text-foreground/60 mt-2 text-center text-base">
           Digite seu email e enviaremos um link para redefinir sua senha.
         </p>
         <Spacer size="md" />
         {loaderData?.expired ? (
-          <div className="mb-4 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-base text-warning">
+          <div className="border-warning/30 bg-warning/10 text-warning mb-4 rounded-lg border px-4 py-3 text-base">
             O link de redefinição expirou. Solicite um novo abaixo.
           </div>
         ) : null}
         <div className="mx-auto w-full max-w-sm">
-        <Form method="post" viewTransition className="w-full">
-          <TextInput
-            id="email"
-            name="email"
-            label="Email"
-            type="email"
-            required={true}
-            autoComplete="email"
-            inputClassName="text-lg px-4 py-3 rounded-xl border border-foreground/20"
-          />
-          {actionData?.error ? (
-            <>
-              <Spacer size="sm" />
-              <div className="rounded-lg border border-error/30 bg-error/10 px-4 py-3 text-base text-error">
-                {actionData.error}
-              </div>
-            </>
-          ) : null}
-          {actionData?.success ? (
-            <>
-              <Spacer size="sm" />
-              <div className="rounded-lg border border-success/30 bg-success/10 px-4 py-3 text-base text-success">
-                {actionData.success}
-              </div>
-            </>
-          ) : null}
+          <Form method="post" viewTransition className="w-full">
+            <TextInput
+              id="email"
+              name="email"
+              label="Email"
+              type="email"
+              required={true}
+              autoComplete="email"
+              inputClassName="text-lg px-4 py-3 rounded-xl border border-foreground/20"
+            />
+            {actionData?.error ? (
+              <>
+                <Spacer size="sm" />
+                <div className="border-error/30 bg-error/10 text-error rounded-lg border px-4 py-3 text-base">
+                  {actionData.error}
+                </div>
+              </>
+            ) : null}
+            {actionData?.success ? (
+              <>
+                <Spacer size="sm" />
+                <div className="border-success/30 bg-success/10 text-success rounded-lg border px-4 py-3 text-base">
+                  {actionData.success}
+                </div>
+              </>
+            ) : null}
+            <Spacer size="md" />
+            <Button
+              className="w-full rounded-xl px-4 py-3 text-lg"
+              type="submit"
+            >
+              Enviar link de redefinição
+            </Button>
+          </Form>
           <Spacer size="md" />
-          <Button className="w-full text-lg px-4 py-3 rounded-xl" type="submit">
-            Enviar link de redefinição
-          </Button>
-        </Form>
-        <Spacer size="md" />
-        <LinkButton to="/login" styleType="secondary" className="block w-full text-center text-lg px-4 py-3 rounded-xl">
-          Voltar ao login
-        </LinkButton>
+          <LinkButton
+            to="/login"
+            styleType="secondary"
+            className="block w-full rounded-xl px-4 py-3 text-center text-lg"
+          >
+            Voltar ao login
+          </LinkButton>
         </div>
       </Center>
     </>
@@ -102,7 +115,8 @@ export async function action({ request, context }: Route.ActionArgs) {
 
   if (!user) {
     return data({
-      success: 'Se o email estiver cadastrado, você receberá um link para redefinir sua senha.',
+      success:
+        'Se o email estiver cadastrado, você receberá um link para redefinir sua senha.',
     })
   }
 
@@ -133,6 +147,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   }
 
   return data({
-    success: 'Se o email estiver cadastrado, você receberá um link para redefinir sua senha.',
+    success:
+      'Se o email estiver cadastrado, você receberá um link para redefinir sua senha.',
   })
 }

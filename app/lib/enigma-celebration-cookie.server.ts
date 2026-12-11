@@ -43,7 +43,10 @@ export function makeCelebrationToken(
 export async function parseCelebrationMap(
   request: Request,
 ): Promise<CelebrationMap | null> {
-  const raw = await enigmaCelebrationCookie.parse(request.headers.get('Cookie'), {})
+  const raw = await enigmaCelebrationCookie.parse(
+    request.headers.get('Cookie'),
+    {},
+  )
   if (!raw || typeof raw !== 'object') return null
   return raw as CelebrationMap
 }
@@ -60,7 +63,10 @@ export function verifyCelebrationToken(
   const expected = makeCelebrationToken(slug, enigmaId, kind)
   if (token.length !== expected.length) return false
   try {
-    return timingSafeEqual(Buffer.from(token, 'utf8'), Buffer.from(expected, 'utf8'))
+    return timingSafeEqual(
+      Buffer.from(token, 'utf8'),
+      Buffer.from(expected, 'utf8'),
+    )
   } catch {
     return false
   }
@@ -110,7 +116,11 @@ export async function canAccessParabensScreen(
   userRole: string | undefined,
 ): Promise<boolean> {
   if (userBypassesEnigmaCelebrationPreviewGate(currentUser?.role)) return true
-  const playable = getPlayablePhasesOrdered(enigma, [...enigma.phases], userRole)
+  const playable = getPlayablePhasesOrdered(
+    enigma,
+    [...enigma.phases],
+    userRole,
+  )
   const map = await parseCelebrationMap(request)
   if (verifyCelebrationToken(map, slug, enigma.id, 'full')) return true
   if (

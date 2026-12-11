@@ -24,7 +24,16 @@ const ICON_CLASS = 'h-5 w-5 shrink-0 text-foreground/50'
 
 function PlusIcon() {
   return (
-    <svg className={ICON_CLASS} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={ICON_CLASS}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M5 12h14" />
       <path d="M12 5v14" />
     </svg>
@@ -81,7 +90,8 @@ export async function action({ request, context, params }: Route.ActionArgs) {
       mediaUrl = null
     }
   } catch (e) {
-    const msg = e instanceof Error ? e.message : 'Falha ao enviar o arquivo de mídia.'
+    const msg =
+      e instanceof Error ? e.message : 'Falha ao enviar o arquivo de mídia.'
     return data({ error: msg }, { status: 400 })
   }
 
@@ -117,7 +127,8 @@ export async function action({ request, context, params }: Route.ActionArgs) {
   try {
     extraMediaBlocks = await parseExtraMediaBlocksFromForm(formData)
   } catch (e) {
-    const msg = e instanceof Error ? e.message : 'Falha ao processar mídias adicionais.'
+    const msg =
+      e instanceof Error ? e.message : 'Falha ao processar mídias adicionais.'
     return data({ error: msg }, { status: 400 })
   }
 
@@ -164,7 +175,10 @@ export async function action({ request, context, params }: Route.ActionArgs) {
   return redirect(`/enigmas/${params.slug}/edit`)
 }
 
-export default function Route({ loaderData, actionData }: Route.ComponentProps) {
+export default function Route({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
   const navigation = useNavigation()
   const formBusy = navigation.state === 'submitting'
   const nextOrder = loaderData.enigma._count.phases + 1
@@ -186,12 +200,12 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
               <PlusIcon />
               Nova fase
             </h1>
-            <p className="mt-1 text-sm uppercase tracking-[0.2em] text-foreground/50">
+            <p className="text-foreground/50 mt-1 text-sm tracking-[0.2em] uppercase">
               {loaderData.enigma.name}
             </p>
           </header>
 
-          <section className="rounded-2xl border border-foreground/10 bg-background/60 p-6 shadow-sm">
+          <section className="border-foreground/10 bg-background/60 rounded-2xl border p-6 shadow-sm">
             <Form method="post" encType="multipart/form-data">
               <EnigmaPhaseForm
                 defaultValues={{ order: nextOrder }}
