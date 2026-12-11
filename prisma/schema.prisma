@@ -30,6 +30,8 @@ model User {
   role Role @default(USER)
   /// Tag “Crítico”: pode publicar críticas no Prêmio BEPIS
   isCritic Boolean @default(false)
+  /// Admin+ (dono do site): só uma conta. Ligado direto no banco, nunca pela tela.
+  isOwner Boolean @default(false)
   /// Último pop-up da página inicial que a pessoa fechou (ex.: "quiz-night-2026")
   homePopupSeen String?
   /// Tag “Apoiador” (sem permissões extras por enquanto; só exibição / futuras funções)

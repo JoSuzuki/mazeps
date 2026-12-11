@@ -22,6 +22,8 @@ export interface CurrentUser
     'id' | 'name' | 'nickname' | 'email' | 'role' | 'isSupporter'
   > {
   updatedAt: string
+  /** Admin+ (lido do banco a cada requisição; não fica no cookie). */
+  isOwner?: boolean
   password?: never
 }
 

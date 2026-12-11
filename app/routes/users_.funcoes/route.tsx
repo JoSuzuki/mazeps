@@ -11,6 +11,7 @@ export function meta() {
 }
 
 type Person = {
+  isOwner: boolean
   id: number
   name: string
   nickname: string
@@ -38,12 +39,14 @@ export async function loader({ context }: Route.LoaderArgs) {
       email: true,
       avatarUrl: true,
       role: true,
+      isOwner: true,
       isSupporter: true,
       isCritic: true,
     },
   })
 
   const toPerson = (user: (typeof users)[number]): Person => ({
+    isOwner: user.isOwner,
     id: user.id,
     name: user.name,
     nickname: user.nickname,
@@ -153,6 +156,14 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-semibold">
                             @{person.nickname}
+                            {person.isOwner && (
+                              <span
+                                className="text-award ml-1.5 text-xs font-bold"
+                                title="Dono do site"
+                              >
+                                ★ Admin+
+                              </span>
+                            )}
                           </span>
                           <span className="text-foreground/55 block truncate text-xs">
                             {person.name}

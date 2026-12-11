@@ -38,6 +38,11 @@ export async function loader({ context, params }: Route.LoaderArgs) {
     user = { ...u, isSupporter: false, isCritic: false }
   }
 
+  // Admin+: só a própria pessoa edita o perfil dela.
+  if (user.isOwner && context.currentUser.id !== user.id) {
+    return redirect(`/users/${user.id}`)
+  }
+
   return { user, currentUser: context.currentUser }
 }
 
@@ -53,9 +58,12 @@ function getInitials(name: string) {
 export default function Route({ loaderData }: Route.ComponentProps) {
   const { user, currentUser } = loaderData
   const isAdmin = currentUser.role === Role.ADMIN
+  const actorIsOwner = Boolean(currentUser.isOwner)
+  // Só o Admin+ dá ou tira a função de admin.
+  const roleLocked = !actorIsOwner && user.role === Role.ADMIN
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [deleteConfirmText, setDeleteConfirmText] = useState('')
-  const canDeleteUser = isAdmin && currentUser.id !== user.id
+  const canDeleteUser = isAdmin && currentUser.id !== user.id && !user.isOwner
 
   return (
     <>
@@ -148,28 +156,46 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                         { value: Role.USER, label: 'Usuário' },
                         { value: Role.STAFF, label: 'Staff' },
                         { value: Role.ADMIN, label: 'Admin' },
-                      ].map((opt) => (
-                        <label
-                          key={opt.value}
-                          className={`flex cursor-pointer items-center rounded-xl border-2 px-4 py-2.5 transition-all ${
-                            user.role === opt.value
-                              ? 'border-primary bg-primary/10'
-                              : 'border-foreground/10 hover:border-foreground/20'
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name="role"
-                            value={opt.value}
-                            className="sr-only"
-                            defaultChecked={user.role === opt.value}
-                          />
-                          <span className="text-sm font-medium">
-                            {opt.label}
-                          </span>
-                        </label>
-                      ))}
+                      ].map((opt) => {
+                        const optionDisabled =
+                          roleLocked ||
+                          (user.isOwner && opt.value !== Role.ADMIN) ||
+                          (!actorIsOwner && opt.value === Role.ADMIN)
+                        return (
+                          <label
+                            key={opt.value}
+                            className={`flex items-center rounded-xl border-2 px-4 py-2.5 transition-all ${
+                              optionDisabled
+                                ? 'cursor-not-allowed opacity-45'
+                                : 'cursor-pointer'
+                            } ${
+                              user.role === opt.value
+                                ? 'border-primary bg-primary/10'
+                                : 'border-foreground/10 hover:border-foreground/20'
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              name="role"
+                              value={opt.value}
+                              className="sr-only"
+                              defaultChecked={user.role === opt.value}
+                              disabled={optionDisabled}
+                            />
+                            <span className="text-sm font-medium">
+                              {opt.label}
+                            </span>
+                          </label>
+                        )
+                      })}
                     </div>
+                    {!actorIsOwner && (
+                      <p className="text-foreground/55 mt-2 text-xs">
+                        {roleLocked
+                          ? 'Só o Admin+ pode mudar a função de um admin.'
+                          : 'Só o Admin+ pode tornar alguém admin.'}
+                      </p>
+                    )}
                   </div>
                   <label className="border-foreground/10 hover:bg-foreground/5 flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors">
                     <ThemedCheckbox
@@ -332,9 +358,27 @@ export async function action({ context, request, params }: Route.ActionArgs) {
   const formData = await request.formData()
   const intent = formData.get('intent') as string | null
 
+  const targetId = Number(params.userId)
+  const actorIsOwner = Boolean(context.currentUser.isOwner)
+  const target = await context.prisma.user.findUnique({
+    where: { id: targetId },
+    select: { role: true, isOwner: true },
+  })
+  if (!target) return data({ error: 'Usuário não encontrado' })
+  // Só admins editam outras pessoas; e só o Admin+ edita o próprio perfil dele.
+  if (
+    context.currentUser.id !== targetId &&
+    (context.currentUser.role !== Role.ADMIN || target.isOwner)
+  ) {
+    return data({ error: 'Você não pode editar este perfil' })
+  }
+
   if (intent === 'delete-user') {
     if (context.currentUser.role !== Role.ADMIN) {
       return data({ error: 'Apenas administradores podem excluir usuários' })
+    }
+    if (target.isOwner) {
+      return data({ error: 'A conta Admin+ não pode ser excluída' })
     }
     const userId = Number(params.userId)
     if (context.currentUser.id === userId) {
@@ -377,9 +421,25 @@ export async function action({ context, request, params }: Route.ActionArgs) {
     email: formData.get('email') as string,
     nickname: formData.get('nickname') as string,
   }
+  // Função: só o Admin+ dá ou tira "Admin". O Admin+ continua sempre admin.
+  const requestedRole = (formData.get('role') as Role | null) ?? target.role
+  let role = Object.values(Role).includes(requestedRole)
+    ? requestedRole
+    : target.role
+  if (target.isOwner) role = Role.ADMIN
+  else if (
+    !actorIsOwner &&
+    (target.role === Role.ADMIN || role === Role.ADMIN)
+  ) {
+    if (role !== target.role) {
+      return data({ error: 'Só o Admin+ pode dar ou tirar a função de admin' })
+    }
+    role = target.role
+  }
+
   const adminExtras = actorIsAdmin
     ? {
-        role: formData.get('role') as Role,
+        role,
         isCritic: formData.get('isCritic') === 'on',
         isSupporter: formData.get('isSupporter') === 'on',
         newsletterSubscribed: formData.get('newsletterSubscribed') === 'on',

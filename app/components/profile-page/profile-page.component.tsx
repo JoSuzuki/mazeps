@@ -735,9 +735,18 @@ export function ProfilePage({
                     />
                   </p>
                   <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                    <span className="bg-foreground/10 rounded-full px-2.5 py-0.5 text-xs font-medium uppercase">
-                      {currentUser.role}
-                    </span>
+                    {currentUser.isOwner ? (
+                      <span
+                        className="bg-award text-background inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold tracking-wide"
+                        title="Dono do site"
+                      >
+                        <span aria-hidden>★</span> Admin+
+                      </span>
+                    ) : (
+                      <span className="bg-foreground/10 rounded-full px-2.5 py-0.5 text-xs font-medium uppercase">
+                        {currentUser.role}
+                      </span>
+                    )}
                   </div>
                   <p
                     className="text-background mt-1.5 text-center font-mono text-[10px] leading-snug tracking-wide sm:text-left"
