@@ -59,9 +59,21 @@ export async function sendPasswordResetEmail(
 
 /*
  * ASSINATURA DE TODOS OS E-MAILS DE AVISO — editar à vontade.
- * Aparece no fim de cada e-mail, antes do link de descadastro.
+ * A imagem fica em public/email/assinatura-mazeps.gif; os links vão embaixo
+ * dela, porque o texto de dentro da imagem não é clicável.
  */
-export const EMAIL_SIGNATURE_LINES = ['Até já,', 'Equipe Mazeps']
+const EMAIL_SIGNATURE_IMAGE_PATH = '/email/assinatura-mazeps.gif'
+const EMAIL_SIGNATURE_LINKS = [
+  { label: 'Instagram', url: 'https://www.instagram.com/mazeps.br/' },
+  { label: 'mazeps.com', url: 'https://mazeps.com' },
+  {
+    label: 'Mazeps Cast',
+    url: 'https://open.spotify.com/show/4F5XP0krLmZIWJWxO2hftL',
+  },
+]
+
+/** Respostas aos avisos vão para o Gmail do Mazeps (o remetente é noreply). */
+const EMAIL_REPLY_TO = process.env.RESEND_REPLY_TO ?? 'mazeps.br@gmail.com'
 
 function escapeHtml(value: string) {
   return value
@@ -91,7 +103,7 @@ export type EventAnnouncementRecipient = {
   unsubscribeUrl: string
 }
 
-function eventAnnouncementHtml({
+export function eventAnnouncementHtml({
   eventName,
   eventUrl,
   message,
@@ -102,7 +114,11 @@ function eventAnnouncementHtml({
   message: string
   unsubscribeUrl: string
 }) {
-  const signature = EMAIL_SIGNATURE_LINES.map(escapeHtml).join('<br>')
+  const origin = new URL(eventUrl).origin
+  const signatureLinks = EMAIL_SIGNATURE_LINKS.map(
+    (link) =>
+      `<a href="${link.url}" style="color:#5c6666;text-decoration:underline">${escapeHtml(link.label)}</a>`,
+  ).join(' &nbsp;·&nbsp; ')
   return `<!doctype html>
 <html lang="pt-BR"><body style="margin:0;padding:24px;background:#f4f1ee;font-family:Arial,Helvetica,sans-serif;color:#1d2c2a">
   <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:14px;padding:28px">
@@ -110,7 +126,10 @@ function eventAnnouncementHtml({
     <h1 style="margin:0 0 20px;font-size:22px">${escapeHtml(eventName)}</h1>
     <div style="font-size:15px;line-height:1.6">${messageToHtml(message)}</div>
     <p style="margin:22px 0"><a href="${eventUrl}" style="display:inline-block;background:#1d2c2a;color:#ffba9c;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:bold">Ver o evento</a></p>
-    <p style="margin:24px 0 0;font-size:15px;line-height:1.6">${signature}</p>
+    <div style="margin:28px 0 0;border-top:1px solid #eee;padding-top:18px">
+      <img src="${origin}${EMAIL_SIGNATURE_IMAGE_PATH}" width="320" alt="Mazeps · Seu labirinto lúdico" style="display:block;width:320px;max-width:100%;height:auto;border:0">
+      <p style="margin:8px 0 0;font-size:13px">${signatureLinks}</p>
+    </div>
   </div>
   <p style="max-width:560px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#5c6666;text-align:center">
     Você recebeu este e-mail porque fez pré check-in neste evento no site do Mazeps.<br>
@@ -137,7 +156,8 @@ function eventAnnouncementText({
     '',
     `Ver o evento: ${eventUrl}`,
     '',
-    ...EMAIL_SIGNATURE_LINES,
+    'Mazeps · Seu labirinto lúdico',
+    ...EMAIL_SIGNATURE_LINKS.map((link) => `${link.label}: ${link.url}`),
     '',
     '---',
     'Você recebeu este e-mail porque fez pré check-in neste evento no site do Mazeps.',
@@ -187,6 +207,7 @@ export async function sendEventAnnouncementEmails({
       chunk.map((recipient) => ({
         from: FROM_EMAIL,
         to: recipient.email,
+        replyTo: EMAIL_REPLY_TO,
         subject,
         html: eventAnnouncementHtml({
           eventName,
