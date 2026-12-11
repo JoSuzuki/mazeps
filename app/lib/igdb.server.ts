@@ -51,13 +51,14 @@ function escapeQuery(value: string) {
   return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
 }
 
-export async function searchIgdbGames(
-  query: string,
-  limit = 6,
-): Promise<IgdbGame[]> {
-  const term = query.trim().slice(0, 80)
-  if (!term || !isIgdbConfigured()) return []
+type IgdbRawGame = {
+  id: number
+  name: string
+  first_release_date?: number
+  cover?: { image_id?: string }
+}
 
+async function queryIgdb(body: string): Promise<IgdbRawGame[]> {
   const token = await getAccessToken()
   const response = await fetch(GAMES_URL, {
     method: 'POST',
@@ -66,25 +67,105 @@ export async function searchIgdbGames(
       Authorization: `Bearer ${token}`,
       Accept: 'application/json',
     },
-    body: `search "${escapeQuery(term)}"; fields name, first_release_date, cover.image_id; limit ${limit};`,
+    body,
   })
   if (response.status === 401) {
     cachedToken = null // token vencido/revogado: tenta de novo na próxima busca
   }
   if (!response.ok) throw new Error(`IGDB: HTTP ${response.status}`)
+  return (await response.json()) as IgdbRawGame[]
+}
 
-  const games = (await response.json()) as Array<{
-    id: number
-    name: string
-    first_release_date?: number
-    cover?: { image_id?: string }
-  }>
-  return games.map((game) => ({
+function toUnix(year: number) {
+  return Math.floor(Date.UTC(year, 0, 1) / 1000)
+}
+
+function releaseYear(game: IgdbRawGame) {
+  return game.first_release_date
+    ? new Date(game.first_release_date * 1000).getUTCFullYear()
+    : null
+}
+
+/**
+ * "Keeper 2025" → { term: "Keeper", year: 2025 }.
+ * Só vale para anos possíveis de lançamento: "Cyberpunk 2077" fica como está.
+ */
+export function splitYearFromQuery(query: string) {
+  const trimmed = query.trim()
+  const match = trimmed.match(/^(.*\S)\s+\(?((?:19|20)\d{2})\)?$/)
+  const year = match ? Number(match[2]) : null
+  const maxYear = new Date().getUTCFullYear() + 1
+  if (!match || !year || year < 1970 || year > maxYear) {
+    return { term: trimmed, year: null }
+  }
+  return { term: match[1], year }
+}
+
+const FIELDS = 'fields name, first_release_date, cover.image_id;'
+/** Sem edições/versões (GOTY, Deluxe...): só o jogo original. */
+const ONLY_ORIGINALS = 'version_parent = null'
+
+/**
+ * Busca jogos no IGDB.
+ * - Um ano no fim da busca ("Keeper 2025") põe primeiro os jogos daquele ano.
+ * - Sem ano na busca, `preferYear` (o ano da crítica) põe primeiro os jogos
+ *   lançados nele ou no ano anterior.
+ * - Em ambos os casos os outros resultados continuam aparecendo depois.
+ */
+export async function searchIgdbGames(
+  query: string,
+  {
+    preferYear = null,
+    limit = 8,
+  }: { preferYear?: number | null; limit?: number } = {},
+): Promise<IgdbGame[]> {
+  const trimmed = query.trim().slice(0, 80)
+  if (!trimmed || !isIgdbConfigured()) return []
+  const { term, year: typedYear } = splitYearFromQuery(trimmed)
+  const searchFor = (text: string) => `search "${escapeQuery(text)}";`
+  const releasedBetween = (from: number, to: number) =>
+    `first_release_date >= ${toUnix(from)} & first_release_date < ${toUnix(to)}`
+
+  // Ano digitado na busca vale mais que o ano da crítica.
+  const year = typedYear ?? preferYear
+  if (!year) {
+    return toGames(
+      await queryIgdb(
+        `${searchFor(trimmed)} ${FIELDS} where ${ONLY_ORIGINALS}; limit ${limit};`,
+      ),
+      limit,
+    )
+  }
+
+  // Duas buscas em paralelo: perto do ano + geral (com o texto inteiro,
+  // para nomes que têm ano, como "FIFA 2010").
+  const [from, to] = typedYear ? [year, year + 1] : [year - 1, year + 1]
+  const [nearYear, general] = await Promise.all([
+    queryIgdb(
+      `${searchFor(term)} ${FIELDS} where ${ONLY_ORIGINALS} & ${releasedBetween(from, to)}; limit ${limit};`,
+    ),
+    queryIgdb(
+      `${searchFor(trimmed)} ${FIELDS} where ${ONLY_ORIGINALS}; limit ${limit * 2};`,
+    ),
+  ])
+  const distance = (game: IgdbRawGame) => {
+    const released = releaseYear(game)
+    return released === null ? 99 : Math.abs(released - year)
+  }
+  // Mesmo ano primeiro, depois o vizinho; o resto vem na ordem do IGDB.
+  const near = [...nearYear].sort((a, b) => distance(a) - distance(b))
+  const seen = new Set(near.map((game) => game.id))
+  return toGames(
+    [...near, ...general.filter((game) => !seen.has(game.id))],
+    limit,
+  )
+}
+
+function toGames(games: IgdbRawGame[], limit: number): IgdbGame[] {
+  return games.slice(0, limit).map((game) => ({
     id: game.id,
     name: game.name,
-    year: game.first_release_date
-      ? new Date(game.first_release_date * 1000).getUTCFullYear()
-      : null,
+    year: releaseYear(game),
     coverImageId: game.cover?.image_id ?? null,
   }))
 }
