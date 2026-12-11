@@ -3,6 +3,13 @@ import type { PrismaClient } from '~/generated/prisma/client'
 /** Sala esperando jogador some depois deste tempo sem nenhuma mudança. */
 export const ROOM_IDLE_MINUTES = 20
 
+/**
+ * Partida de Duo Regna terminada fica aberta para revanche. Sem ninguém pedir
+ * revanche por este tempo, a sala é apagada (senão os jogadores ficam presos
+ * nela ao abrir a lista de salas).
+ */
+export const FINISHED_ROOM_MINUTES = 30
+
 /** No máximo uma limpeza por minuto, para não escrever no banco a cada visita. */
 const CHECK_EVERY_MS = 60_000
 let lastCheck = 0
@@ -19,14 +26,16 @@ export async function expireIdleRooms(prisma: PrismaClient) {
   lastCheck = now
 
   const cutoff = new Date(now - ROOM_IDLE_MINUTES * 60_000)
+  const finishedCutoff = new Date(now - FINISHED_ROOM_MINUTES * 60_000)
   try {
-    const [santorini, duoRegna] = await Promise.all([
+    const [santorini, duoRegna, duoRegnaFinished] = await Promise.all([
       prisma.$executeRaw`DELETE FROM "SantoriniRoom" WHERE "status" = 'WAITING' AND "updatedAt" < ${cutoff}`,
       prisma.$executeRaw`DELETE FROM "DuoRegnaRoom" WHERE "status" = 'WAITING' AND "updatedAt" < ${cutoff}`,
+      prisma.$executeRaw`DELETE FROM "DuoRegnaRoom" WHERE "status" = 'FINISHED' AND "updatedAt" < ${finishedCutoff}`,
     ])
-    if (santorini + duoRegna > 0) {
+    if (santorini + duoRegna + duoRegnaFinished > 0) {
       console.info(
-        `[salas] ${santorini} Santorini e ${duoRegna} Duo Regna expiradas por inatividade`,
+        `[salas] expiradas: ${santorini} Santorini e ${duoRegna} Duo Regna paradas, ${duoRegnaFinished} Duo Regna terminadas`,
       )
     }
   } catch (error) {
