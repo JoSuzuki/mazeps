@@ -252,11 +252,11 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
             </Form>
           </section>
 
-          <section className="rounded-2xl border border-red-200 bg-red-50/50 p-6 shadow-sm dark:border-red-900/50 dark:bg-red-950/20">
-            <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-red-700 dark:text-red-400">
+          <section className="rounded-2xl border border-error/30 bg-error/10 p-6 shadow-sm">
+            <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-error">
               Zona de perigo
             </h2>
-            <p className="mb-4 text-sm text-red-600 dark:text-red-300">
+            <p className="mb-4 text-sm text-error">
               Remover esta fase é irreversível.
             </p>
             <Form method="post">
@@ -264,7 +264,7 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
               <button
                 type="submit"
                 disabled={formBusy}
-                className="flex items-center gap-2 rounded-lg border border-red-300 bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-800 dark:bg-red-700 dark:hover:bg-red-800"
+                className="flex items-center gap-2 rounded-lg border border-error/40 bg-error px-4 py-2 text-sm font-medium text-on-error transition-colors hover:bg-error/90 disabled:cursor-not-allowed disabled:opacity-60"
                 onClick={(e) => {
                   if (!confirm('Remover esta fase permanentemente?')) e.preventDefault()
                 }}

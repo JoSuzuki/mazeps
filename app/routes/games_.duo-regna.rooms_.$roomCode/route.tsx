@@ -80,7 +80,7 @@ export default function Route({ loaderData, actionData, params }: Route.Componen
         Verde (criador) · Vermelho (convidado)
       </p>
       <Spacer size="md" />
-      {actionData?.error && <div className="mb-2 text-center text-sm text-red-600">{actionData.error}</div>}
+      {actionData?.error && <div className="mb-2 text-center text-sm text-error">{actionData.error}</div>}
       <Table<(typeof loaderData.room.players)[number]>
         emptyState="Nenhum jogador"
         data={loaderData.room.players}

@@ -191,15 +191,15 @@ export default function Route({ loaderData }: Route.ComponentProps) {
       <Center>
         <div className="mx-auto max-w-2xl px-6 py-10">
           {/* Barra Admin */}
-          <div className="mb-6 flex items-center justify-between rounded-xl border border-amber-200/60 bg-amber-50/80 px-4 py-2.5 dark:border-amber-800/50 dark:bg-amber-950/30">
-            <span className="flex items-center gap-2 text-sm font-medium text-amber-800 dark:text-amber-200">
+          <div className="mb-6 flex items-center justify-between rounded-xl border border-warning/60 bg-warning/16 px-4 py-2.5">
+            <span className="flex items-center gap-2 text-sm font-medium text-warning">
               <UserIcon />
               Visualização administrativa
             </span>
             <Link
               to="/users"
               viewTransition
-              className="text-sm font-medium text-amber-700 underline-offset-2 hover:underline dark:text-amber-300"
+              className="text-sm font-medium text-warning underline-offset-2 hover:underline"
             >
               ← Voltar à lista
             </Link>
@@ -245,7 +245,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                     </span>
                   )}
                   {user.isSupporter && (
-                    <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                    <span className="rounded-full bg-success/15 px-2.5 py-0.5 text-xs font-medium text-success">
                       Apoiador
                     </span>
                   )}

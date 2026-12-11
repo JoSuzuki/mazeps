@@ -41,7 +41,7 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
         </p>
         <Spacer size="md" />
         {loaderData?.expired ? (
-          <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-base text-amber-700">
+          <div className="mb-4 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-base text-warning">
             O link de redefinição expirou. Solicite um novo abaixo.
           </div>
         ) : null}
@@ -59,7 +59,7 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
           {actionData?.error ? (
             <>
               <Spacer size="sm" />
-              <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-base text-red-700">
+              <div className="rounded-lg border border-error/30 bg-error/10 px-4 py-3 text-base text-error">
                 {actionData.error}
               </div>
             </>
@@ -67,7 +67,7 @@ export default function Route({ loaderData, actionData }: Route.ComponentProps) 
           {actionData?.success ? (
             <>
               <Spacer size="sm" />
-              <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-base text-green-700">
+              <div className="rounded-lg border border-success/30 bg-success/10 px-4 py-3 text-base text-success">
                 {actionData.success}
               </div>
             </>

@@ -33,6 +33,14 @@
   /* Cor de premiação (nome do prêmio no B.E.P.I.S.): muda por tema */
   --color-award: var(--color-award);
 
+  /* Medalhas e cartões de troféu: cores fixas, iguais em todos os temas */
+  --color-paper: var(--color-paper);
+  --color-ink: var(--color-ink);
+  --color-gold: var(--color-gold);
+  --color-silver: var(--color-silver);
+  --color-bronze: var(--color-bronze);
+  --color-champion: var(--color-champion);
+
   --color-success: var(--color-success);
   --color-on-success: var(--color-on-success);
   --color-warning: var(--color-warning);
@@ -112,8 +120,9 @@
     --color-accent: var(--color-yellow);
     --color-on-accent: var(--color-dark-gray);
 
-    --color-success: var(--color-green);
-    --color-on-success: var(--color-pink);
+    /* Verde-menta visível em todos os fundos (o verde escuro sumia no Flamingo) */
+    --color-success: #7ccf9e;
+    --color-on-success: var(--color-green);
     --color-error: var(--color-red);
     --color-on-error: var(--color-green);
     --color-warning: var(--color-yellow);
@@ -121,6 +130,14 @@
 
     /* Premiação: dourado por padrão (fica ótimo no tema preto) */
     --color-award: var(--color-yellow);
+
+    /* Medalhas e troféus (fixas em todos os temas) */
+    --color-paper: #ffffff;
+    --color-ink: #0a0a0a;
+    --color-gold: #f5b70b;
+    --color-silver: #94a3b8;
+    --color-bronze: #cd7f32;
+    --color-champion: #2dd4bf;
 
     /* Amostras das cores de cada tema (bolinhas do menu). Valem em qualquer tema. */
     --swatch-flamingo-bg: var(--color-green);

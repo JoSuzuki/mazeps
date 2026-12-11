@@ -14,8 +14,8 @@ const STATUS_LABELS: Record<TournamentPlayerStatus, string> = {
 }
 
 const STATUS_STYLES: Record<TournamentPlayerStatus, string> = {
-  [TournamentPlayerStatus.ACTIVE]: 'bg-green-100 text-green-800 border-green-200',
-  [TournamentPlayerStatus.DROPPED]: 'bg-slate-100 text-slate-600 border-slate-200',
+  [TournamentPlayerStatus.ACTIVE]: 'bg-success/15 text-success border-success/30',
+  [TournamentPlayerStatus.DROPPED]: 'bg-foreground/5 text-foreground/70 border-foreground/15',
 }
 
 export async function loader({ context, params }: Route.LoaderArgs) {
@@ -184,7 +184,7 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                 >
                   <Button
                     type="submit"
-                    className="bg-red-100 text-red-800 hover:bg-red-200"
+                    className="bg-error/15 text-error hover:bg-error/20"
                   >
                     Dropar jogador
                   </Button>

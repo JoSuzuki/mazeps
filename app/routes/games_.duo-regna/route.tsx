@@ -34,7 +34,7 @@ export default function Route({}: Route.ComponentProps) {
         <h1 className="flex justify-center text-lg">Duo Regna</h1>
         <Spacer size="lg" />
         <div className="relative w-full max-w-2xl rounded-md border p-3">
-          {error && <div className="p-4 text-center text-sm text-red-600">{error}</div>}
+          {error && <div className="p-4 text-center text-sm text-error">{error}</div>}
           {!error && !contextSocket && (
             <div className="py-10 text-center text-sm text-foreground/60">Carregando…</div>
           )}

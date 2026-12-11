@@ -281,7 +281,7 @@ function LockedGateView({
                   placeholder="Senha"
                 />
                 {actionData?.error && (
-                  <p className="text-center text-sm text-red-600" role="alert">
+                  <p className="text-center text-sm text-error" role="alert">
                     {actionData.error}
                   </p>
                 )}
@@ -364,7 +364,7 @@ export default function Route({
                   className="w-full rounded-md border-1 p-2 disabled:cursor-not-allowed disabled:opacity-60"
                 />
                 {actionData?.error && (
-                  <p className="text-sm text-red-600" role="alert">
+                  <p className="text-sm text-error" role="alert">
                     {actionData.error}
                   </p>
                 )}

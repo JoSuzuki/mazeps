@@ -312,7 +312,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
               <input type="hidden" name="intent" value="update" />
               <div className="space-y-5">
                 {actionData?.error && (
-                  <p className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200">
+                  <p className="rounded-lg border border-error/40 bg-error/10 px-4 py-3 text-sm text-error">
                     {actionData.error}
                   </p>
                 )}
@@ -559,7 +559,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                             <button
                               type="submit"
                               disabled={formBusy}
-                              className="flex min-h-[2.75rem] w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:w-auto dark:text-red-400 dark:hover:bg-red-950/30"
+                              className="flex min-h-[2.75rem] w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-error transition-colors hover:bg-error/10 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:w-auto"
                               onClick={(e) => {
                                 if (!confirm('Remover esta fase?')) e.preventDefault()
                               }}
@@ -591,16 +591,16 @@ export default function Route({ loaderData }: Route.ComponentProps) {
           </div>
 
           {/* Zona de perigo */}
-          <section className="rounded-2xl border border-red-200 bg-red-50/50 p-6 shadow-sm dark:border-red-900/50 dark:bg-red-950/20">
-            <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-red-700 dark:text-red-400">
+          <section className="rounded-2xl border border-error/30 bg-error/10 p-6 shadow-sm">
+            <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-error">
               Zona de perigo
             </h2>
-            <p className="mb-4 text-sm text-red-600 dark:text-red-300">
+            <p className="mb-4 text-sm text-error">
               Deletar o enigma é irreversível. Todas as fases, certificados associados e outros dados
               serão removidos. Só avance se tiver a certeza absoluta.
             </p>
             {enigmaDeleteError ? (
-              <p className="mb-4 rounded-lg border border-red-300 bg-white px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/60 dark:text-red-100">
+              <p className="mb-4 rounded-lg border border-error/40 bg-surface px-4 py-3 text-sm text-error">
                 {enigmaDeleteError}
               </p>
             ) : null}
@@ -639,7 +639,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
               }}
             >
               <input type="hidden" name="intent" value="delete-enigma" />
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-red-200/80 bg-white/80 px-4 py-3 text-sm text-red-900 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-100">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-error/80 bg-surface/80 px-4 py-3 text-sm text-error">
                 <ThemedCheckbox name="deleteEnigmaAcknowledge" value="on" wrapperClassName="mt-0.5" />
                 <span className="leading-snug">
                   Confirmo que quero apagar <strong>permanentemente</strong> este enigma e todos os dados
@@ -648,12 +648,12 @@ export default function Route({ loaderData }: Route.ComponentProps) {
               </label>
               <div>
                 <label
-                  className="mb-1.5 block text-sm font-medium text-red-800 dark:text-red-200"
+                  className="mb-1.5 block text-sm font-medium text-error"
                   htmlFor="deleteEnigmaConfirmSlug"
                 >
                   Para confirmar, escreva o <strong>slug</strong> do enigma (exatamente como no URL):
                 </label>
-                <p className="mb-2 font-mono text-sm text-red-700 dark:text-red-300">{enigma.slug}</p>
+                <p className="mb-2 font-mono text-sm text-error">{enigma.slug}</p>
                 <input
                   id="deleteEnigmaConfirmSlug"
                   name="deleteEnigmaConfirmSlug"
@@ -661,13 +661,13 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                   autoComplete="off"
                   spellCheck={false}
                   placeholder="cole ou digite o slug aqui"
-                  className="w-full rounded-md border-2 border-red-300 bg-white px-3 py-2 text-sm text-foreground placeholder:text-foreground/40 dark:border-red-800 dark:bg-red-950/50"
+                  className="w-full rounded-md border-2 border-error/40 bg-surface px-3 py-2 text-sm text-foreground placeholder:text-foreground/40"
                 />
               </div>
               <button
                 type="submit"
                 disabled={formBusy}
-                className="flex items-center gap-2 rounded-lg border border-red-300 bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-800 dark:bg-red-700 dark:hover:bg-red-800"
+                className="flex items-center gap-2 rounded-lg border border-error/40 bg-error px-4 py-2 text-sm font-medium text-on-error transition-colors hover:bg-error/90 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <TrashIcon />
                 Deletar enigma (irreversível)

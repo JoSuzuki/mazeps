@@ -26,10 +26,10 @@ const PODIUM_LABELS: Record<number, string> = {
 }
 
 const STATUS_STYLES: Record<TournamentStatus, string> = {
-  [TournamentStatus.REGISTRATION_OPEN]: 'bg-green-100 text-green-800 border-green-200',
-  [TournamentStatus.OPEN_ROUND]: 'bg-blue-100 text-blue-800 border-blue-200',
-  [TournamentStatus.FINISHED_ROUND]: 'bg-amber-100 text-amber-800 border-amber-200',
-  [TournamentStatus.TOURNAMENT_FINISHED]: 'bg-slate-100 text-slate-700 border-slate-200',
+  [TournamentStatus.REGISTRATION_OPEN]: 'bg-success/15 text-success border-success/30',
+  [TournamentStatus.OPEN_ROUND]: 'bg-primary/15 text-primary border-primary/30',
+  [TournamentStatus.FINISHED_ROUND]: 'bg-warning/15 text-warning border-warning/30',
+  [TournamentStatus.TOURNAMENT_FINISHED]: 'bg-foreground/5 text-foreground/70 border-foreground/15',
 }
 
 type MatchWithPlayers = Unpacked<
@@ -495,10 +495,10 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                                 <span
                                   className={`inline-flex shrink-0 rounded-full border px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide ${
                                     podiumByUserId[rank.player.userId] === 1
-                                      ? 'border-amber-600/50 bg-amber-500/30 text-amber-950 dark:border-amber-400/50 dark:bg-amber-500/35 dark:text-amber-50'
+                                      ? 'border-gold bg-gold text-ink'
                                       : podiumByUserId[rank.player.userId] === 2
-                                        ? 'border-slate-500/50 bg-slate-300/45 text-slate-900 dark:border-slate-400/50 dark:bg-slate-600/40 dark:text-slate-100'
-                                        : 'border-orange-800/45 bg-orange-700/35 text-orange-950 dark:border-orange-600/50 dark:bg-orange-900/45 dark:text-orange-100'
+                                        ? 'border-silver bg-silver text-ink'
+                                        : 'border-bronze bg-bronze text-ink'
                                   }`}
                                 >
                                   {PODIUM_LABELS[podiumByUserId[rank.player.userId]]}
@@ -592,7 +592,7 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                     />
                     <Button type="submit">Encerrar rodada</Button>
                     {fetcher.data && (
-                      <p className="mt-2 text-sm text-red-600">
+                      <p className="mt-2 text-sm text-error">
                         {(fetcher.data as { error?: string })?.error}
                       </p>
                     )}
@@ -605,18 +605,18 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
           {loaderData.isAdmin &&
             loaderData.tournament.status !==
               TournamentStatus.TOURNAMENT_FINISHED && (
-              <section className="mt-12 rounded-2xl border border-red-200 bg-red-50/50 p-6">
-                <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-red-700">
+              <section className="mt-12 rounded-2xl border border-error/30 bg-error/10 p-6">
+                <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-error">
                   Encerrar torneio
                 </h2>
-                <p className="mb-4 text-sm text-red-800/90">
+                <p className="mb-4 text-sm text-error/90">
                   Ao encerrar o torneio, não será possível lançar novas rodadas
                   nem alterar resultados. Esta ação é irreversível.
                 </p>
                 <Button
                   type="button"
                   onClick={() => setShowEndTournamentConfirm(true)}
-                  className="bg-red-100 text-red-800 hover:bg-red-200"
+                  className="bg-error/15 text-error hover:bg-error/20"
                 >
                   Encerrar torneio
                 </Button>
@@ -626,7 +626,7 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
           {/* Modal de confirmação encerrar torneio */}
           {showEndTournamentConfirm && (
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4"
               onClick={() => setShowEndTournamentConfirm(false)}
             >
               <div
@@ -656,7 +656,7 @@ export default function Route({ loaderData, params }: Route.ComponentProps) {
                   >
                     <Button
                       type="submit"
-                      className="w-full bg-red-600 text-white hover:bg-red-700"
+                      className="w-full bg-error text-on-error hover:bg-error/90"
                     >
                       Sim, encerrar
                     </Button>

@@ -398,27 +398,27 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
     <div className="mx-auto max-w-xl p-8">
       <h1 className="mb-4 text-xl font-semibold">Erro na página de Usuários</h1>
-      <p className="mb-4 text-red-600">{message}</p>
+      <p className="mb-4 text-error">{message}</p>
       {import.meta.env.DEV && stack && (
-        <pre className="overflow-x-auto rounded bg-gray-100 p-4 text-xs">
+        <pre className="overflow-x-auto rounded bg-foreground/5 p-4 text-xs">
           <code>{stack}</code>
         </pre>
       )}
-      <p className="mt-4 text-sm text-gray-600">
+      <p className="mt-4 text-sm text-foreground/70">
         Se o erro mencionar &quot;column does not exist&quot;, &quot;isCritic&quot; ou &quot;isSupporter&quot;, a base
         pode estar atrás do schema do código.
         {import.meta.env.DEV ? (
           <>
             {' '}
             Aqui em desenvolvimento, execute{' '}
-            <code className="rounded bg-gray-100 px-1">npx prisma migrate dev</code>.
+            <code className="rounded bg-foreground/5 px-1">npx prisma migrate dev</code>.
           </>
         ) : (
           <>
             {' '}
             Em produção as migrations devem aplicar-se no deploy; o arranque do servidor também corre{' '}
-            <code className="rounded bg-gray-100 px-1">npx prisma migrate deploy</code>. Verifique os logs do
-            release/deploy e se o <code className="rounded bg-gray-100 px-1">DATABASE_URL</code> aponta para a
+            <code className="rounded bg-foreground/5 px-1">npx prisma migrate deploy</code>. Verifique os logs do
+            release/deploy e se o <code className="rounded bg-foreground/5 px-1">DATABASE_URL</code> aponta para a
             base certa.
           </>
         )}
