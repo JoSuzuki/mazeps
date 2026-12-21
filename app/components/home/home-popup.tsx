@@ -20,15 +20,19 @@ export const HOME_POPUP: {
   button: string
   /** A partir deste momento o pop-up não aparece mais. */
   until: string
-} | null = {
-  id: 'quiz-night-2026',
-  image: '/popups/quiz-night-2026.jpg',
-  imageAlt: 'Os vencedores do Quiz Night 2026 com as garrafas do Mazeps',
-  title: 'Parabéns, campeões do Quiz Night 2026!',
-  text: 'Um brinde aos vencedores do Quiz Night 2026! Obrigado a todo mundo que jogou com a gente. Até a próxima!',
-  button: 'Valeu!',
-  until: '2026-12-20T00:00:00-03:00',
-}
+} | null = null
+/*
+ * Exemplo (o do Quiz Night 2026):
+ * {
+ *   id: 'quiz-night-2026',
+ *   image: '/popups/quiz-night-2026.jpg',
+ *   imageAlt: 'Os vencedores do Quiz Night 2026',
+ *   title: 'Parabéns, campeões do Quiz Night 2026!',
+ *   text: 'Um brinde aos vencedores! Até a próxima!',
+ *   button: 'Valeu!',
+ *   until: '2026-12-20T00:00:00-03:00',
+ * }
+ */
 
 /** Visitantes sem login: lembra no navegador qual pop-up já fecharam. */
 const GUEST_STORAGE_KEY = 'mazeps-home-popup-seen'
