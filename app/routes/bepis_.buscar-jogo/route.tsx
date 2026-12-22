@@ -1,15 +1,14 @@
 import { data } from 'react-router'
 import type { Route } from './+types/route'
-import { getBepisAccess } from '~/lib/bepis-access.server'
 import { isIgdbConfigured, searchIgdbGames } from '~/lib/igdb.server'
 
 /**
  * Rota só de dados: GET /bepis/buscar-jogo?q=nome&ano=2025
- * Usada pelo formulário do Prêmio BEPIS (só críticos e admins).
+ * Usada nas críticas do Prêmio BEPIS e na votação da comunidade
+ * (qualquer conta logada).
  */
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const access = await getBepisAccess(context.prisma, context.currentUser)
-  if (!access.canWrite) throw data('Sem permissão', { status: 403 })
+  if (!context.currentUser) throw data('Entre para buscar', { status: 401 })
 
   if (!isIgdbConfigured()) {
     return { configured: false as const, games: [] }

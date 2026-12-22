@@ -9,6 +9,7 @@ import {
   UI_EYEBROW,
 } from '~/components/ui/ui-styles'
 import { getAvatarUrl } from '~/lib/avatar'
+import { loginUrl } from '~/lib/login-redirect'
 import {
   categoryOrder,
   groupByDecade,
@@ -16,6 +17,7 @@ import {
   splitHonorableMentions,
 } from '~/lib/bepis'
 import { getBepisAccess } from '~/lib/bepis-access.server'
+import { loadCommunityResults } from '~/lib/bepis-community.server'
 
 export function meta() {
   return [
@@ -98,11 +100,35 @@ export async function loader({ context }: Route.LoaderArgs) {
     byYear.set(review.year, list)
   }
 
+  // Votação da comunidade (Jogo do Ano): nunca derruba a página.
+  const community = await loadCommunityResults(context.prisma).catch(
+    (error: unknown) => {
+      console.error('[bepis] falha ao carregar votação da comunidade', error)
+      return []
+    },
+  )
+  const myVotes = context.currentUser
+    ? await context.prisma.bepisCommunityVote
+        .findMany({
+          where: { userId: context.currentUser.id },
+          select: { year: true, gameName: true },
+        })
+        .catch(() => [])
+    : []
+
+  // Um ano aparece se tem crítica publicada ou voto da comunidade.
+  const allYears = [
+    ...new Set([...byYear.keys(), ...community.map((item) => item.year)]),
+  ].sort((a, b) => b - a)
+
   return {
-    editions: [...byYear.entries()].map(([year, critics]) => ({
+    editions: allYears.map((year) => ({
       year,
-      critics,
+      critics: byYear.get(year) ?? [],
+      community: community.find((item) => item.year === year) ?? null,
+      myVote: myVotes.find((vote) => vote.year === year)?.gameName ?? null,
     })),
+    isLoggedIn: Boolean(context.currentUser),
     canWrite: access.canWrite,
     isAdmin: access.isAdmin,
   }
@@ -176,8 +202,116 @@ function Avatar({ src, size }: { src: string; size: 'sm' | 'lg' }) {
   )
 }
 
+const MAX_COMMUNITY_GAMES = 10
+
+/** Jogo do Ano escolhido pela comunidade (separado dos críticos). */
+function CommunityResults({
+  year,
+  result,
+  myVote,
+  isLoggedIn,
+}: {
+  year: number
+  result: {
+    total: number
+    games: { gameName: string; votes: number; coverUrl: string | null }[]
+  } | null
+  myVote: string | null
+  isLoggedIn: boolean
+}) {
+  const games = result?.games.slice(0, MAX_COMMUNITY_GAMES) ?? []
+  const top = games[0]?.votes ?? 0
+  return (
+    <section className="home-slide-in relative mt-12">
+      <div
+        className={`${UI_CARD} border-award/40 mb-6 border-2 border-dashed p-5 sm:p-6`}
+      >
+        <p className="text-award text-xs font-bold tracking-[0.2em] uppercase">
+          ★ Votação da comunidade · {year}
+        </p>
+        <h2 className="mt-1 text-2xl font-black sm:text-3xl">Jogo do Ano</h2>
+        <p className="text-foreground/65 mt-1 text-sm">
+          {result
+            ? `${result.total} ${result.total === 1 ? 'voto' : 'votos'} · cada conta vota uma vez por ano`
+            : 'Ninguém votou neste ano ainda. Seja a primeira pessoa!'}
+        </p>
+        <div className="mt-4">
+          {myVote ? (
+            <p className="text-sm">
+              Seu voto: <strong>{myVote}</strong>
+            </p>
+          ) : (
+            <Link
+              to={
+                isLoggedIn
+                  ? `/bepis/votar?ano=${year}`
+                  : loginUrl(`/bepis/votar?ano=${year}`)
+              }
+              className={UI_BUTTON_PRIMARY}
+            >
+              {isLoggedIn ? `Votar em ${year}` : 'Entre para votar'}
+            </Link>
+          )}
+        </div>
+      </div>
+
+      {games.length > 0 && (
+        <ol className="space-y-3">
+          {games.map((game, index) => {
+            const percent = result
+              ? Math.round((game.votes / result.total) * 100)
+              : 0
+            const leader = game.votes === top
+            return (
+              <li
+                key={game.gameName}
+                className={`${UI_CARD} flex items-center gap-4 p-3 sm:p-4 ${leader ? 'ring-award ring-2' : ''}`}
+              >
+                <span
+                  className={`w-7 shrink-0 text-center text-xl font-black ${leader ? 'text-award' : 'text-foreground/50'}`}
+                >
+                  {index + 1}
+                </span>
+                {game.coverUrl ? (
+                  <img
+                    src={game.coverUrl}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-[264/374] w-12 shrink-0 rounded-lg object-cover shadow sm:w-14"
+                  />
+                ) : (
+                  <span className="bg-foreground/10 flex aspect-[264/374] w-12 shrink-0 items-center justify-center rounded-lg sm:w-14">
+                    <TrophyIcon className="text-foreground/50 h-5 w-5" />
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-extrabold sm:text-lg">
+                    {game.gameName}
+                  </p>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <span className="bg-foreground/10 h-2 flex-1 overflow-hidden rounded-full">
+                      <span
+                        className={`block h-full rounded-full ${leader ? 'bg-award' : 'bg-foreground/45'}`}
+                        style={{ width: `${Math.max(percent, 3)}%` }}
+                      />
+                    </span>
+                    <span className="text-foreground/70 w-24 shrink-0 text-right text-xs">
+                      {game.votes} {game.votes === 1 ? 'voto' : 'votos'} ·{' '}
+                      {percent}%
+                    </span>
+                  </div>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      )}
+    </section>
+  )
+}
+
 export default function Route({ loaderData }: Route.ComponentProps) {
-  const { editions, canWrite, isAdmin } = loaderData
+  const { editions, canWrite, isAdmin, isLoggedIn } = loaderData
   const [searchParams] = useSearchParams()
   const edition = editions.find(
     (item) => String(item.year) === searchParams.get('ano'),
@@ -191,9 +325,13 @@ export default function Route({ loaderData }: Route.ComponentProps) {
       : editions.length <= 8
         ? 'rounded-2xl px-6 py-3 text-3xl shadow-md sm:px-8'
         : 'rounded-xl px-4 py-2 text-2xl shadow-sm'
-  const critic = edition?.critics.find(
-    (item) => item.nickname === searchParams.get('critico'),
-  )
+  const showCommunity =
+    Boolean(edition) && searchParams.get('ver') === 'comunidade'
+  const critic = showCommunity
+    ? undefined
+    : edition?.critics.find(
+        (item) => item.nickname === searchParams.get('critico'),
+      )
 
   return (
     <div className="relative mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
@@ -203,13 +341,16 @@ export default function Route({ loaderData }: Route.ComponentProps) {
         className="bepis-spotlight pointer-events-none absolute inset-x-0 top-0 h-96"
       />
 
-      {canWrite && (
-        <div className="relative mb-4 flex justify-end">
+      <div className="relative mb-4 flex flex-wrap justify-end gap-2">
+        <Link to="/bepis/votar" viewTransition className={UI_BUTTON_GHOST}>
+          ★ Votar no Jogo do Ano
+        </Link>
+        {canWrite && (
           <Link to="/bepis/editar" viewTransition className={UI_BUTTON_GHOST}>
             ✎ Minhas críticas
           </Link>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Abertura */}
       <header
@@ -305,8 +446,40 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                 </li>
               )
             })}
+            {/* Votação da comunidade: separada dos críticos */}
+            <li>
+              <Link
+                to={`?ano=${edition.year}&ver=comunidade`}
+                preventScrollReset
+                aria-current={showCommunity ? 'page' : undefined}
+                className={`flex h-[3.25rem] items-center gap-2 rounded-full border-2 border-dashed px-5 text-sm font-extrabold transition-all hover:-translate-y-0.5 ${
+                  showCommunity
+                    ? 'border-award bg-award text-background shadow-lg'
+                    : 'border-award/60 text-award hover:border-award'
+                }`}
+              >
+                ★ Comunidade
+                {edition.community && (
+                  <span className="font-medium opacity-80">
+                    · {edition.community.total}{' '}
+                    {edition.community.total === 1 ? 'voto' : 'votos'}
+                  </span>
+                )}
+              </Link>
+            </li>
           </ul>
         </section>
+      )}
+
+      {/* 3b. Votação da comunidade */}
+      {edition && showCommunity && (
+        <CommunityResults
+          key={`comunidade-${edition.year}`}
+          year={edition.year}
+          result={edition.community}
+          myVote={edition.myVote}
+          isLoggedIn={isLoggedIn}
+        />
       )}
 
       {/* 3. Escolhas do crítico */}
