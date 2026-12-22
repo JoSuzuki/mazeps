@@ -129,6 +129,7 @@ export async function loader({ context }: Route.LoaderArgs) {
       myVote: myVotes.find((vote) => vote.year === year)?.gameName ?? null,
     })),
     isLoggedIn: Boolean(context.currentUser),
+    canVote: !access.isCritic,
     canWrite: access.canWrite,
     isAdmin: access.isAdmin,
   }
@@ -210,6 +211,7 @@ function CommunityResults({
   result,
   myVote,
   isLoggedIn,
+  canVote,
 }: {
   year: number
   result: {
@@ -218,6 +220,7 @@ function CommunityResults({
   } | null
   myVote: string | null
   isLoggedIn: boolean
+  canVote: boolean
 }) {
   const games = result?.games.slice(0, MAX_COMMUNITY_GAMES) ?? []
   const top = games[0]?.votes ?? 0
@@ -236,7 +239,11 @@ function CommunityResults({
           </p>
         )}
         <div className="mt-4">
-          {myVote ? (
+          {!canVote ? (
+            <p className="text-foreground/60 text-sm">
+              Críticos não votam na votação da comunidade.
+            </p>
+          ) : myVote ? (
             <p className="text-sm">
               Seu voto: <strong>{myVote}</strong>
             </p>
@@ -310,7 +317,7 @@ function CommunityResults({
 }
 
 export default function Route({ loaderData }: Route.ComponentProps) {
-  const { editions, canWrite, isAdmin, isLoggedIn } = loaderData
+  const { editions, canWrite, isAdmin, isLoggedIn, canVote } = loaderData
   const [searchParams] = useSearchParams()
   const edition = editions.find(
     (item) => String(item.year) === searchParams.get('ano'),
@@ -341,9 +348,11 @@ export default function Route({ loaderData }: Route.ComponentProps) {
       />
 
       <div className="relative mb-4 flex flex-wrap justify-end gap-2">
-        <Link to="/bepis/votar" viewTransition className={UI_BUTTON_GHOST}>
-          ★ Votar no Jogo do Ano
-        </Link>
+        {canVote && (
+          <Link to="/bepis/votar" viewTransition className={UI_BUTTON_GHOST}>
+            ★ Votar no Jogo do Ano
+          </Link>
+        )}
         {canWrite && (
           <Link to="/bepis/editar" viewTransition className={UI_BUTTON_GHOST}>
             ✎ Minhas críticas
@@ -472,6 +481,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
           result={edition.community}
           myVote={edition.myVote}
           isLoggedIn={isLoggedIn}
+          canVote={canVote}
         />
       )}
 

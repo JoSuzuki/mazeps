@@ -3,7 +3,8 @@ import { igdbCoverUrl } from '~/lib/bepis'
 
 /*
  * Votação da comunidade para o Jogo do Ano do Prêmio B.E.P.I.S.
- * Qualquer conta logada vota uma única vez por ano.
+ * Qualquer conta logada vota uma única vez por ano, menos os críticos
+ * (eles já têm a premiação deles). Votos de quem virou crítico não contam.
  */
 
 export type CommunityGame = {
@@ -34,6 +35,7 @@ export async function loadCommunityResults(
   prisma: PrismaClient,
 ): Promise<CommunityYear[]> {
   const votes = await prisma.bepisCommunityVote.findMany({
+    where: { user: { isCritic: false } },
     select: { year: true, gameName: true, igdbId: true, coverImageId: true },
   })
 
