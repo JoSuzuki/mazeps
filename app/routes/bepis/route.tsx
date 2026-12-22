@@ -230,11 +230,11 @@ function CommunityResults({
           ★ Votação da comunidade · {year}
         </p>
         <h2 className="mt-1 text-2xl font-black sm:text-3xl">Jogo do Ano</h2>
-        <p className="text-foreground/65 mt-1 text-sm">
-          {result
-            ? 'Cada conta vota uma vez por ano'
-            : 'Ninguém votou neste ano ainda. Seja a primeira pessoa!'}
-        </p>
+        {!result && (
+          <p className="text-foreground/65 mt-1 text-sm">
+            Ninguém votou neste ano ainda. Seja a primeira pessoa!
+          </p>
+        )}
         <div className="mt-4">
           {myVote ? (
             <p className="text-sm">
