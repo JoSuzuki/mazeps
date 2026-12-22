@@ -169,3 +169,31 @@ function toGames(games: IgdbRawGame[], limit: number): IgdbGame[] {
     coverImageId: game.cover?.image_id ?? null,
   }))
 }
+
+const topOfYearCache = new Map<number, { at: number; games: IgdbGame[] }>()
+const TOP_CACHE_MS = 12 * 60 * 60 * 1000
+
+/**
+ * Jogos mais aclamados de um ano no IGDB (mais avaliados pela crítica e pelo
+ * público), sem DLCs, expansões nem edições. Guardado em cache por 12 horas.
+ */
+export async function topIgdbGamesOfYear(
+  year: number,
+  limit = 10,
+): Promise<IgdbGame[]> {
+  if (!isIgdbConfigured()) return []
+  const cached = topOfYearCache.get(year)
+  if (cached && Date.now() - cached.at < TOP_CACHE_MS) {
+    return cached.games.slice(0, limit)
+  }
+  const from = toUnix(year)
+  const to = toUnix(year + 1)
+  const games = toGames(
+    await queryIgdb(
+      `${FIELDS} where ${ONLY_ORIGINALS} & parent_game = null & first_release_date >= ${from} & first_release_date < ${to} & total_rating_count > 0; sort total_rating_count desc; limit 20;`,
+    ),
+    20,
+  )
+  topOfYearCache.set(year, { at: Date.now(), games })
+  return games.slice(0, limit)
+}

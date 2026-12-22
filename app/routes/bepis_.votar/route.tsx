@@ -11,6 +11,7 @@ import {
   UI_EYEBROW,
 } from '~/components/ui/ui-styles'
 import { bepisWritableYears, groupByDecade, igdbCoverUrl } from '~/lib/bepis'
+import { topIgdbGamesOfYear } from '~/lib/igdb.server'
 import { loginUrl } from '~/lib/login-redirect'
 
 const MAX_GAME = 120
@@ -34,9 +35,14 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     select: { year: true, gameName: true, coverImageId: true },
   })
 
+  const hasVoted = year ? myVotes.some((vote) => vote.year === year) : true
+  const suggestions =
+    year && !hasVoted ? await loadSuggestions(context, year) : []
+
   return {
     years,
     year,
+    suggestions,
     votedYears: myVotes.map((vote) => vote.year),
     myVote: year
       ? (() => {
@@ -52,6 +58,72 @@ export async function loader({ request, context }: Route.LoaderArgs) {
         })()
       : null,
   }
+}
+
+type Suggestion = {
+  gameName: string
+  igdbId: number | null
+  coverImageId: string | null
+  /** Escolhido como Jogo do Ano por algum crítico do Mazeps. */
+  fromCritics: boolean
+}
+
+const SUGGESTION_LIMIT = 10
+
+function sameGame(
+  a: { igdbId: number | null; gameName: string },
+  b: { igdbId: number | null; gameName: string },
+) {
+  if (a.igdbId && b.igdbId) return a.igdbId === b.igdbId
+  const norm = (name: string) =>
+    name
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim()
+  return norm(a.gameName) === norm(b.gameName)
+}
+
+/**
+ * Até 10 sugestões para o ano: primeiro os Jogos do Ano dos críticos do
+ * Mazeps, depois os jogos mais aclamados do ano no IGDB.
+ */
+async function loadSuggestions(
+  context: Route.LoaderArgs['context'],
+  year: number,
+): Promise<Suggestion[]> {
+  const list: Suggestion[] = []
+  const add = (item: Suggestion) => {
+    if (list.length >= SUGGESTION_LIMIT) return
+    if (list.some((existing) => sameGame(existing, item))) return
+    list.push(item)
+  }
+
+  const criticPicks = await context.prisma.bepisPick
+    .findMany({
+      where: {
+        category: 'Jogo do Ano',
+        gameName: { not: '' },
+        review: { year, published: true, hidden: false },
+      },
+      select: { gameName: true, igdbId: true, coverImageId: true },
+    })
+    .catch(() => [])
+  for (const pick of criticPicks) add({ ...pick, fromCritics: true })
+
+  try {
+    for (const game of await topIgdbGamesOfYear(year, SUGGESTION_LIMIT)) {
+      add({
+        gameName: game.name,
+        igdbId: game.id,
+        coverImageId: game.coverImageId,
+        fromCritics: false,
+      })
+    }
+  } catch (error) {
+    console.error('[votação] falha ao buscar sugestões no IGDB', error)
+  }
+  return list
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
@@ -100,10 +172,13 @@ export default function Route({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const { years, year, votedYears, myVote } = loaderData
+  const { years, year, votedYears, myVote, suggestions } = loaderData
   const navigation = useNavigation()
   const sending = navigation.state === 'submitting'
   const [confirming, setConfirming] = useState(false)
+  // Jogo escolhido na lista de sugestões (null = buscar outro).
+  const [picked, setPicked] = useState<number | null>(null)
+  const chosen = picked !== null ? suggestions[picked] : null
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
@@ -134,7 +209,10 @@ export default function Route({
                     <Link
                       to={`?ano=${item}`}
                       preventScrollReset
-                      onClick={() => setConfirming(false)}
+                      onClick={() => {
+                        setConfirming(false)
+                        setPicked(null)
+                      }}
                       aria-current={active ? 'page' : undefined}
                       aria-label={`${item}${voted ? ', já votou' : ''}`}
                       className={`relative flex w-[3.75rem] items-center justify-center rounded-xl border-2 py-1.5 text-base font-black tracking-tight transition-all hover:-translate-y-0.5 sm:w-16 sm:text-lg ${
@@ -200,14 +278,104 @@ export default function Route({
           <h2 className="text-center text-2xl font-black">
             Jogo do Ano de {year}
           </h2>
-          <GameSearchField
-            index={0}
-            defaultName=""
-            defaultIgdbId={null}
-            defaultCoverImageId={null}
-            maxLength={MAX_GAME}
-            year={year}
-          />
+          {suggestions.length > 0 && (
+            <div>
+              <p className="text-foreground/70 mb-3 text-center text-sm">
+                Alguns dos jogos mais marcantes de {year}:
+              </p>
+              <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+                {suggestions.map((game, index) => {
+                  const active = picked === index
+                  return (
+                    <li key={`${game.igdbId ?? game.gameName}`}>
+                      <button
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setPicked(active ? null : index)
+                          setConfirming(false)
+                        }}
+                        className={`group flex w-full flex-col items-center gap-1.5 rounded-xl p-1.5 text-center transition-all ${
+                          active
+                            ? 'bg-accent/15 ring-accent ring-2'
+                            : 'hover:bg-foreground/5'
+                        }`}
+                      >
+                        <span className="relative block w-full">
+                          {game.coverImageId ? (
+                            <img
+                              src={igdbCoverUrl(game.coverImageId, 'cover_big')}
+                              alt=""
+                              loading="lazy"
+                              className="aspect-[264/374] w-full rounded-lg object-cover shadow-md transition-transform group-hover:-translate-y-0.5"
+                            />
+                          ) : (
+                            <span className="bg-foreground/10 flex aspect-[264/374] w-full items-center justify-center rounded-lg">
+                              <TrophyIcon className="text-foreground/50 h-6 w-6" />
+                            </span>
+                          )}
+                          {game.fromCritics && (
+                            <span
+                              className="bg-award text-background absolute top-1 left-1 rounded-full px-1.5 py-0.5 text-[0.6rem] font-bold"
+                              title="Jogo do Ano de algum crítico do Mazeps"
+                            >
+                              ★ Críticos
+                            </span>
+                          )}
+                          {active && (
+                            <span className="bg-accent text-on-accent absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full text-sm font-bold shadow">
+                              ✓
+                            </span>
+                          )}
+                        </span>
+                        <span className="line-clamp-2 text-xs leading-tight font-semibold">
+                          {game.gameName}
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
+
+          {chosen ? (
+            <>
+              <input type="hidden" name="game-0" value={chosen.gameName} />
+              <input type="hidden" name="igdb-0" value={chosen.igdbId ?? ''} />
+              <input
+                type="hidden"
+                name="cover-0"
+                value={chosen.coverImageId ?? ''}
+              />
+              <p className="text-center text-sm">
+                Seu voto: <strong>{chosen.gameName}</strong> ·{' '}
+                <button
+                  type="button"
+                  className="underline underline-offset-2"
+                  onClick={() => setPicked(null)}
+                >
+                  escolher outro
+                </button>
+              </p>
+            </>
+          ) : (
+            <div>
+              {suggestions.length > 0 && (
+                <p className="text-foreground/70 mb-2 text-sm">
+                  Não está na lista? Busque o jogo:
+                </p>
+              )}
+              <GameSearchField
+                index={0}
+                defaultName=""
+                defaultIgdbId={null}
+                defaultCoverImageId={null}
+                maxLength={MAX_GAME}
+                year={year}
+              />
+            </div>
+          )}
           {actionData?.error && (
             <p className="text-error text-sm font-medium">{actionData.error}</p>
           )}
