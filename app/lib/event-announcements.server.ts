@@ -75,6 +75,7 @@ export async function sendEventAnnouncement(
       title: event.name,
       body: text,
       link: eventPath,
+      eventId: event.id,
     })),
   })
 
