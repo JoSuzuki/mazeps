@@ -12,6 +12,7 @@ import {
 } from '~/components/ui/ui-styles'
 import { bepisWritableYears, groupByDecade, igdbCoverUrl } from '~/lib/bepis'
 import { loadVoteSuggestions } from '~/lib/bepis-suggestions.server'
+import { getBepisAccess } from '~/lib/bepis-access.server'
 import { loginUrl } from '~/lib/login-redirect'
 
 const MAX_GAME = 120
@@ -35,9 +36,11 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     select: { year: true, gameName: true, coverImageId: true },
   })
 
+  // Críticos já têm a premiação deles: não votam na da comunidade.
+  const { isCritic } = await getBepisAccess(context.prisma, context.currentUser)
   const hasVoted = year ? myVotes.some((vote) => vote.year === year) : true
   const suggestions =
-    year && !hasVoted
+    year && !hasVoted && !isCritic
       ? (await loadVoteSuggestions(context.prisma, year)).items
       : []
 
@@ -46,6 +49,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     year,
     suggestions,
     isOwner: Boolean(context.currentUser.isOwner),
+    isCritic,
     votedYears: myVotes.map((vote) => vote.year),
     myVote: year
       ? (() => {
@@ -65,6 +69,10 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
 export async function action({ request, context }: Route.ActionArgs) {
   if (!context.currentUser) return redirect('/login')
+  const { isCritic } = await getBepisAccess(context.prisma, context.currentUser)
+  if (isCritic) {
+    return { error: 'Críticos não votam na votação da comunidade.' }
+  }
   const formData = await request.formData()
   const year = Number(formData.get('year'))
   if (!bepisWritableYears().includes(year)) {
@@ -109,7 +117,8 @@ export default function Route({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const { years, year, votedYears, myVote, suggestions, isOwner } = loaderData
+  const { years, year, votedYears, myVote, suggestions, isOwner, isCritic } =
+    loaderData
   const navigation = useNavigation()
   const sending = navigation.state === 'submitting'
   const [confirming, setConfirming] = useState(false)
@@ -187,7 +196,20 @@ export default function Route({
         </div>
       )}
 
-      {!year ? (
+      {isCritic ? (
+        <section className={`${UI_CARD} p-6 text-center`}>
+          <TrophyIcon className="text-award mx-auto h-10 w-10" />
+          <p className="mt-3 text-lg font-black">
+            Críticos não votam na votação da comunidade
+          </p>
+          <p className="text-foreground/70 mt-1 text-sm">
+            Seu Jogo do Ano entra pela sua crítica.
+          </p>
+          <Link to="/bepis/editar" className={`${UI_BUTTON_GHOST} mt-5`}>
+            ✎ Minhas críticas
+          </Link>
+        </section>
+      ) : !year ? (
         <p className="text-foreground/70 text-center">
           Escolha um ano para votar.
         </p>
