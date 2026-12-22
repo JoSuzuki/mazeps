@@ -57,6 +57,7 @@ model User {
   passwordResetTokens PasswordResetToken[]
   enigmaPhaseCertificateAwards EnigmaPhaseCertificateAward[]
   bepisReviews BepisReview[]
+  bepisCommunityVotes BepisCommunityVote[]
   eventPreCheckIns EventPreCheckIn[]
   sentEventAnnouncements EventAnnouncement[]
   notifications Notification[]
@@ -468,4 +469,20 @@ model BepisPick {
   coverImageId       String?
 
   @@unique([reviewId, category])
+}
+
+/// Votação da comunidade para o Jogo do Ano do Prêmio B.E.P.I.S.
+/// Qualquer conta vota uma única vez por ano (não dá para trocar).
+model BepisCommunityVote {
+  id           Int      @id @default(autoincrement())
+  createdAt    DateTime @default(now())
+  year         Int
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       Int
+  gameName     String
+  igdbId       Int?
+  coverImageId String?
+
+  @@unique([year, userId])
+  @@index([year])
 }
