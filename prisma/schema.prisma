@@ -486,3 +486,17 @@ model BepisCommunityVote {
   @@unique([year, userId])
   @@index([year])
 }
+
+/// Lista de sugestões da votação da comunidade editada pelo Admin+ (por ano).
+/// Sem linhas para o ano = lista automática (críticos + IGDB).
+model BepisVoteSuggestion {
+  id           Int     @id @default(autoincrement())
+  year         Int
+  position     Int
+  gameName     String
+  igdbId       Int?
+  coverImageId String?
+
+  @@unique([year, position])
+  @@index([year])
+}
