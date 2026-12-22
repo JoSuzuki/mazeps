@@ -11,7 +11,7 @@ import {
   UI_EYEBROW,
 } from '~/components/ui/ui-styles'
 import { bepisWritableYears, groupByDecade, igdbCoverUrl } from '~/lib/bepis'
-import { topIgdbGamesOfYear } from '~/lib/igdb.server'
+import { loadVoteSuggestions } from '~/lib/bepis-suggestions.server'
 import { loginUrl } from '~/lib/login-redirect'
 
 const MAX_GAME = 120
@@ -37,12 +37,15 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
   const hasVoted = year ? myVotes.some((vote) => vote.year === year) : true
   const suggestions =
-    year && !hasVoted ? await loadSuggestions(context, year) : []
+    year && !hasVoted
+      ? (await loadVoteSuggestions(context.prisma, year)).items
+      : []
 
   return {
     years,
     year,
     suggestions,
+    isOwner: Boolean(context.currentUser.isOwner),
     votedYears: myVotes.map((vote) => vote.year),
     myVote: year
       ? (() => {
@@ -58,72 +61,6 @@ export async function loader({ request, context }: Route.LoaderArgs) {
         })()
       : null,
   }
-}
-
-type Suggestion = {
-  gameName: string
-  igdbId: number | null
-  coverImageId: string | null
-  /** Escolhido como Jogo do Ano por algum crítico do Mazeps. */
-  fromCritics: boolean
-}
-
-const SUGGESTION_LIMIT = 10
-
-function sameGame(
-  a: { igdbId: number | null; gameName: string },
-  b: { igdbId: number | null; gameName: string },
-) {
-  if (a.igdbId && b.igdbId) return a.igdbId === b.igdbId
-  const norm = (name: string) =>
-    name
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .trim()
-  return norm(a.gameName) === norm(b.gameName)
-}
-
-/**
- * Até 10 sugestões para o ano: primeiro os Jogos do Ano dos críticos do
- * Mazeps, depois os jogos mais aclamados do ano no IGDB.
- */
-async function loadSuggestions(
-  context: Route.LoaderArgs['context'],
-  year: number,
-): Promise<Suggestion[]> {
-  const list: Suggestion[] = []
-  const add = (item: Suggestion) => {
-    if (list.length >= SUGGESTION_LIMIT) return
-    if (list.some((existing) => sameGame(existing, item))) return
-    list.push(item)
-  }
-
-  const criticPicks = await context.prisma.bepisPick
-    .findMany({
-      where: {
-        category: 'Jogo do Ano',
-        gameName: { not: '' },
-        review: { year, published: true, hidden: false },
-      },
-      select: { gameName: true, igdbId: true, coverImageId: true },
-    })
-    .catch(() => [])
-  for (const pick of criticPicks) add({ ...pick, fromCritics: true })
-
-  try {
-    for (const game of await topIgdbGamesOfYear(year, SUGGESTION_LIMIT)) {
-      add({
-        gameName: game.name,
-        igdbId: game.id,
-        coverImageId: game.coverImageId,
-        fromCritics: false,
-      })
-    }
-  } catch (error) {
-    console.error('[votação] falha ao buscar sugestões no IGDB', error)
-  }
-  return list
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
@@ -172,7 +109,7 @@ export default function Route({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const { years, year, votedYears, myVote, suggestions } = loaderData
+  const { years, year, votedYears, myVote, suggestions, isOwner } = loaderData
   const navigation = useNavigation()
   const sending = navigation.state === 'submitting'
   const [confirming, setConfirming] = useState(false)
@@ -238,6 +175,17 @@ export default function Route({
           </div>
         ))}
       </nav>
+
+      {isOwner && year && (
+        <div className="mb-4 flex justify-center">
+          <Link
+            to={`/bepis/sugestoes?ano=${year}`}
+            className="text-award border-award/50 hover:border-award rounded-full border-2 border-dashed px-4 py-1.5 text-sm font-bold"
+          >
+            ✎ Editar sugestões de {year}
+          </Link>
+        </div>
+      )}
 
       {!year ? (
         <p className="text-foreground/70 text-center">

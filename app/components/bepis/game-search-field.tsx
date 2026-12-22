@@ -30,6 +30,7 @@ export default function GameSearchField({
   defaultCoverImageId,
   maxLength,
   year,
+  onSelect,
 }: {
   index: number
   defaultName: string
@@ -38,6 +39,8 @@ export default function GameSearchField({
   maxLength: number
   /** Ano da crítica: jogos lançados nele aparecem primeiro na busca. */
   year?: number | null
+  /** Avisado quando um jogo é escolhido na lista de resultados. */
+  onSelect?: (game: Game) => void
 }) {
   const fetcher = useFetcher<SearchResult>()
   const [name, setName] = useState(defaultName)
@@ -84,6 +87,7 @@ export default function GameSearchField({
     setIgdbId(game.id)
     setCoverImageId(game.coverImageId)
     setOpen(false)
+    onSelect?.(game)
   }
 
   const results = fetcher.data?.games ?? []
