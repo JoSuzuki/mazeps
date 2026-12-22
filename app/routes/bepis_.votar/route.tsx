@@ -114,8 +114,7 @@ export default function Route({
           Votação da comunidade
         </h1>
         <p className="text-foreground/70 mx-auto mt-2 max-w-lg text-sm">
-          Qual foi o Jogo do Ano para você? Cada conta vota uma vez por ano, e o
-          voto não pode ser trocado depois.
+          Qual foi o Jogo do Ano para você?
         </p>
       </header>
 
@@ -160,9 +159,6 @@ export default function Route({
             </ul>
           </div>
         ))}
-        <p className="text-foreground/60 text-center text-xs">
-          ✓ = você já votou nesse ano
-        </p>
       </nav>
 
       {!year ? (
