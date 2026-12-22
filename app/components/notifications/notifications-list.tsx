@@ -1,4 +1,5 @@
-import { Link } from 'react-router'
+import { useState } from 'react'
+import { Link, useFetcher } from 'react-router'
 import { UI_CARD, UI_CARD_ITEM } from '~/components/ui/ui-styles'
 
 export type NotificationItem = {
@@ -36,14 +37,39 @@ function BellIcon({ className }: { className?: string }) {
   )
 }
 
-/** Avisos dos eventos (no topo do perfil). Some quando não há nenhum. */
+/**
+ * Avisos dos eventos (no topo do perfil). Some quando não há nenhum.
+ * Cada aviso tem um × para apagar; com mais de um, "Apagar todos".
+ */
 export default function NotificationsList({
   items,
 }: {
   items: NotificationItem[]
 }) {
-  if (items.length === 0) return null
-  const newCount = items.filter((item) => item.isNew).length
+  const fetcher = useFetcher()
+  // Some na hora; o servidor apaga em seguida.
+  const [hidden, setHidden] = useState<Set<number> | 'all'>(new Set())
+  const visible =
+    hidden === 'all' ? [] : items.filter((item) => !hidden.has(item.id))
+  if (visible.length === 0) return null
+  const newCount = visible.filter((item) => item.isNew).length
+
+  const dismiss = (id: number) => {
+    setHidden((current) =>
+      current === 'all' ? current : new Set(current).add(id),
+    )
+    fetcher.submit(
+      { _action: 'dismissNotification', id: String(id) },
+      { method: 'post', action: '/profile' },
+    )
+  }
+  const clearAll = () => {
+    setHidden('all')
+    fetcher.submit(
+      { _action: 'clearNotifications' },
+      { method: 'post', action: '/profile' },
+    )
+  }
 
   return (
     <section
@@ -62,9 +88,18 @@ export default function NotificationsList({
             {newCount} {newCount === 1 ? 'novo' : 'novos'}
           </span>
         )}
+        {visible.length > 1 && (
+          <button
+            type="button"
+            onClick={clearAll}
+            className="text-foreground/60 hover:text-foreground ml-auto text-xs font-semibold underline-offset-2 hover:underline"
+          >
+            Apagar todos
+          </button>
+        )}
       </h2>
       <ul className="space-y-2">
-        {items.map((item) => {
+        {visible.map((item) => {
           const content = (
             <>
               <p className="text-foreground/55 mb-1 flex items-center gap-2 text-xs">
@@ -81,17 +116,26 @@ export default function NotificationsList({
             </>
           )
           return (
-            <li key={item.id}>
+            <li key={item.id} className="relative">
               {item.link ? (
                 <Link
                   to={item.link}
-                  className={`${UI_CARD_ITEM} hover:border-foreground/30 block p-3 transition-colors ${item.isNew ? 'border-foreground/30' : ''}`}
+                  className={`${UI_CARD_ITEM} hover:border-foreground/30 block p-3 pr-10 transition-colors ${item.isNew ? 'border-foreground/30' : ''}`}
                 >
                   {content}
                 </Link>
               ) : (
-                <div className={`${UI_CARD_ITEM} p-3`}>{content}</div>
+                <div className={`${UI_CARD_ITEM} p-3 pr-10`}>{content}</div>
               )}
+              <button
+                type="button"
+                onClick={() => dismiss(item.id)}
+                aria-label={`Apagar o aviso de ${item.title}`}
+                title="Apagar aviso"
+                className="text-foreground/50 hover:bg-foreground/10 hover:text-foreground absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none"
+              >
+                ×
+              </button>
             </li>
           )
         })}

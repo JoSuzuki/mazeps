@@ -64,7 +64,27 @@ export async function action({ request, context }: Route.ActionArgs) {
   if (!context.currentUser) return redirect('/login')
 
   const formData = await request.formData()
-  if (formData.get('_action') !== 'updateNewsEmails') {
+  const intent = formData.get('_action')
+
+  // Apagar avisos: só os da própria pessoa (o userId vem da sessão).
+  if (intent === 'dismissNotification') {
+    const id = Number(formData.get('id'))
+    if (!Number.isInteger(id) || id <= 0) {
+      return data({ error: 'Aviso inválido' }, { status: 400 })
+    }
+    await context.prisma.notification.deleteMany({
+      where: { id, userId: context.currentUser.id },
+    })
+    return { ok: true as const }
+  }
+  if (intent === 'clearNotifications') {
+    await context.prisma.notification.deleteMany({
+      where: { userId: context.currentUser.id },
+    })
+    return { ok: true as const }
+  }
+
+  if (intent !== 'updateNewsEmails') {
     return data({ error: 'Ação inválida' }, { status: 400 })
   }
 

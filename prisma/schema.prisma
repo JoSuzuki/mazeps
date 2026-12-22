@@ -125,6 +125,7 @@ model Event {
   participants EventParticipant[]
   preCheckIns  EventPreCheckIn[]
   announcements EventAnnouncement[]
+  notifications Notification[]
 }
 
 /// Pré check-in: a pessoa quer receber avisos de um evento EM BREVE.
@@ -171,8 +172,12 @@ model Notification {
   body      String    @db.Text
   link      String?
   readAt    DateTime?
+  /// Evento que mandou o aviso: apagar o evento apaga os avisos dele.
+  event     Event?    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId   Int?
 
   @@index([userId, readAt])
+  @@index([eventId])
 }
 
 enum EventStatus {
