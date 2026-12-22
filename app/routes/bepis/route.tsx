@@ -232,7 +232,7 @@ function CommunityResults({
         <h2 className="mt-1 text-2xl font-black sm:text-3xl">Jogo do Ano</h2>
         <p className="text-foreground/65 mt-1 text-sm">
           {result
-            ? `${result.total} ${result.total === 1 ? 'voto' : 'votos'} · cada conta vota uma vez por ano`
+            ? 'Cada conta vota uma vez por ano'
             : 'Ninguém votou neste ano ainda. Seja a primeira pessoa!'}
         </p>
         <div className="mt-4">
@@ -295,8 +295,7 @@ function CommunityResults({
                         style={{ width: `${Math.max(percent, 3)}%` }}
                       />
                     </span>
-                    <span className="text-foreground/70 w-24 shrink-0 text-right text-xs">
-                      {game.votes} {game.votes === 1 ? 'voto' : 'votos'} ·{' '}
+                    <span className="text-foreground/80 w-11 shrink-0 text-right text-sm font-bold">
                       {percent}%
                     </span>
                   </div>
@@ -459,12 +458,6 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                 }`}
               >
                 ★ Comunidade
-                {edition.community && (
-                  <span className="font-medium opacity-80">
-                    · {edition.community.total}{' '}
-                    {edition.community.total === 1 ? 'voto' : 'votos'}
-                  </span>
-                )}
               </Link>
             </li>
           </ul>
