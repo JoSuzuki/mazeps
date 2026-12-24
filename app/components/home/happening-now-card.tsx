@@ -140,10 +140,8 @@ export default function HappeningNowCard({
             const hidden = enigma.players.length - shown.length
             return (
               <li key={`enigma-${enigma.slug}`} className="min-w-0">
-                <Link
-                  to={`/enigmas/${enigma.slug}`}
-                  className="border-on-background/15 bg-background hover:border-on-background/40 flex items-start gap-3 rounded-2xl border p-3 pl-4 transition-colors"
-                >
+                {/* Só informativo: sem link para o enigma. */}
+                <div className="border-on-background/15 bg-background flex items-start gap-3 rounded-2xl border p-3 pl-4">
                   <span className="bg-accent text-on-accent flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
                     <PuzzleIcon className="h-5 w-5" />
                   </span>
@@ -175,8 +173,7 @@ export default function HappeningNowCard({
                       )}
                     </ul>
                   </div>
-                  <ArrowRightIcon className="mt-3 h-4 w-4 shrink-0" />
-                </Link>
+                </div>
               </li>
             )
           })}
