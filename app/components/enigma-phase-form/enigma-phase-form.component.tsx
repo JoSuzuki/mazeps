@@ -21,6 +21,7 @@ import {
   parseWhiteScreenHintsJson,
   type WhiteScreenHint,
 } from '~/lib/enigma-white-screen'
+import { UI_FILE_INPUT } from '~/components/ui/ui-styles'
 import { isEnigmaServerUploadUrl } from '~/lib/enigma-upload-url'
 import { MediaType } from '~/generated/prisma/enums'
 
@@ -304,7 +305,7 @@ export default function EnigmaPhaseForm({
                 type="file"
                 accept={acceptAttr}
                 required={!hasStoredServerUpload}
-                className="w-full rounded-md border-1 p-1"
+                className={UI_FILE_INPUT}
               />
               {defaultValues?.mediaUrl && (
                 <p className="mt-1 text-sm opacity-60">
@@ -578,7 +579,7 @@ export default function EnigmaPhaseForm({
                         !row.persistUrl &&
                         (row.mediaType === 'IMAGE' || row.mediaType === 'AUDIO')
                       }
-                      className="w-full rounded-md border-1 p-1"
+                      className={UI_FILE_INPUT}
                     />
                   </>
                 )}
@@ -882,7 +883,7 @@ export default function EnigmaPhaseForm({
                 name="certificateImageFile"
                 type="file"
                 accept="image/jpeg,.jpg,.jpeg"
-                className="file:border-primary/35 file:bg-primary/[0.12] file:text-foreground hover:file:bg-primary/[0.18] dark:file:bg-primary/20 dark:hover:file:bg-primary/25 block w-full max-w-lg text-sm file:mr-3 file:rounded-md file:border-2 file:px-3 file:py-2 file:text-sm file:font-medium"
+                className={`${UI_FILE_INPUT} max-w-lg`}
               />
               {defaultValues?.certificateImageUrl ? (
                 <p className="text-foreground/55 mt-2 text-xs">
