@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect } from 'react'
+import { useFetcher } from 'react-router'
 import type { Route } from './+types/route'
 import Board from '~/components/board/board.component'
 import EnigmaSpotlight from '~/components/home/enigma-spotlight'
@@ -14,6 +15,7 @@ import SupportersMarquee from '~/components/home/supporters-marquee'
 import { useHomeReveal } from '~/components/home/use-home-reveal'
 import HomeThemeHint from '~/components/home-theme-hint/home-theme-hint.component'
 import Title from '~/components/title/title.component'
+import { listEnigmaActivity } from '~/lib/enigma-activity.server'
 import { loadHomeData } from '~/lib/home-data.server'
 import { parseThemeFromCookie, tileIdFromTheme } from '~/lib/theme-preference'
 
@@ -63,8 +65,36 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
       : null,
     // Eventos EM BREVE em que a pessoa já fez pré check-in.
     preCheckedInEventIds: await loadPreCheckedInEventIds(context),
+    // Quem está jogando enigmas agora (memória do servidor, sem banco).
+    enigmaActivity: listEnigmaActivity(),
     ...home,
   }
+}
+
+/** De quanto em quanto tempo a home atualiza quem está jogando enigmas. */
+const ENIGMA_ACTIVITY_REFRESH_MS = 60_000
+
+/**
+ * Quem está jogando enigmas, atualizado a cada minuto (só com a aba visível)
+ * e ao voltar para a aba. Usa uma rota leve, sem recarregar a home inteira.
+ */
+function useLiveEnigmaActivity<T>(initial: T): T {
+  const fetcher = useFetcher<{ enigmaActivity: T }>()
+  const { load } = fetcher
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'visible') {
+        load('/acontecendo-agora/enigmas')
+      }
+    }
+    const timer = window.setInterval(refresh, ENIGMA_ACTIVITY_REFRESH_MS)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [load])
+  return fetcher.data?.enigmaActivity ?? initial
 }
 
 /** Fechou o pop-up da home: não mostrar mais para este perfil. */
@@ -105,6 +135,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
   }, [])
 
   useHomeReveal()
+  const enigmaActivity = useLiveEnigmaActivity(loaderData.enigmaActivity)
 
   return (
     <>
@@ -180,6 +211,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
             <HappeningNowCard
               openRooms={loaderData.openRooms}
               liveTournaments={loaderData.liveTournaments}
+              enigmaActivity={enigmaActivity}
             />
           </Reveal>
 

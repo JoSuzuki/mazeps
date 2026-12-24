@@ -1,7 +1,14 @@
 import { Form, Link } from 'react-router'
-import { ArrowRightIcon, DiceIcon, TrophyIcon, UsersIcon } from './home-icons'
+import {
+  ArrowRightIcon,
+  DiceIcon,
+  PuzzleIcon,
+  TrophyIcon,
+  UsersIcon,
+} from './home-icons'
 import { HOME_CARD_CLASS, HOME_GHOST_BUTTON_CLASS } from './home-section'
 import SupporterNameDisplay from '~/components/supporter-name-display/supporter-name-display.component'
+import type { HomeEnigmaActivity } from '~/lib/enigma-activity.server'
 import type { HomeLiveTournament, HomeOpenRoom } from '~/lib/home-data.server'
 
 function LiveDot() {
@@ -15,17 +22,25 @@ function LiveDot() {
 
 /**
  * Card retangular "Acontecendo agora": salas abertas esperando jogador
- * (botão entra direto na sala) e torneios com rodada em andamento.
+ * (botão entra direto na sala), torneios com rodada em andamento e quem
+ * está jogando enigmas (apelido + número da fase).
  */
+
+/** Quantos jogadores aparecem por enigma antes do "e mais N". */
+const MAX_ENIGMA_PLAYERS = 6
 export default function HappeningNowCard({
   openRooms,
   liveTournaments,
+  enigmaActivity = [],
 }: {
   openRooms: HomeOpenRoom[]
   liveTournaments: HomeLiveTournament[]
+  enigmaActivity?: HomeEnigmaActivity[]
 }) {
   const nothingHappening =
-    openRooms.length === 0 && liveTournaments.length === 0
+    openRooms.length === 0 &&
+    liveTournaments.length === 0 &&
+    enigmaActivity.length === 0
 
   return (
     <div className={`${HOME_CARD_CLASS} p-5 sm:p-6`}>
@@ -120,6 +135,51 @@ export default function HappeningNowCard({
               </Link>
             </li>
           ))}
+          {enigmaActivity.map((enigma) => {
+            const shown = enigma.players.slice(0, MAX_ENIGMA_PLAYERS)
+            const hidden = enigma.players.length - shown.length
+            return (
+              <li key={`enigma-${enigma.slug}`} className="min-w-0">
+                <Link
+                  to={`/enigmas/${enigma.slug}`}
+                  className="border-on-background/15 bg-background hover:border-on-background/40 flex items-start gap-3 rounded-2xl border p-3 pl-4 transition-colors"
+                >
+                  <span className="bg-accent text-on-accent flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+                    <PuzzleIcon className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">
+                      {enigma.name}
+                    </p>
+                    <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
+                      {shown.map((player) => (
+                        <li
+                          key={player.nickname}
+                          className="text-on-background/65 flex min-w-0 items-center gap-1"
+                        >
+                          <SupporterNameDisplay
+                            name={`@${player.nickname}`}
+                            isSupporter={player.isSupporter}
+                            className="min-w-0 truncate"
+                            nameClassName="truncate"
+                          />
+                          <span className="text-on-background shrink-0 font-semibold whitespace-nowrap">
+                            · fase {player.phaseOrder}
+                          </span>
+                        </li>
+                      ))}
+                      {hidden > 0 && (
+                        <li className="text-on-background/50">
+                          e mais {hidden}
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+                  <ArrowRightIcon className="mt-3 h-4 w-4 shrink-0" />
+                </Link>
+              </li>
+            )
+          })}
         </ul>
       )}
     </div>

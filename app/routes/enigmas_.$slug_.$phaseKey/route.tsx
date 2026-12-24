@@ -1,6 +1,10 @@
 import { data, redirect } from 'react-router'
 import type { Route } from './+types/route'
 import EnigmaPhasePlay from '~/components/enigma-phase-play/enigma-phase-play.component'
+import {
+  clearEnigmaActivity,
+  recordEnigmaActivity,
+} from '~/lib/enigma-activity.server'
 import { allowEnigmaAnswerAttempt } from '~/lib/enigma-answer-rate-limit.server'
 import {
   enigmaRequiresEntrancePassword,
@@ -64,6 +68,7 @@ export async function loader({ context, params, request }: Route.LoaderArgs) {
       context.currentUser?.role,
     )
     if (!ok) return redirect(`/enigmas/${slug}`)
+    clearEnigmaActivity(context.currentUser, slug)
     return {
       enigma: toPublicEnigmaPlay(enigma, 'parabensOnly'),
       phase: null,
@@ -90,6 +95,7 @@ export async function loader({ context, params, request }: Route.LoaderArgs) {
       'interlude',
     )
     if (!ok) return redirect(`/enigmas/${slug}`)
+    clearEnigmaActivity(context.currentUser, slug)
     return {
       enigma: toPublicEnigmaPlay(enigma, 'interludeOnly'),
       phase: null,
@@ -116,6 +122,8 @@ export async function loader({ context, params, request }: Route.LoaderArgs) {
 
   const phaseFull = await loadEnigmaPhasePlayPayload(context.prisma, resolvedId)
   if (!phaseFull) throw new Response('Not Found', { status: 404 })
+
+  recordEnigmaActivity(context.currentUser, enigma, phaseFull.order)
 
   return {
     enigma: toPublicEnigmaPlay(enigma, 'none'),
@@ -192,6 +200,9 @@ export async function action({ request, context, params }: Route.ActionArgs) {
 
   const phaseFull = await loadEnigmaPhasePlayPayload(context.prisma, resolvedId)
   if (!phaseFull) throw new Response('Not Found', { status: 404 })
+
+  // Tentando responder também conta como "jogando agora".
+  recordEnigmaActivity(context.currentUser, enigma, phaseFull.order)
 
   const formData = await request.formData()
   const resolution = resolvePhaseAnswerSubmission({
