@@ -22,6 +22,7 @@ import {
   getPlayablePhasesOrdered,
   hasMorePhasesAfterPlayableWindow,
 } from '~/lib/enigma-public-phases.server'
+import { recordEnigmaActivity } from '~/lib/enigma-activity.server'
 import { Role } from '~/generated/prisma/enums'
 
 export async function loader({ context, params, request }: Route.LoaderArgs) {
@@ -56,6 +57,8 @@ export async function loader({ context, params, request }: Route.LoaderArgs) {
 
   const phaseFull = await loadEnigmaPhasePlayPayload(context.prisma, first.id)
   if (!phaseFull) throw new Response('Not Found', { status: 404 })
+
+  recordEnigmaActivity(context.currentUser, enigma, phaseFull.order)
 
   return {
     enigma: toPublicEnigmaPlay(enigma, 'none'),
@@ -108,6 +111,9 @@ export async function action({ request, context, params }: Route.ActionArgs) {
 
   const phaseFull = await loadEnigmaPhasePlayPayload(context.prisma, first.id)
   if (!phaseFull) throw new Response('Not Found', { status: 404 })
+
+  // Tentando responder também conta como "jogando agora".
+  recordEnigmaActivity(context.currentUser, enigma, phaseFull.order)
 
   const formData = await request.formData()
   const resolution = resolvePhaseAnswerSubmission({
