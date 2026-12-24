@@ -5,6 +5,10 @@ import { renderToPipeableStream } from 'react-dom/server'
 import { ServerRouter } from 'react-router'
 import type { AppLoadContext, EntryContext } from 'react-router'
 import { NonceContext } from './services/nonce'
+import {
+  sourceCommentFromLoaderData,
+  toHtmlComment,
+} from '~/lib/enigma-source-comment'
 
 const ABORT_DELAY = 5_000
 
@@ -54,7 +58,7 @@ function handleBotRequest(
           const body = new PassThrough()
           const stream = createReadableStreamFromReadable(body)
 
-          responseHeaders.set('Content-Type', 'text/html')
+          responseHeaders.set('Content-Type', 'text/html; charset=utf-8')
 
           resolve(
             new Response(stream, {
@@ -63,6 +67,7 @@ function handleBotRequest(
             }),
           )
 
+          writeSourceComment(body, entryContext)
           pipe(body)
         },
         onShellError(error: unknown) {
@@ -103,7 +108,7 @@ function handleBrowserRequest(
           const body = new PassThrough()
           const stream = createReadableStreamFromReadable(body)
 
-          responseHeaders.set('Content-Type', 'text/html')
+          responseHeaders.set('Content-Type', 'text/html; charset=utf-8')
 
           resolve(
             new Response(stream, {
@@ -112,6 +117,7 @@ function handleBrowserRequest(
             }),
           )
 
+          writeSourceComment(body, entryContext)
           pipe(body)
         },
         onShellError(error: unknown) {
@@ -128,4 +134,16 @@ function handleBrowserRequest(
 
     setTimeout(abort, ABORT_DELAY)
   })
+}
+
+/**
+ * Dica no código-fonte de uma fase de enigma: vai na primeira linha do HTML
+ * (antes do <!DOCTYPE>, onde comentários são permitidos), para aparecer logo
+ * no topo do Ctrl+U.
+ */
+function writeSourceComment(body: PassThrough, entryContext: EntryContext) {
+  const comment = sourceCommentFromLoaderData(
+    entryContext.staticHandlerContext.loaderData,
+  )
+  if (comment) body.write(toHtmlComment(comment))
 }
