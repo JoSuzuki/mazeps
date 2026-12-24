@@ -324,6 +324,8 @@ model EnigmaPhase {
   tipPhrase String?
   /// Na jogada: cor igual ao fundo (visível ao selecionar / realçar)
   hiddenHint String?
+  /// Dica no código-fonte: vira um comentário <!-- ... --> no HTML da fase
+  sourceComment String?
   /// Blocos de mídia adicionais (mesmo modelo do campo principal: tipo + URL/arquivo + metadados de imagem)
   extraMediaBlocks Json @default("[]")
   /// Dicas principais extras (além de `phrase`)

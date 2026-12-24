@@ -12,6 +12,7 @@ export function toPublicEnigmaPhase<
   T extends {
     answer: string
     hiddenHint?: string | null
+    sourceComment?: string | null
     extraMediaBlocks?: unknown
     extraPhrases?: unknown
     extraTipPhrases?: unknown
@@ -25,6 +26,7 @@ export function toPublicEnigmaPhase<
   const {
     answer: _answer,
     hiddenHint,
+    sourceComment,
     extraMediaBlocks,
     extraPhrases,
     extraTipPhrases,
@@ -36,12 +38,14 @@ export function toPublicEnigmaPhase<
     ...rest
   } = phase
   const hint = hiddenHint?.trim()
+  const comment = sourceComment?.trim()
   const mediaExtras = parseExtraMediaBlocksJson(extraMediaBlocks).filter(
     (b) => b.mediaType === 'NONE' || Boolean(b.mediaUrl),
   )
   return {
     ...rest,
     hiddenHint: hint ? hint : null,
+    sourceComment: comment ? comment : null,
     extraMediaBlocks: mediaExtras,
     extraPhrases: trimNonEmptyStrings(parseStringArrayJson(extraPhrases)),
     extraTipPhrases: trimNonEmptyStrings(parseStringArrayJson(extraTipPhrases)),

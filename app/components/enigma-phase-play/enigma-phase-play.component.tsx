@@ -3,6 +3,7 @@ import { Link, useFetcher } from 'react-router'
 import EnigmaJourneyInterlude from '~/components/enigma-journey-interlude/enigma-journey-interlude.component'
 import ParabensCelebration from '~/components/parabens-celebration/parabens-celebration.component'
 import type { ExtraMediaBlock } from '~/lib/enigma-phase-extras'
+import { toHtmlComment } from '~/lib/enigma-source-comment'
 import { MediaType } from '~/generated/prisma/enums'
 
 export type EnigmaPhasePlayLoaderData = {
@@ -16,6 +17,7 @@ export type EnigmaPhasePlayLoaderData = {
     title: string
     phrase: string
     hiddenHint: string | null
+    sourceComment?: string | null
     mediaType: MediaType
     mediaUrl: string | null
     imageAlt: string | null
@@ -170,6 +172,15 @@ export default function EnigmaPhasePlay({
 
   return (
     <div className="flex w-full flex-col items-center gap-4 px-6 py-2 pb-8">
+      {phase!.sourceComment ? (
+        // Dica no código-fonte: só um comentário HTML, nada na tela.
+        <div
+          hidden
+          dangerouslySetInnerHTML={{
+            __html: toHtmlComment(phase!.sourceComment),
+          }}
+        />
+      ) : null}
       <dialog
         ref={whiteScreenDialogRef}
         className="border-primary/35 bg-background text-primary backdrop:bg-background/80 fixed top-1/2 left-1/2 z-50 w-[min(100%-2rem,28rem)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 p-6 shadow-2xl"
