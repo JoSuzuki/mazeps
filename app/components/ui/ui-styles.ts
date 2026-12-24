@@ -46,3 +46,10 @@ export const UI_EYEBROW =
 /** Campo de formulário. */
 export const UI_INPUT =
   'w-full rounded-xl border border-foreground/25 bg-surface px-3 py-2 text-foreground placeholder:text-foreground/40 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30'
+
+/**
+ * Campo de envio de arquivo. O reset do Tailwind tira a borda e o fundo do
+ * botão "Escolher arquivo"; aqui ele volta a parecer um botão.
+ */
+export const UI_FILE_INPUT =
+  'block w-full text-sm text-foreground/70 file:mr-3 file:cursor-pointer file:rounded-full file:border-2 file:border-primary/50 file:bg-primary/15 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-foreground file:transition-colors hover:file:border-primary hover:file:bg-primary/25'
