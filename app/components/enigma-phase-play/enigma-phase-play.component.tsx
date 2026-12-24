@@ -3,6 +3,10 @@ import { Link, useFetcher } from 'react-router'
 import EnigmaJourneyInterlude from '~/components/enigma-journey-interlude/enigma-journey-interlude.component'
 import ParabensCelebration from '~/components/parabens-celebration/parabens-celebration.component'
 import type { ExtraMediaBlock } from '~/lib/enigma-phase-extras'
+import {
+  findSourceCommentNode,
+  sourceCommentData,
+} from '~/lib/enigma-source-comment'
 import { MediaType } from '~/generated/prisma/enums'
 
 export type EnigmaPhasePlayLoaderData = {
@@ -16,6 +20,7 @@ export type EnigmaPhasePlayLoaderData = {
     title: string
     phrase: string
     hiddenHint: string | null
+    sourceComment?: string | null
     mediaType: MediaType
     mediaUrl: string | null
     imageAlt: string | null
@@ -106,6 +111,29 @@ export default function EnigmaPhasePlay({
   const fetcher = useFetcher<EnigmaPhasePlayActionResult>()
   const answerRef = useRef<HTMLInputElement>(null)
   const whiteScreenDialogRef = useRef<HTMLDialogElement>(null)
+  const sourceComment = loaderData.phase?.sourceComment ?? null
+
+  // A dica no código-fonte vem do servidor no topo do HTML. Ao trocar de fase
+  // sem recarregar, mantém o comentário do topo igual ao da fase atual (F12).
+  useEffect(() => {
+    if (!sourceComment) {
+      findSourceCommentNode(document)?.remove()
+      return
+    }
+    const data = sourceCommentData(sourceComment)
+    const node = findSourceCommentNode(document)
+    if (node) {
+      if (node.data !== data) node.data = data
+    } else {
+      document.insertBefore(
+        document.createComment(data),
+        document.doctype ?? document.documentElement,
+      )
+    }
+    return () => {
+      findSourceCommentNode(document)?.remove()
+    }
+  }, [sourceComment])
 
   useEffect(() => {
     const d = fetcher.data

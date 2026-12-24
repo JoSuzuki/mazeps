@@ -1,5 +1,6 @@
 import { data, Form, redirect, useNavigation } from 'react-router'
 import type { Route } from './+types/route'
+import { parseSourceComment } from '~/lib/enigma-source-comment'
 import BackButtonPortal from '~/components/back-button-portal/back-button-portal.component'
 import Center from '~/components/center/center.component'
 import EnigmaPhaseEditorErrorBanner from '~/components/enigma-phase-editor-error-banner/enigma-phase-editor-error-banner.component'
@@ -119,6 +120,7 @@ export async function action({ request, context, params }: Route.ActionArgs) {
   const tipPhrase = (formData.get('tipPhrase') as string) || null
   const hiddenHintRaw = (formData.get('hiddenHint') as string) ?? ''
   const hiddenHint = hiddenHintRaw.trim() === '' ? null : hiddenHintRaw.trim()
+  const sourceComment = parseSourceComment(formData.get('sourceComment'))
 
   const textExtras = parsePhaseTextExtrasFromForm(formData)
   const whiteScreenHints = parseWhiteScreenHintsFromForm(formData)
@@ -161,6 +163,7 @@ export async function action({ request, context, params }: Route.ActionArgs) {
       playPathToken,
       tipPhrase,
       hiddenHint,
+      sourceComment,
       extraMediaBlocks,
       extraPhrases: textExtras.extraPhrases,
       extraTipPhrases: textExtras.extraTipPhrases,

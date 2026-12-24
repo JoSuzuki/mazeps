@@ -43,6 +43,7 @@ const phasePlayPayloadSelect = {
   imageAlt: true,
   tipPhrase: true,
   hiddenHint: true,
+  sourceComment: true,
   extraMediaBlocks: true,
   extraPhrases: true,
   extraTipPhrases: true,

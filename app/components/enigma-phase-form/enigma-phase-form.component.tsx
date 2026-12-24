@@ -13,6 +13,7 @@ import Spacer from '~/components/spacer/spacer.component'
 import TextInput from '~/components/text-input/text-input.component'
 import ThemedCheckbox from '~/components/themed-checkbox/themed-checkbox.component'
 import type { ExtraMediaBlock } from '~/lib/enigma-phase-extras'
+import { SOURCE_COMMENT_MAX } from '~/lib/enigma-source-comment'
 import {
   parseExtraMediaBlocksJson,
   parseStringArrayJson,
@@ -38,6 +39,7 @@ interface EnigmaPhaseFormProps {
     answer?: string
     tipPhrase?: string | null
     hiddenHint?: string | null
+    sourceComment?: string | null
     extraMediaBlocks?: unknown
     extraPhrases?: unknown
     extraTipPhrases?: unknown
@@ -409,6 +411,24 @@ export default function EnigmaPhaseForm({
         className="w-full rounded-md border-1 p-1"
         rows={2}
         defaultValue={defaultValues?.hiddenHint ?? ''}
+        placeholder="Só nesta fase"
+      />
+      <Spacer size="sm" />
+
+      <label className="block" htmlFor="sourceComment">
+        Dica no código-fonte (opcional)
+      </label>
+      <p className="text-foreground/50 mb-1 text-xs">
+        Não aparece na tela: fica como comentário no HTML da fase, visível em
+        &quot;Exibir código-fonte&quot; (Ctrl+U) ou no F12.
+      </p>
+      <textarea
+        id="sourceComment"
+        name="sourceComment"
+        className="w-full rounded-md border-1 p-1 font-mono text-sm"
+        rows={2}
+        maxLength={SOURCE_COMMENT_MAX}
+        defaultValue={defaultValues?.sourceComment ?? ''}
         placeholder="Só nesta fase"
       />
       <Spacer size="md" />
