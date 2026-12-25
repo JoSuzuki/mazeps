@@ -14,7 +14,8 @@
  *           "video": "trecho.mp4 ou link do YouTube", (opcional)
  *           "audio": "trilha.mp3",              (opcional)
  *           "resposta": "Steven Spielberg" ou ["Spielberg", "Steven Spielberg"],
- *           "parcial": ["Spielberg"]            (opcional: vale 1 ponto)
+ *           "parcial": ["Spielberg"]            (opcional: vale 1 ponto; com
+ *                                                a lista, só ela vale 1 ponto)
  *         }
  *       ]
  *     }

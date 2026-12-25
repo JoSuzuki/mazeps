@@ -3,7 +3,8 @@
  * - Certa (2 pontos): igual a uma resposta aceita, tolerando acentos,
  *   maiúsculas, pontuação, artigos e pequenos erros de digitação.
  * - Incompleta (1 ponto): igual a uma resposta parcial cadastrada (ex.: só o
- *   sobrenome) ou com parte das palavras da resposta certa e nada errado.
+ *   sobrenome). Se a pergunta não tem parciais cadastradas, vale parte das
+ *   palavras da resposta certa, sem nada errado.
  * - Errada ou em branco: 0.
  */
 
@@ -127,9 +128,14 @@ export function gradeAnswer(
   if (question.answers.some((answer) => sameAnswer(text, answer))) {
     return 'correct'
   }
-  if ((question.partials ?? []).some((answer) => sameAnswer(text, answer))) {
-    return 'partial'
+  const partials = question.partials ?? []
+  if (partials.length > 0) {
+    // Com respostas parciais cadastradas, só elas valem 1 ponto.
+    return partials.some((answer) => sameAnswer(text, answer))
+      ? 'partial'
+      : 'wrong'
   }
+  // Sem lista: parte das palavras da resposta certa vale 1 ponto.
   if (question.answers.some((answer) => isPartOf(text, answer))) {
     return 'partial'
   }
