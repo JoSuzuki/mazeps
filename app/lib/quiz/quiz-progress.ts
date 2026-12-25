@@ -1,48 +1,43 @@
 /*
- * Progresso do quiz guardado no navegador (sessionStorage): as respostas de
- * cada categoria e quantas categorias já foram confirmadas. Some ao fechar a
- * aba. O gabarito nunca vem para o navegador; a correção é no servidor.
+ * Rascunho do que a pessoa está digitando na categoria atual (guardado na
+ * aba). As categorias confirmadas ficam no servidor; o gabarito nunca vem
+ * para o navegador.
  */
-import { quizStorageKey } from './quiz-editions'
-import type { QuizAnswer } from './quiz-editions'
+import {  quizStorageKey } from './quiz-editions'
+import type {QuizAnswer} from './quiz-editions';
 
-export type QuizProgress = {
-  /** answers[categoria][pergunta] */
-  answers: QuizAnswer[][]
-  /** Quantas categorias já foram confirmadas (não dá para voltar nelas). */
-  done: number
+function draftKey(edition: string, category: number) {
+  return `${quizStorageKey(edition)}-rascunho-${category}`
 }
 
-const EMPTY: QuizProgress = { answers: [], done: 0 }
-
-export function readQuizProgress(edition: string): QuizProgress {
+export function readQuizDraft(edition: string, category: number) {
   try {
-    const raw = window.sessionStorage.getItem(quizStorageKey(edition))
-    if (!raw) return EMPTY
-    const parsed = JSON.parse(raw) as Partial<QuizProgress>
-    return {
-      answers: Array.isArray(parsed.answers) ? parsed.answers : [],
-      done: typeof parsed.done === 'number' ? parsed.done : 0,
-    }
+    const raw = window.sessionStorage.getItem(draftKey(edition, category))
+    const parsed: unknown = raw ? JSON.parse(raw) : null
+    return Array.isArray(parsed) ? (parsed as QuizAnswer[]) : null
   } catch {
-    return EMPTY
+    return null
   }
 }
 
-export function writeQuizProgress(edition: string, progress: QuizProgress) {
+export function writeQuizDraft(
+  edition: string,
+  category: number,
+  answers: QuizAnswer[],
+) {
   try {
     window.sessionStorage.setItem(
-      quizStorageKey(edition),
-      JSON.stringify(progress),
+      draftKey(edition, category),
+      JSON.stringify(answers),
     )
   } catch {
-    // Sem armazenamento (aba anônima restrita): segue só na memória.
+    // Sem armazenamento: segue só na memória.
   }
 }
 
-export function clearQuizProgress(edition: string) {
+export function clearQuizDraft(edition: string, category: number) {
   try {
-    window.sessionStorage.removeItem(quizStorageKey(edition))
+    window.sessionStorage.removeItem(draftKey(edition, category))
   } catch {
     // ignora
   }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Form, redirect, useNavigate } from 'react-router'
-import type { Route } from './+types/route'
+import { data, redirect, useNavigation, useSubmit } from 'react-router'
+import type {Route} from './+types/route';
 import QuizMediaView from '~/components/quiz/quiz-media'
 import {
   UI_BUTTON_GHOST,
@@ -10,10 +10,20 @@ import {
   UI_INPUT,
 } from '~/components/ui/ui-styles'
 import { loginUrl } from '~/lib/login-redirect'
+import {
+  finishAttempt,
+  loadAttempt,
+  saveCategoryAnswers,
+} from '~/lib/quiz/quiz-attempt.server'
 import { publicCategory } from '~/lib/quiz/quiz-content.server'
-import { findQuizEdition } from '~/lib/quiz/quiz-editions'
-import type { QuizAnswer } from '~/lib/quiz/quiz-editions'
-import { readQuizProgress, writeQuizProgress } from '~/lib/quiz/quiz-progress'
+import { findQuizEdition  } from '~/lib/quiz/quiz-editions'
+import type {QuizAnswer} from '~/lib/quiz/quiz-editions';
+import {
+  clearQuizDraft,
+  readQuizDraft,
+  writeQuizDraft,
+} from '~/lib/quiz/quiz-progress'
+import { gradeQuiz } from '~/lib/quiz/quiz-result.server'
 import { isQuizReady, loadQuiz } from '~/lib/quiz/quiz-store.server'
 
 export function meta({ data }: Route.MetaArgs) {
@@ -27,51 +37,111 @@ export function meta({ data }: Route.MetaArgs) {
   ]
 }
 
-/** Uma categoria por página, sem o gabarito. */
-export async function loader({ params, context }: Route.LoaderArgs) {
+/** Confere edição, login e a partida; devolve para onde ir se não for aqui. */
+async function loadContext({
+  params,
+  context,
+}: Pick<Route.LoaderArgs, 'params' | 'context'>) {
   const edition = findQuizEdition(params.edicao)
-  if (!edition?.open) return redirect('/quiz')
-  if (!context.currentUser)
-    return redirect(loginUrl(`/quiz/${edition.edition}`))
-  const quiz = await loadQuiz(context.prisma, edition.edition)
-  if (!quiz || !isQuizReady(quiz)) return redirect('/quiz')
-  const number = Number(params.categoria)
-  const total = quiz.content.categories.length
-  if (!Number.isInteger(number) || number < 1 || number > total) {
-    return redirect(`/quiz/${edition.edition}`)
+  if (!edition?.open) return { go: '/quiz' as const }
+  if (!context.currentUser) {
+    return { go: loginUrl(`/quiz/${edition.edition}`) }
   }
+  const quiz = await loadQuiz(context.prisma, edition.edition)
+  if (!quiz || !isQuizReady(quiz)) return { go: '/quiz' }
+  const attempt = await loadAttempt(
+    context.prisma,
+    edition.edition,
+    context.currentUser.id,
+  )
+  const base = `/quiz/${edition.edition}`
+  if (!attempt) return { go: base }
+  if (attempt.finishedAt) return { go: `${base}/resultado` }
+  const number = Number(params.categoria)
+  // Só a categoria da vez: não dá para pular nem voltar.
+  if (number !== attempt.done + 1) return { go: `${base}/${attempt.done + 1}` }
+  return { edition, quiz, attempt, number, userId: context.currentUser.id }
+}
+
+/** Uma categoria por página, sem o gabarito. */
+export async function loader(args: Route.LoaderArgs) {
+  const ctx = await loadContext(args)
+  if ('go' in ctx) return redirect(ctx.go)
+  const { edition, quiz, number } = ctx
   const category = publicCategory(quiz.content, quiz.media, number - 1)
   if (!category) return redirect(`/quiz/${edition.edition}`)
-  return { edition: edition.edition, title: edition.title, total, category }
+  return {
+    edition: edition.edition,
+    title: edition.title,
+    total: quiz.content.categories.length,
+    category,
+  }
+}
+
+/** Confirma a categoria; na última, corrige tudo e guarda a nota. */
+export async function action(args: Route.ActionArgs) {
+  const ctx = await loadContext(args)
+  if ('go' in ctx) return redirect(ctx.go)
+  const { edition, quiz, number, userId } = ctx
+  const category = quiz.content.categories[number - 1]
+  const formData = await args.request.formData()
+  let raw: unknown
+  try {
+    raw = JSON.parse(String(formData.get('answers') ?? '[]'))
+  } catch {
+    throw data('Respostas inválidas', { status: 400 })
+  }
+  const list = Array.isArray(raw) ? raw : []
+  const answers: QuizAnswer[] = category.questions.map((question, q) => {
+    const value: unknown = list[q]
+    if (question.fields?.length) {
+      const parts = Array.isArray(value) ? value : []
+      return question.fields.map((_, f) =>
+        typeof parts[f] === 'string' ? parts[f].slice(0, 300) : '',
+      )
+    }
+    return typeof value === 'string' ? value.slice(0, 300) : ''
+  })
+
+  const saved = await saveCategoryAnswers(
+    args.context.prisma,
+    edition.edition,
+    userId,
+    number - 1,
+    answers,
+  )
+  const base = `/quiz/${edition.edition}`
+  if (!saved) return redirect(base)
+  if (saved.done < quiz.content.categories.length) {
+    return redirect(`${base}/${saved.done + 1}`)
+  }
+  const result = gradeQuiz(quiz.content, saved.answers)
+  await finishAttempt(
+    args.context.prisma,
+    edition.edition,
+    userId,
+    result,
+    saved.startedAt,
+  )
+  return redirect(`${base}/resultado`)
 }
 
 export default function Route({ loaderData }: Route.ComponentProps) {
   const { edition, title, total, category } = loaderData
-  const navigate = useNavigate()
+  const submit = useSubmit()
+  const navigation = useNavigation()
+  const sending = navigation.state !== 'idle'
   const isLast = category.number === total
-  const count = category.questions.length
   const emptyAnswers = (): QuizAnswer[] =>
     category.questions.map((question) =>
       question.fields ? question.fields.map(() => '') : '',
     )
   const [answers, setAnswers] = useState<QuizAnswer[]>(emptyAnswers)
-  const [ready, setReady] = useState(false)
-  const [allAnswers, setAllAnswers] = useState<QuizAnswer[][]>([])
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const finishFormRef = useRef<HTMLFormElement>(null)
 
-  // Não deixa pular categorias nem voltar nas já confirmadas.
+  // Recupera o rascunho desta categoria (se a página foi recarregada).
   useEffect(() => {
-    const progress = readQuizProgress(edition)
-    const current = progress.done + 1
-    if (category.number !== current) {
-      void navigate(
-        current > total ? `/quiz/${edition}` : `/quiz/${edition}/${current}`,
-        { replace: true },
-      )
-      return
-    }
-    const saved = progress.answers[category.number - 1] ?? []
+    const saved = readQuizDraft(edition, category.number) ?? []
     setAnswers(
       category.questions.map((question, i) => {
         const value = saved[i]
@@ -82,12 +152,10 @@ export default function Route({ loaderData }: Route.ComponentProps) {
         return typeof value === 'string' ? value : ''
       }),
     )
-    setReady(true)
     window.scrollTo({ top: 0 })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [edition, category.number, count, total, navigate])
+  }, [edition, category.number])
 
-  // Rascunho: guarda enquanto digita (recarregar a página não perde nada).
   const update = (index: number, value: string, field?: number) => {
     setAnswers((current) => {
       const next = [...current]
@@ -98,10 +166,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
         parts[field] = value
         next[index] = parts
       }
-      const progress = readQuizProgress(edition)
-      const all = [...progress.answers]
-      all[category.number - 1] = next
-      writeQuizProgress(edition, { ...progress, answers: all })
+      writeQuizDraft(edition, category.number, next)
       return next
     })
   }
@@ -113,18 +178,9 @@ export default function Route({ loaderData }: Route.ComponentProps) {
   const blanks = answers.filter(isBlank).length
 
   const confirm = () => {
-    const progress = readQuizProgress(edition)
-    const all = [...progress.answers]
-    all[category.number - 1] = answers
-    writeQuizProgress(edition, { answers: all, done: category.number })
     dialogRef.current?.close()
-    if (isLast) {
-      setAllAnswers(all)
-      // Envia tudo para o servidor corrigir.
-      requestAnimationFrame(() => finishFormRef.current?.requestSubmit())
-    } else {
-      void navigate(`/quiz/${edition}/${category.number + 1}`)
-    }
+    clearQuizDraft(edition, category.number)
+    void submit({ answers: JSON.stringify(answers) }, { method: 'post' })
   }
 
   return (
@@ -163,7 +219,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
           event.preventDefault()
           dialogRef.current?.showModal()
         }}
-        className={`space-y-4 ${ready ? '' : 'pointer-events-none opacity-50'}`}
+        className={`space-y-4 ${sending ? 'pointer-events-none opacity-50' : ''}`}
       >
         {category.questions.map((question, index) => (
           <section
@@ -185,9 +241,8 @@ export default function Route({ loaderData }: Route.ComponentProps) {
               <div className="grid gap-3 sm:grid-cols-2">
                 {question.fields.map((field, f) => {
                   const id = `resposta-${index}-${f}`
-                  const value = Array.isArray(answers[index])
-                    ? ((answers[index] as string[])[f] ?? '')
-                    : ''
+                  const current = answers[index]
+                  const value = Array.isArray(current) ? (current[f] ?? '') : ''
                   return (
                     <div key={f}>
                       <label
@@ -253,8 +308,16 @@ export default function Route({ loaderData }: Route.ComponentProps) {
         ))}
 
         <div className="flex justify-end pt-2">
-          <button type="submit" className={UI_BUTTON_PRIMARY}>
-            {isLast ? 'Finalizar e ver pontuação' : 'Próximo →'}
+          <button
+            type="submit"
+            disabled={sending}
+            className={UI_BUTTON_PRIMARY}
+          >
+            {sending
+              ? 'Enviando…'
+              : isLast
+                ? 'Finalizar e ver pontuação'
+                : 'Próximo →'}
           </button>
         </div>
       </form>
@@ -285,21 +348,6 @@ export default function Route({ loaderData }: Route.ComponentProps) {
           </button>
         </div>
       </dialog>
-
-      {isLast && (
-        <Form
-          ref={finishFormRef}
-          method="post"
-          action={`/quiz/${edition}/resultado`}
-          className="hidden"
-        >
-          <input
-            type="hidden"
-            name="answers"
-            value={JSON.stringify(allAnswers)}
-          />
-        </Form>
-      )}
     </div>
   )
 }
