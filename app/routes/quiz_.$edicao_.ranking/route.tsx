@@ -45,9 +45,6 @@ export default function Route({ loaderData }: Route.ComponentProps) {
       <header className="mb-6 text-center">
         <p className={UI_EYEBROW}>{title}</p>
         <h1 className={UI_PAGE_TITLE}>Ranking</h1>
-        <p className="text-foreground/60 mt-2 text-sm">
-          Maior pontuação primeiro. No empate, quem terminou mais rápido.
-        </p>
       </header>
 
       {rows.length === 0 ? (

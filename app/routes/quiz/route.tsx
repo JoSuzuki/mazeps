@@ -77,8 +77,13 @@ export default function Route({ loaderData }: Route.ComponentProps) {
             maiúsculas e pequenos erros de digitação não contam contra você.
           </li>
           <li>
-            🏁 No final você vê a sua pontuação (as respostas certas não são
-            mostradas). É preciso entrar na sua conta para jogar.
+            🏁 No final você vê a sua pontuação e a sua posição no ranking (as
+            respostas certas não são mostradas).
+          </li>
+          <li className="sm:col-span-2">
+            🔒 <strong>Só é permitido um envio por perfil.</strong> É preciso
+            entrar na sua conta para jogar, e depois de finalizar não dá para
+            jogar de novo.
           </li>
         </ul>
       </section>
