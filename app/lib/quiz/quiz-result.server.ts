@@ -21,13 +21,15 @@ export function gradeQuiz(content: QuizContent, answers: unknown): QuizResult {
   const categories = content.categories.map((category, c) => {
     const row = Array.isArray(given[c]) ? (given[c] as unknown[]) : []
     let categoryScore = 0
+    const exact = Boolean(category.exactSpelling)
     const verdicts = category.questions.map((question, q) => {
       const raw = row[q]
       const verdict = question.fields?.length
-        ? gradeFields(question.fields, raw)
+        ? gradeFields(question.fields, raw, exact)
         : gradeAnswer(
             typeof raw === 'string' ? raw.slice(0, 500) : '',
             question,
+            { exact },
           )
       categoryScore += pointsFor(verdict)
       if (verdict === 'correct') correct++
@@ -52,7 +54,11 @@ export function gradeQuiz(content: QuizContent, answers: unknown): QuizResult {
  * Pergunta com vários campos: todos certos = certa (2 pontos); pelo menos um
  * certo ou incompleto = incompleta (1 ponto).
  */
-function gradeFields(fields: QuizField[], raw: unknown): Verdict {
+function gradeFields(
+  fields: QuizField[],
+  raw: unknown,
+  exact: boolean,
+): Verdict {
   const given = Array.isArray(raw) ? raw : []
   const verdicts = fields.map((field, f) => {
     const value = typeof given[f] === 'string' ? given[f].slice(0, 300) : ''
@@ -63,7 +69,7 @@ function gradeFields(fields: QuizField[], raw: unknown): Verdict {
         ? 'correct'
         : 'wrong'
     }
-    return gradeAnswer(value, field)
+    return gradeAnswer(value, field, { exact })
   })
   if (verdicts.every((verdict) => verdict === 'correct')) return 'correct'
   if (verdicts.every((verdict) => verdict === 'blank')) return 'blank'

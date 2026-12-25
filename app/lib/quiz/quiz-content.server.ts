@@ -22,6 +22,9 @@
  *   ]
  * }
  *
+ * "grafiaExata": true na categoria exige a grafia 100% correta (acentos
+ * inclusive; só maiúsculas e pontuação no fim não contam).
+ *
  * Pergunta com mais de uma resposta (ex.: país e década): em vez de
  * "resposta", use "campos". Acertar todos vale 2 pontos; só parte, 1 ponto.
  * Um campo com "opcoes" vira uma lista para escolher.
@@ -59,6 +62,8 @@ export type QuizQuestion = {
 export type QuizCategory = {
   name: string
   description: string | null
+  /** "grafiaExata": sem tolerância a erros de digitação nem acentos. */
+  exactSpelling?: boolean
   image: string | null
   video: string | null
   audio: string | null
@@ -176,6 +181,7 @@ export function parseQuizContent(
     return {
       name: name ?? label,
       description: text(category.descricao),
+      exactSpelling: category.grafiaExata === true,
       image: text(category.imagem, 500),
       video: text(category.video, 500),
       audio: text(category.audio, 500),
@@ -306,6 +312,7 @@ export function quizToFile(content: QuizContent) {
     categorias: content.categories.map((category) => ({
       nome: category.name,
       ...(category.description ? { descricao: category.description } : {}),
+      ...(category.exactSpelling ? { grafiaExata: true } : {}),
       ...media(category),
       perguntas: category.questions.map((question) => ({
         ...(question.text ? { pergunta: question.text } : {}),

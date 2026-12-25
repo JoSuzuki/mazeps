@@ -153,12 +153,37 @@ export type GradableQuestion = {
   partials?: string[]
 }
 
+/**
+ * Grafia exata: só ignora maiúsculas, espaços a mais e pontuação no fim.
+ * Acentos e letras precisam estar iguais.
+ */
+function exactText(text: string) {
+  return text
+    .normalize('NFC')
+    .trim()
+    .replace(/^["'“”‘’]+|["'“”‘’.!?;:,]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .toLocaleLowerCase('pt-BR')
+}
+
 export function gradeAnswer(
   given: string | null | undefined,
   question: GradableQuestion,
+  options: { exact?: boolean } = {},
 ): Verdict {
   const text = (given ?? '').trim()
   if (!normalizeAnswer(text)) return 'blank'
+  if (options.exact) {
+    const typed = exactText(text)
+    if (question.answers.some((answer) => exactText(answer) === typed)) {
+      return 'correct'
+    }
+    return (question.partials ?? []).some(
+      (answer) => exactText(answer) === typed,
+    )
+      ? 'partial'
+      : 'wrong'
+  }
   if (question.answers.some((answer) => sameAnswer(text, answer))) {
     return 'correct'
   }
