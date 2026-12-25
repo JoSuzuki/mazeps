@@ -1,5 +1,5 @@
 import { data, Form, Link, redirect, useNavigation } from 'react-router'
-import type {Route} from './+types/route';
+import type { Route } from './+types/route'
 import BackButtonPortal from '~/components/back-button-portal/back-button-portal.component'
 import {
   UI_BUTTON_GHOST,
@@ -114,7 +114,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
             </p>
           )}
           <p className="text-foreground/70 text-sm">
-            Cada perfil joga uma vez só.
+            Só é permitido um envio por perfil.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link to={`/quiz/${edition}/ranking`} className={UI_BUTTON_PRIMARY}>
@@ -145,9 +145,9 @@ export default function Route({ loaderData }: Route.ComponentProps) {
               </li>
               <li>Pontuação máxima: {maxScore} pontos.</li>
               <li>
-                <strong>Cada perfil joga uma vez só.</strong> A pontuação entra
-                no ranking; no empate, ganha quem terminou mais rápido (o tempo
-                conta desde o "Começar").
+                <strong>Só é permitido um envio por perfil.</strong> A pontuação
+                entra no ranking; no empate, ganha quem terminou mais rápido (o
+                tempo conta desde o "Começar").
               </li>
             </ul>
           </div>

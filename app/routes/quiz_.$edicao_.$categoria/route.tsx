@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { data, redirect, useNavigation, useSubmit } from 'react-router'
-import type {Route} from './+types/route';
+import type { Route } from './+types/route'
 import QuizMediaView from '~/components/quiz/quiz-media'
 import {
   UI_BUTTON_GHOST,
@@ -16,8 +16,8 @@ import {
   saveCategoryAnswers,
 } from '~/lib/quiz/quiz-attempt.server'
 import { publicCategory } from '~/lib/quiz/quiz-content.server'
-import { findQuizEdition  } from '~/lib/quiz/quiz-editions'
-import type {QuizAnswer} from '~/lib/quiz/quiz-editions';
+import { findQuizEdition } from '~/lib/quiz/quiz-editions'
+import type { QuizAnswer } from '~/lib/quiz/quiz-editions'
 import {
   clearQuizDraft,
   readQuizDraft,
@@ -152,6 +152,8 @@ export default function Route({ loaderData }: Route.ComponentProps) {
         return typeof value === 'string' ? value : ''
       }),
     )
+    // A página rola dentro do <main> do layout (não na janela): volta ao topo.
+    document.querySelector('main')?.scrollTo({ top: 0 })
     window.scrollTo({ top: 0 })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [edition, category.number])
