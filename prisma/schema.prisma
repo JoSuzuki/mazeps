@@ -507,3 +507,17 @@ model BepisVoteSuggestion {
   @@unique([year, position])
   @@index([year])
 }
+
+/// Conteúdo de cada edição do Quiz Night (perguntas + gabarito), enviado pelo
+/// Admin+ em /quiz/admin. Fica no banco (o código do site é público).
+model QuizNight {
+  id        Int      @id @default(autoincrement())
+  /// "1", "2", "3"… (edições fixas em app/lib/quiz/quiz-editions.ts)
+  edition   String   @unique
+  /// Categorias e perguntas com gabarito (formato em quiz-content.server.ts)
+  content   Json
+  /// Arquivos enviados: nome original → endereço em /uploads/quiz/...
+  media     Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
