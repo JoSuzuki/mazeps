@@ -50,11 +50,38 @@ export default function Route({ loaderData }: Route.ComponentProps) {
         <p className={UI_EYEBROW}>Mazeps</p>
         <h1 className={UI_PAGE_TITLE}>Quiz Night</h1>
         <p className="text-foreground/70 mx-auto mt-3 max-w-xl text-sm sm:text-base">
-          Escolha uma edição e teste o que você sabe. São 9 categorias: 2 pontos
-          por resposta certa, 1 por resposta incompleta. Máximo de{' '}
-          {QUIZ_MAX_SCORE} pontos.
+          Jogue as edições do nosso Quiz Night e veja quantos dos{' '}
+          {QUIZ_MAX_SCORE} pontos você consegue.
         </p>
       </header>
+
+      <section className={`${UI_CARD} mb-8 p-5 sm:p-6`}>
+        <h2 className="text-lg font-black">Como funciona</h2>
+        <ul className="text-foreground/80 mt-3 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+          <li>
+            🧠 Cada Quiz Night tem as mesmas perguntas da noite em que
+            aconteceu.
+          </li>
+          <li>
+            📚 São 9 categorias, uma por página: 8 com 10 perguntas e a última
+            com 2.
+          </li>
+          <li>🖼️ As perguntas podem vir em texto, imagem, vídeo ou áudio.</li>
+          <li>
+            ➡️ Responda e clique em <strong>Próximo</strong>. Depois de
+            confirmar, não dá para voltar na categoria.
+          </li>
+          <li>
+            ✅ <strong>2 pontos</strong> por resposta certa e{' '}
+            <strong>1 ponto</strong> por resposta incompleta. Acentos,
+            maiúsculas e pequenos erros de digitação não contam contra você.
+          </li>
+          <li>
+            🏁 No final você vê a sua pontuação (as respostas certas não são
+            mostradas). É preciso entrar na sua conta para jogar.
+          </li>
+        </ul>
+      </section>
 
       <ul className="grid gap-4 sm:grid-cols-3">
         {editions.map((item) => (
