@@ -10,6 +10,7 @@ import {
   UI_FILE_INPUT,
   UI_INPUT,
 } from '~/components/ui/ui-styles'
+import { countFinished, deleteAttempt } from '~/lib/quiz/quiz-attempt.server'
 import {
   mediaKey,
   missingMedia,
@@ -68,6 +69,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       ? JSON.stringify(quizToFile(quiz!.content), null, 2)
       : null,
     accept: QUIZ_MEDIA_ACCEPT,
+    players: await countFinished(context.prisma, edition.edition),
   }
 }
 
@@ -132,6 +134,11 @@ export async function action({ request, context }: Route.ActionArgs) {
     }
   }
 
+  if (intent === 'resetMyAttempt') {
+    await deleteAttempt(context.prisma, edition.edition, context.currentUser.id)
+    return { message: 'Sua partida foi apagada. Pode jogar de novo.' }
+  }
+
   if (intent === 'removeMedia') {
     const quiz = await loadQuiz(context.prisma, edition.edition)
     const media: QuizMediaMap = { ...(quiz?.media ?? {}) }
@@ -172,6 +179,7 @@ export default function Route({
     template,
     current,
     accept,
+    players,
   } = loaderData
   const navigation = useNavigation()
   const busy = navigation.state === 'submitting'
@@ -250,14 +258,37 @@ export default function Route({
                   Arquivos citados e ainda não enviados: {missing.join(', ')}
                 </p>
               )}
-              {edition.open && (
+              <p className="text-foreground/60 text-xs">
+                {players}{' '}
+                {players === 1 ? 'pessoa terminou' : 'pessoas terminaram'}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {edition.open && (
+                  <Link
+                    to={`/quiz/${edition.edition}`}
+                    className={UI_BUTTON_GHOST}
+                  >
+                    Abrir o quiz
+                  </Link>
+                )}
                 <Link
-                  to={`/quiz/${edition.edition}`}
+                  to={`/quiz/${edition.edition}/ranking`}
                   className={UI_BUTTON_GHOST}
                 >
-                  Abrir o quiz
+                  Ranking
                 </Link>
-              )}
+                <Form method="post" action={`/quiz/admin${qs}`}>
+                  <input type="hidden" name="intent" value="resetMyAttempt" />
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className={UI_BUTTON_GHOST}
+                    title="Para testar de novo: apaga só a sua partida"
+                  >
+                    Apagar minha partida
+                  </button>
+                </Form>
+              </div>
             </>
           ) : (
             <p className="text-sm">

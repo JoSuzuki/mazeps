@@ -61,6 +61,7 @@ model User {
   eventPreCheckIns EventPreCheckIn[]
   sentEventAnnouncements EventAnnouncement[]
   notifications Notification[]
+  quizAttempts QuizAttempt[]
 
   @@index([email])
 }
@@ -520,4 +521,30 @@ model QuizNight {
   media     Json     @default("{}")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/// Partida de uma pessoa numa edição do Quiz Night (uma só por perfil).
+/// As respostas confirmadas ficam aqui; a nota sai ao finalizar.
+model QuizAttempt {
+  id             Int       @id @default(autoincrement())
+  edition        String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         Int
+  /// answers[categoria][pergunta] das categorias já confirmadas
+  answers        Json      @default("[]")
+  /// Quantas categorias já foram confirmadas
+  done           Int       @default(0)
+  startedAt      DateTime  @default(now())
+  finishedAt     DateTime?
+  score          Int?
+  maxScore       Int?
+  correct        Int?
+  partial        Int?
+  /// Pontos por categoria, para a tela de resultado
+  categoryScores Json?
+  /// Do "Começar" até finalizar (desempate no ranking)
+  durationMs     Int?
+
+  @@unique([edition, userId])
+  @@index([edition, score])
 }

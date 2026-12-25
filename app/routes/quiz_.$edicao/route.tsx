@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link, redirect, useNavigate } from 'react-router'
-import type { Route } from './+types/route'
+import { data, Form, Link, redirect, useNavigation } from 'react-router'
+import type {Route} from './+types/route';
 import BackButtonPortal from '~/components/back-button-portal/back-button-portal.component'
 import {
   UI_BUTTON_GHOST,
@@ -10,8 +9,12 @@ import {
   UI_PAGE_TITLE,
 } from '~/components/ui/ui-styles'
 import { loginUrl } from '~/lib/login-redirect'
+import {
+  formatDuration,
+  loadAttempt,
+  startAttempt,
+} from '~/lib/quiz/quiz-attempt.server'
 import { findQuizEdition } from '~/lib/quiz/quiz-editions'
-import { clearQuizProgress, readQuizProgress } from '~/lib/quiz/quiz-progress'
 import { isQuizReady, loadQuiz } from '~/lib/quiz/quiz-store.server'
 
 export function meta({ data }: Route.MetaArgs) {
@@ -21,11 +24,17 @@ export function meta({ data }: Route.MetaArgs) {
 export async function loader({ params, context }: Route.LoaderArgs) {
   const edition = findQuizEdition(params.edicao)
   if (!edition?.open) return redirect('/quiz')
-  // Só joga quem está logado (para o ranking que vem depois).
-  if (!context.currentUser)
+  // Só joga quem está logado (uma partida por perfil, para o ranking).
+  if (!context.currentUser) {
     return redirect(loginUrl(`/quiz/${edition.edition}`))
+  }
   const quiz = await loadQuiz(context.prisma, edition.edition)
   if (!quiz || !isQuizReady(quiz)) return redirect('/quiz')
+  const attempt = await loadAttempt(
+    context.prisma,
+    edition.edition,
+    context.currentUser.id,
+  )
   const categories = quiz.content.categories.map((category) => ({
     name: category.name,
     questions: category.questions.length,
@@ -37,23 +46,45 @@ export async function loader({ params, context }: Route.LoaderArgs) {
     year: edition.year,
     categories,
     maxScore,
+    attempt: attempt
+      ? {
+          done: attempt.done,
+          finished: Boolean(attempt.finishedAt),
+          score: attempt.score,
+          maxScore: attempt.maxScore,
+          duration: attempt.durationMs
+            ? formatDuration(attempt.durationMs)
+            : null,
+        }
+      : null,
   }
 }
 
-export default function Route({ loaderData }: Route.ComponentProps) {
-  const { edition, title, year, categories, maxScore } = loaderData
-  const navigate = useNavigate()
-  const [resumeAt, setResumeAt] = useState(0)
-
-  useEffect(() => {
-    const progress = readQuizProgress(edition)
-    setResumeAt(progress.done > 0 ? progress.done + 1 : 0)
-  }, [edition])
-
-  const start = () => {
-    clearQuizProgress(edition)
-    void navigate(`/quiz/${edition}/1`)
+/** "Começar": cria a partida (uma por perfil) e vai para a categoria 1. */
+export async function action({ params, context }: Route.ActionArgs) {
+  const edition = findQuizEdition(params.edicao)
+  if (!edition?.open) throw data('Quiz não encontrado', { status: 404 })
+  if (!context.currentUser) {
+    return redirect(loginUrl(`/quiz/${edition.edition}`))
   }
+  const quiz = await loadQuiz(context.prisma, edition.edition)
+  if (!quiz || !isQuizReady(quiz)) return redirect('/quiz')
+  await startAttempt(context.prisma, edition.edition, context.currentUser.id)
+  const attempt = await loadAttempt(
+    context.prisma,
+    edition.edition,
+    context.currentUser.id,
+  )
+  if (attempt?.finishedAt) {
+    return redirect(`/quiz/${edition.edition}/resultado`)
+  }
+  return redirect(`/quiz/${edition.edition}/${(attempt?.done ?? 0) + 1}`)
+}
+
+export default function Route({ loaderData }: Route.ComponentProps) {
+  const { edition, title, year, categories, maxScore, attempt } = loaderData
+  const navigation = useNavigation()
+  const busy = navigation.state !== 'idle'
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6">
@@ -68,63 +99,92 @@ export default function Route({ loaderData }: Route.ComponentProps) {
         )}
       </header>
 
-      <section className={`${UI_CARD} space-y-5 p-6`}>
-        <div>
-          <h2 className="text-lg font-black">Como funciona</h2>
-          <ul className="text-foreground/80 mt-2 list-disc space-y-1 pl-5 text-sm">
-            <li>
-              São {categories.length} categorias, uma por página. Responda e
-              clique em <strong>Próximo</strong>.
-            </li>
-            <li>Depois de confirmar uma categoria, não dá para voltar nela.</li>
-            <li>
-              No final, as respostas são corrigidas: <strong>2 pontos</strong>{' '}
-              por resposta certa e <strong>1 ponto</strong> por resposta
-              incompleta. Acentos, maiúsculas e pequenos erros de digitação não
-              contam contra você.
-            </li>
-            <li>Pontuação máxima: {maxScore} pontos.</li>
-          </ul>
-        </div>
-
-        <ol className="grid gap-2 text-sm sm:grid-cols-3">
-          {categories.map((category, index) => (
-            <li
-              key={index}
-              className="bg-background/60 border-foreground/10 rounded-xl border px-3 py-2"
-            >
-              <span className="text-foreground/50 font-black">
-                {index + 1}.
-              </span>{' '}
-              <span className="font-semibold">{category.name}</span>
-              <span className="text-foreground/50">
-                {' '}
-                · {category.questions}
-              </span>
-            </li>
-          ))}
-        </ol>
-
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
-          {resumeAt > 0 && resumeAt <= categories.length ? (
-            <>
-              <Link
-                to={`/quiz/${edition}/${resumeAt}`}
-                className={UI_BUTTON_PRIMARY}
-              >
-                Continuar (categoria {resumeAt})
-              </Link>
-              <button type="button" onClick={start} className={UI_BUTTON_GHOST}>
-                Recomeçar do zero
-              </button>
-            </>
-          ) : (
-            <button type="button" onClick={start} className={UI_BUTTON_PRIMARY}>
-              Começar
-            </button>
+      {attempt?.finished ? (
+        <section className={`${UI_CARD} space-y-4 p-6 text-center`}>
+          <p className={UI_EYEBROW}>Você já jogou esta edição</p>
+          <p className="font-brand text-6xl tracking-wide">
+            {attempt.score}
+            <span className="text-foreground/40 text-3xl">
+              /{attempt.maxScore}
+            </span>
+          </p>
+          {attempt.duration && (
+            <p className="text-foreground/60 text-sm">
+              Tempo: {attempt.duration}
+            </p>
           )}
-        </div>
-      </section>
+          <p className="text-foreground/70 text-sm">
+            Cada perfil joga uma vez só.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link to={`/quiz/${edition}/ranking`} className={UI_BUTTON_PRIMARY}>
+              🏆 Ver o ranking
+            </Link>
+            <Link to={`/quiz/${edition}/resultado`} className={UI_BUTTON_GHOST}>
+              Meu resultado
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <section className={`${UI_CARD} space-y-5 p-6`}>
+          <div>
+            <h2 className="text-lg font-black">Como funciona</h2>
+            <ul className="text-foreground/80 mt-2 list-disc space-y-1 pl-5 text-sm">
+              <li>
+                São {categories.length} categorias, uma por página. Responda e
+                clique em <strong>Próximo</strong>.
+              </li>
+              <li>
+                Depois de confirmar uma categoria, não dá para voltar nela.
+              </li>
+              <li>
+                <strong>2 pontos</strong> por resposta certa e{' '}
+                <strong>1 ponto</strong> por resposta incompleta. Acentos,
+                maiúsculas e pequenos erros de digitação não contam contra você
+                (menos onde a categoria avisar).
+              </li>
+              <li>Pontuação máxima: {maxScore} pontos.</li>
+              <li>
+                <strong>Cada perfil joga uma vez só.</strong> A pontuação entra
+                no ranking; no empate, ganha quem terminou mais rápido (o tempo
+                conta desde o "Começar").
+              </li>
+            </ul>
+          </div>
+
+          <ol className="grid gap-2 text-sm sm:grid-cols-3">
+            {categories.map((category, index) => (
+              <li
+                key={index}
+                className="bg-background/60 border-foreground/10 rounded-xl border px-3 py-2"
+              >
+                <span className="text-foreground/50 font-black">
+                  {index + 1}.
+                </span>{' '}
+                <span className="font-semibold">{category.name}</span>
+                <span className="text-foreground/50">
+                  {' '}
+                  · {category.questions}
+                </span>
+              </li>
+            ))}
+          </ol>
+
+          <Form
+            method="post"
+            className="flex flex-wrap justify-center gap-3 pt-2"
+          >
+            <button type="submit" disabled={busy} className={UI_BUTTON_PRIMARY}>
+              {attempt
+                ? `Continuar (categoria ${attempt.done + 1})`
+                : 'Começar'}
+            </button>
+            <Link to={`/quiz/${edition}/ranking`} className={UI_BUTTON_GHOST}>
+              🏆 Ranking
+            </Link>
+          </Form>
+        </section>
+      )}
     </div>
   )
 }

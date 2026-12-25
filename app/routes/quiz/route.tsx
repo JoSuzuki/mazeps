@@ -112,6 +112,14 @@ export default function Route({ loaderData }: Route.ComponentProps) {
               ) : (
                 <span className={`${UI_CHIP} mt-auto`}>🚧 Em construção</span>
               )}
+              {item.ready && (
+                <Link
+                  to={`/quiz/${item.edition}/ranking`}
+                  className="text-foreground/70 hover:text-foreground text-xs font-semibold underline-offset-2 hover:underline"
+                >
+                  🏆 Ranking
+                </Link>
+              )}
             </div>
           </li>
         ))}
