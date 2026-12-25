@@ -22,14 +22,28 @@
  *   ]
  * }
  *
+ * Pergunta com mais de uma resposta (ex.: país e década): em vez de
+ * "resposta", use "campos". Acertar todos vale 2 pontos; só parte, 1 ponto.
+ * Um campo com "opcoes" vira uma lista para escolher.
+ *
+ *   "campos": [
+ *     { "nome": "País", "resposta": ["EUA", "Estados Unidos"] },
+ *     { "nome": "Década", "opcoes": ["1950", "1960"], "resposta": "1960" }
+ *   ]
+ *
  * Os nomes de arquivo apontam para os arquivos enviados na mesma página.
  */
+import { QUIZ_LAYOUT } from './quiz-editions'
+import type { PublicQuizCategory, QuizMedia } from './quiz-editions'
 import { toYouTubeEmbedUrl } from '~/lib/youtube'
-import {
-  type PublicQuizCategory,
-  type QuizMedia,
-  QUIZ_LAYOUT,
-} from './quiz-editions'
+
+export type QuizField = {
+  label: string
+  answers: string[]
+  partials: string[]
+  /** Com opções, a resposta é escolhida numa lista. */
+  options: string[] | null
+}
 
 export type QuizQuestion = {
   text: string | null
@@ -38,6 +52,8 @@ export type QuizQuestion = {
   audio: string | null
   answers: string[]
   partials: string[]
+  /** Pergunta com várias respostas (todas certas = 2 pontos). */
+  fields?: QuizField[] | null
 }
 
 export type QuizCategory = {
@@ -116,14 +132,45 @@ export function parseQuizContent(
         audio: text(question.audio, 500),
         answers: textList(question.resposta),
         partials: textList(question.parcial),
+        fields: null,
+      }
+      if (Array.isArray(question.campos)) {
+        if (question.campos.length < 2 || question.campos.length > 4) {
+          errors.push(`${qLabel}: "campos" precisa de 2 a 4 itens.`)
+        }
+        item.fields = question.campos.map((rawField, f) => {
+          const field = (rawField ?? {}) as Record<string, unknown>
+          const options = Array.isArray(field.opcoes)
+            ? textList(field.opcoes)
+            : null
+          const parsed: QuizField = {
+            label: text(field.nome, 60) ?? `Resposta ${f + 1}`,
+            answers: textList(field.resposta),
+            partials: textList(field.parcial),
+            options: options?.length ? options : null,
+          }
+          if (parsed.answers.length === 0) {
+            errors.push(`${qLabel}, campo ${f + 1}: falta a "resposta".`)
+          }
+          if (
+            parsed.options &&
+            !parsed.answers.every((answer) => parsed.options!.includes(answer))
+          ) {
+            errors.push(
+              `${qLabel}, campo ${f + 1}: a "resposta" precisa estar nas "opcoes".`,
+            )
+          }
+          return parsed
+        })
       }
       if (!item.text && !item.image && !item.video && !item.audio) {
         errors.push(
           `${qLabel}: precisa de "pergunta", "imagem", "video" ou "audio".`,
         )
       }
-      if (item.answers.length === 0)
+      if (item.answers.length === 0 && !item.fields) {
         errors.push(`${qLabel}: falta a "resposta".`)
+      }
       return item
     })
     return {
@@ -214,6 +261,12 @@ export function publicCategory(
       number: q + 1,
       text: question.text,
       media: resolveMedia(question, media, `Pergunta ${q + 1}`),
+      fields: question.fields?.length
+        ? question.fields.map((field) => ({
+            label: field.label,
+            options: field.options,
+          }))
+        : null,
     })),
   }
 }
@@ -257,11 +310,25 @@ export function quizToFile(content: QuizContent) {
       perguntas: category.questions.map((question) => ({
         ...(question.text ? { pergunta: question.text } : {}),
         ...media(question),
-        resposta:
-          question.answers.length === 1
-            ? question.answers[0]
-            : question.answers,
-        ...(question.partials.length ? { parcial: question.partials } : {}),
+        ...(question.fields?.length
+          ? {
+              campos: question.fields.map((field) => ({
+                nome: field.label,
+                ...(field.options ? { opcoes: field.options } : {}),
+                resposta:
+                  field.answers.length === 1 ? field.answers[0] : field.answers,
+                ...(field.partials.length ? { parcial: field.partials } : {}),
+              })),
+            }
+          : {
+              resposta:
+                question.answers.length === 1
+                  ? question.answers[0]
+                  : question.answers,
+              ...(question.partials.length
+                ? { parcial: question.partials }
+                : {}),
+            }),
       })),
     })),
   }

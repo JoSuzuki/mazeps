@@ -4,10 +4,11 @@
  * aba. O gabarito nunca vem para o navegador; a correção é no servidor.
  */
 import { quizStorageKey } from './quiz-editions'
+import type { QuizAnswer } from './quiz-editions'
 
 export type QuizProgress = {
   /** answers[categoria][pergunta] */
-  answers: string[][]
+  answers: QuizAnswer[][]
   /** Quantas categorias já foram confirmadas (não dá para voltar nelas). */
   done: number
 }

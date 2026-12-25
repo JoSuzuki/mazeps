@@ -8,12 +8,9 @@ import {
   UI_CARD,
   UI_EYEBROW,
 } from '~/components/ui/ui-styles'
-import {
-  findQuizEdition,
-  quizStorageKey,
-  type QuizResult,
-} from '~/lib/quiz/quiz-editions'
 import { loginUrl } from '~/lib/login-redirect'
+import { findQuizEdition, quizStorageKey } from '~/lib/quiz/quiz-editions'
+import type { QuizResult } from '~/lib/quiz/quiz-editions'
 import { clearQuizProgress } from '~/lib/quiz/quiz-progress'
 import { gradeQuiz } from '~/lib/quiz/quiz-result.server'
 import { isQuizReady, loadQuiz } from '~/lib/quiz/quiz-store.server'

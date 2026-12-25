@@ -1,8 +1,8 @@
 /*
  * Leitura e gravação do conteúdo do Quiz Night no banco.
  */
-import type { PrismaClient } from '~/generated/prisma/client'
 import type { QuizContent, QuizMediaMap } from './quiz-content.server'
+import type { PrismaClient } from '~/generated/prisma/client'
 
 export type StoredQuiz = {
   content: QuizContent

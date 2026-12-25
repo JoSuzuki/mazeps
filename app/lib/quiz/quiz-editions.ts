@@ -37,7 +37,12 @@ export type PublicQuizQuestion = {
   number: number
   text: string | null
   media: QuizMedia[]
+  /** Várias respostas (ex.: país e década); null = uma resposta só. */
+  fields: Array<{ label: string; options: string[] | null }> | null
 }
+
+/** Resposta de uma pergunta: texto, ou um texto por campo. */
+export type QuizAnswer = string | string[]
 
 export type PublicQuizCategory = {
   number: number

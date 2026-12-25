@@ -16,8 +16,8 @@ import {
   parseQuizContent,
   quizTemplate,
   quizToFile,
-  type QuizMediaMap,
 } from '~/lib/quiz/quiz-content.server'
+import type { QuizMediaMap } from '~/lib/quiz/quiz-content.server'
 import { findQuizEdition, QUIZ_EDITIONS } from '~/lib/quiz/quiz-editions'
 import {
   loadQuiz,

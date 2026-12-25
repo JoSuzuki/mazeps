@@ -1,6 +1,12 @@
-import type { QuizContent } from './quiz-content.server'
+import type { QuizContent, QuizField } from './quiz-content.server'
 import type { QuizResult } from './quiz-editions'
-import { gradeAnswer, POINTS_CORRECT, pointsFor } from './quiz-grade.server'
+import {
+  gradeAnswer,
+  normalizeAnswer,
+  POINTS_CORRECT,
+  pointsFor,
+} from './quiz-grade.server'
+import type { Verdict } from './quiz-grade.server'
 
 /**
  * Corrige todas as respostas (answers[categoria][pergunta]) com o gabarito.
@@ -17,10 +23,12 @@ export function gradeQuiz(content: QuizContent, answers: unknown): QuizResult {
     let categoryScore = 0
     const verdicts = category.questions.map((question, q) => {
       const raw = row[q]
-      const verdict = gradeAnswer(
-        typeof raw === 'string' ? raw.slice(0, 500) : '',
-        question,
-      )
+      const verdict = question.fields?.length
+        ? gradeFields(question.fields, raw)
+        : gradeAnswer(
+            typeof raw === 'string' ? raw.slice(0, 500) : '',
+            question,
+          )
       categoryScore += pointsFor(verdict)
       if (verdict === 'correct') correct++
       if (verdict === 'partial') partial++
@@ -38,4 +46,31 @@ export function gradeQuiz(content: QuizContent, answers: unknown): QuizResult {
     }
   })
   return { score, maxScore, correct, partial, categories }
+}
+
+/**
+ * Pergunta com vários campos: todos certos = certa (2 pontos); pelo menos um
+ * certo ou incompleto = incompleta (1 ponto).
+ */
+function gradeFields(fields: QuizField[], raw: unknown): Verdict {
+  const given = Array.isArray(raw) ? raw : []
+  const verdicts = fields.map((field, f) => {
+    const value = typeof given[f] === 'string' ? given[f].slice(0, 300) : ''
+    if (field.options) {
+      if (!value.trim()) return 'blank'
+      const chosen = normalizeAnswer(value)
+      return field.answers.some((answer) => normalizeAnswer(answer) === chosen)
+        ? 'correct'
+        : 'wrong'
+    }
+    return gradeAnswer(value, field)
+  })
+  if (verdicts.every((verdict) => verdict === 'correct')) return 'correct'
+  if (verdicts.every((verdict) => verdict === 'blank')) return 'blank'
+  if (
+    verdicts.some((verdict) => verdict === 'correct' || verdict === 'partial')
+  ) {
+    return 'partial'
+  }
+  return 'wrong'
 }

@@ -9,9 +9,10 @@ import {
   UI_EYEBROW,
   UI_INPUT,
 } from '~/components/ui/ui-styles'
-import { publicCategory } from '~/lib/quiz/quiz-content.server'
 import { loginUrl } from '~/lib/login-redirect'
+import { publicCategory } from '~/lib/quiz/quiz-content.server'
 import { findQuizEdition } from '~/lib/quiz/quiz-editions'
+import type { QuizAnswer } from '~/lib/quiz/quiz-editions'
 import { readQuizProgress, writeQuizProgress } from '~/lib/quiz/quiz-progress'
 import { isQuizReady, loadQuiz } from '~/lib/quiz/quiz-store.server'
 
@@ -49,11 +50,13 @@ export default function Route({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate()
   const isLast = category.number === total
   const count = category.questions.length
-  const [answers, setAnswers] = useState<string[]>(() =>
-    Array.from({ length: count }, () => ''),
-  )
+  const emptyAnswers = (): QuizAnswer[] =>
+    category.questions.map((question) =>
+      question.fields ? question.fields.map(() => '') : '',
+    )
+  const [answers, setAnswers] = useState<QuizAnswer[]>(emptyAnswers)
   const [ready, setReady] = useState(false)
-  const [allAnswers, setAllAnswers] = useState<string[][]>([])
+  const [allAnswers, setAllAnswers] = useState<QuizAnswer[][]>([])
   const dialogRef = useRef<HTMLDialogElement>(null)
   const finishFormRef = useRef<HTMLFormElement>(null)
 
@@ -62,23 +65,39 @@ export default function Route({ loaderData }: Route.ComponentProps) {
     const progress = readQuizProgress(edition)
     const current = progress.done + 1
     if (category.number !== current) {
-      navigate(
+      void navigate(
         current > total ? `/quiz/${edition}` : `/quiz/${edition}/${current}`,
         { replace: true },
       )
       return
     }
     const saved = progress.answers[category.number - 1] ?? []
-    setAnswers(Array.from({ length: count }, (_, i) => saved[i] ?? ''))
+    setAnswers(
+      category.questions.map((question, i) => {
+        const value = saved[i]
+        if (question.fields) {
+          const list = Array.isArray(value) ? value : []
+          return question.fields.map((_, f) => String(list[f] ?? ''))
+        }
+        return typeof value === 'string' ? value : ''
+      }),
+    )
     setReady(true)
     window.scrollTo({ top: 0 })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [edition, category.number, count, total, navigate])
 
   // Rascunho: guarda enquanto digita (recarregar a página não perde nada).
-  const update = (index: number, value: string) => {
+  const update = (index: number, value: string, field?: number) => {
     setAnswers((current) => {
       const next = [...current]
-      next[index] = value
+      if (field === undefined) {
+        next[index] = value
+      } else {
+        const parts = Array.isArray(next[index]) ? [...next[index]] : []
+        parts[field] = value
+        next[index] = parts
+      }
       const progress = readQuizProgress(edition)
       const all = [...progress.answers]
       all[category.number - 1] = next
@@ -87,7 +106,11 @@ export default function Route({ loaderData }: Route.ComponentProps) {
     })
   }
 
-  const blanks = answers.filter((answer) => answer.trim() === '').length
+  const isBlank = (answer: QuizAnswer | undefined) =>
+    Array.isArray(answer)
+      ? answer.every((part) => !part.trim())
+      : !(answer ?? '').trim()
+  const blanks = answers.filter(isBlank).length
 
   const confirm = () => {
     const progress = readQuizProgress(edition)
@@ -100,7 +123,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
       // Envia tudo para o servidor corrigir.
       requestAnimationFrame(() => finishFormRef.current?.requestSubmit())
     } else {
-      navigate(`/quiz/${edition}/${category.number + 1}`)
+      void navigate(`/quiz/${edition}/${category.number + 1}`)
     }
   }
 
@@ -158,19 +181,74 @@ export default function Route({ loaderData }: Route.ComponentProps) {
               )}
             </div>
             <QuizMediaView media={question.media} />
-            <label className="sr-only" htmlFor={`resposta-${index}`}>
-              Resposta da pergunta {question.number}
-            </label>
-            <input
-              id={`resposta-${index}`}
-              type="text"
-              autoComplete="off"
-              maxLength={300}
-              value={answers[index] ?? ''}
-              onChange={(event) => update(index, event.target.value)}
-              placeholder="Sua resposta"
-              className={UI_INPUT}
-            />
+            {question.fields ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {question.fields.map((field, f) => {
+                  const id = `resposta-${index}-${f}`
+                  const value = Array.isArray(answers[index])
+                    ? ((answers[index] as string[])[f] ?? '')
+                    : ''
+                  return (
+                    <div key={f}>
+                      <label
+                        htmlFor={id}
+                        className="text-foreground/70 mb-1 block text-xs font-semibold"
+                      >
+                        {field.label}
+                      </label>
+                      {field.options ? (
+                        <select
+                          id={id}
+                          value={value}
+                          onChange={(event) =>
+                            update(index, event.target.value, f)
+                          }
+                          className={UI_INPUT}
+                        >
+                          <option value="">Escolha…</option>
+                          {field.options.map((option) => (
+                            <option key={option} value={option}>
+                              {option}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          id={id}
+                          type="text"
+                          autoComplete="off"
+                          maxLength={300}
+                          value={value}
+                          onChange={(event) =>
+                            update(index, event.target.value, f)
+                          }
+                          placeholder={field.label}
+                          className={UI_INPUT}
+                        />
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <>
+                <label className="sr-only" htmlFor={`resposta-${index}`}>
+                  Resposta da pergunta {question.number}
+                </label>
+                <input
+                  id={`resposta-${index}`}
+                  type="text"
+                  autoComplete="off"
+                  maxLength={300}
+                  value={
+                    typeof answers[index] === 'string' ? answers[index] : ''
+                  }
+                  onChange={(event) => update(index, event.target.value)}
+                  placeholder="Sua resposta"
+                  className={UI_INPUT}
+                />
+              </>
+            )}
           </section>
         ))}
 

@@ -52,7 +52,7 @@ export default function Route({ loaderData }: Route.ComponentProps) {
 
   const start = () => {
     clearQuizProgress(edition)
-    navigate(`/quiz/${edition}/1`)
+    void navigate(`/quiz/${edition}/1`)
   }
 
   return (
