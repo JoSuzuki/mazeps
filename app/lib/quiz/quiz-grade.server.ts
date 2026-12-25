@@ -5,6 +5,8 @@
  * - Incompleta (1 ponto): igual a uma resposta parcial cadastrada (ex.: só o
  *   sobrenome). Se a pergunta não tem parciais cadastradas, vale parte das
  *   palavras da resposta certa, sem nada errado.
+ * - Frases longas (3+ palavras): certa com 2/3 das palavras, em qualquer
+ *   ordem; incompleta com pelo menos 30%.
  * - Errada ou em branco: 0.
  */
 
@@ -103,6 +105,38 @@ function wordMatches(word: string, candidates: string[]) {
 }
 
 /**
+ * Frases (3+ palavras diferentes): quanto da resposta certa apareceu, sem
+ * contar repetições nem a ordem. `precision` evita encher de palavras soltas.
+ */
+function phraseMatch(given: string, expected: string) {
+  const expectedWords = [...new Set(words(expected))]
+  if (expectedWords.length < 3) return null
+  const givenWords = [...new Set(words(given))]
+  if (givenWords.length === 0) return null
+  const covered = expectedWords.filter((word) =>
+    wordMatches(word, givenWords),
+  ).length
+  const useful = givenWords.filter((word) =>
+    wordMatches(word, expectedWords),
+  ).length
+  // Números da resposta (ex.: "Senhor dos Anéis 3") não podem faltar.
+  const numbersOk = expectedWords
+    .filter((word) => /\d/.test(word))
+    .every((word) => givenWords.includes(word))
+  return {
+    coverage: covered / expectedWords.length,
+    precision: useful / givenWords.length,
+    numbersOk,
+  }
+}
+
+/** Frase certa: 2/3 das palavras da resposta, sem muita coisa a mais. */
+const PHRASE_CORRECT = 0.66
+/** Frase incompleta: pelo menos 30% das palavras da resposta. */
+const PHRASE_PARTIAL = 0.3
+const PHRASE_PRECISION = 0.5
+
+/**
  * Parte da resposta: todas as palavras escritas estão na resposta certa e
  * cobrem pelo menos uma palavra dela, mas não todas.
  */
@@ -128,6 +162,16 @@ export function gradeAnswer(
   if (question.answers.some((answer) => sameAnswer(text, answer))) {
     return 'correct'
   }
+  const phrases = question.answers
+    .map((answer) => phraseMatch(text, answer))
+    .filter((match) => match !== null && match.precision >= PHRASE_PRECISION)
+  if (
+    phrases.some(
+      (match) => match!.coverage >= PHRASE_CORRECT && match!.numbersOk,
+    )
+  ) {
+    return 'correct'
+  }
   const partials = question.partials ?? []
   if (partials.length > 0) {
     // Com respostas parciais cadastradas, só elas valem 1 ponto.
@@ -136,7 +180,14 @@ export function gradeAnswer(
       : 'wrong'
   }
   // Sem lista: parte das palavras da resposta certa vale 1 ponto.
-  if (question.answers.some((answer) => isPartOf(text, answer))) {
+  if (phrases.some((match) => match!.coverage >= PHRASE_PARTIAL)) {
+    return 'partial'
+  }
+  if (
+    question.answers.some(
+      (answer) => new Set(words(answer)).size < 3 && isPartOf(text, answer),
+    )
+  ) {
     return 'partial'
   }
   return 'wrong'
