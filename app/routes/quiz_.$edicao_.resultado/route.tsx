@@ -12,8 +12,8 @@ import {
   findQuizEdition,
   quizStorageKey,
   type QuizResult,
-  type QuizVerdict,
 } from '~/lib/quiz/quiz-editions'
+import { loginUrl } from '~/lib/login-redirect'
 import { clearQuizProgress } from '~/lib/quiz/quiz-progress'
 import { gradeQuiz } from '~/lib/quiz/quiz-result.server'
 import { isQuizReady, loadQuiz } from '~/lib/quiz/quiz-store.server'
@@ -25,9 +25,11 @@ export function meta({ data }: Route.MetaArgs) {
   ]
 }
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, context }: Route.LoaderArgs) {
   const edition = findQuizEdition(params.edicao)
   if (!edition?.open) return redirect('/quiz')
+  if (!context.currentUser)
+    return redirect(loginUrl(`/quiz/${edition.edition}`))
   return { edition: edition.edition, title: edition.title }
 }
 
@@ -35,6 +37,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 export async function action({ params, request, context }: Route.ActionArgs) {
   const edition = findQuizEdition(params.edicao)
   if (!edition?.open) throw data('Quiz não encontrado', { status: 404 })
+  if (!context.currentUser) throw data('Entre para jogar', { status: 401 })
   const quiz = await loadQuiz(context.prisma, edition.edition)
   if (!quiz || !isQuizReady(quiz)) {
     throw data('Quiz não encontrado', { status: 404 })
@@ -49,28 +52,16 @@ export async function action({ params, request, context }: Route.ActionArgs) {
   } catch {
     throw data('Respostas inválidas', { status: 400 })
   }
-  return { result: gradeQuiz(quiz.content, answers) }
-}
-
-const VERDICT_LABEL: Record<QuizVerdict, string> = {
-  correct: 'Certa',
-  partial: 'Incompleta',
-  wrong: 'Errada',
-  blank: 'Em branco',
-}
-
-const VERDICT_STYLE: Record<QuizVerdict, string> = {
-  correct: 'bg-success text-ink',
-  partial: 'bg-warning text-ink',
-  wrong: 'bg-error/80 text-background',
-  blank: 'bg-foreground/10 text-foreground/60',
-}
-
-const VERDICT_SYMBOL: Record<QuizVerdict, string> = {
-  correct: '✓',
-  partial: '½',
-  wrong: '✗',
-  blank: '–',
+  const graded = gradeQuiz(quiz.content, answers)
+  // Só a pontuação vai para o navegador (nada de certo/errado por pergunta).
+  const result: QuizResult = {
+    ...graded,
+    categories: graded.categories.map(({ verdicts: _verdicts, ...rest }) => ({
+      ...rest,
+      verdicts: [],
+    })),
+  }
+  return { result }
 }
 
 export default function Route({
@@ -151,27 +142,9 @@ export default function Route({
                 </span>
               </p>
             </div>
-            <ol className="mt-3 flex flex-wrap gap-1.5">
-              {category.verdicts.map((verdict, index) => (
-                <li
-                  key={index}
-                  title={`Pergunta ${index + 1}: ${VERDICT_LABEL[verdict]}`}
-                  className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm font-black ${VERDICT_STYLE[verdict]}`}
-                >
-                  <span aria-hidden="true">{VERDICT_SYMBOL[verdict]}</span>
-                  <span className="sr-only">
-                    Pergunta {index + 1}: {VERDICT_LABEL[verdict]}
-                  </span>
-                </li>
-              ))}
-            </ol>
           </li>
         ))}
       </ul>
-
-      <p className="text-foreground/60 mt-4 text-center text-xs">
-        ✓ certa (2 pontos) · ½ incompleta (1 ponto) · ✗ errada · – em branco
-      </p>
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link to="/quiz" className={UI_BUTTON_GHOST}>

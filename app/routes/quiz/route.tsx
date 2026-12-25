@@ -8,6 +8,7 @@ import {
   UI_EYEBROW,
   UI_PAGE_TITLE,
 } from '~/components/ui/ui-styles'
+import { loginUrl } from '~/lib/login-redirect'
 import { QUIZ_EDITIONS, QUIZ_MAX_SCORE } from '~/lib/quiz/quiz-editions'
 import { isQuizReady, loadQuiz } from '~/lib/quiz/quiz-store.server'
 
@@ -26,14 +27,23 @@ export async function loader({ context }: Route.LoaderArgs) {
           console.error('[quiz] falha ao carregar edição', item.edition, error)
         }
       }
-      return { edition: item.edition, title: item.title, ready }
+      return {
+        edition: item.edition,
+        title: item.title,
+        year: item.year,
+        ready,
+      }
     }),
   )
-  return { editions, isOwner: Boolean(context.currentUser?.isOwner) }
+  return {
+    editions,
+    isOwner: Boolean(context.currentUser?.isOwner),
+    isLoggedIn: Boolean(context.currentUser),
+  }
 }
 
 export default function Route({ loaderData }: Route.ComponentProps) {
-  const { editions, isOwner } = loaderData
+  const { editions, isOwner, isLoggedIn } = loaderData
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
       <header className="mb-8 text-center">
@@ -58,12 +68,19 @@ export default function Route({ loaderData }: Route.ComponentProps) {
                 {item.title.replace('Quiz Night ', '')}
               </span>
               <p className="text-sm font-semibold">{item.title}</p>
+              {item.year && (
+                <p className="text-foreground/60 -mt-2 text-xs">{item.year}</p>
+              )}
               {item.ready ? (
                 <Link
-                  to={`/quiz/${item.edition}`}
+                  to={
+                    isLoggedIn
+                      ? `/quiz/${item.edition}`
+                      : loginUrl(`/quiz/${item.edition}`)
+                  }
                   className={`${UI_BUTTON_PRIMARY} mt-auto`}
                 >
-                  Jogar
+                  {isLoggedIn ? 'Jogar' : 'Entrar para jogar'}
                 </Link>
               ) : (
                 <span className={`${UI_CHIP} mt-auto`}>🚧 Em construção</span>

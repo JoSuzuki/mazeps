@@ -10,6 +10,7 @@ import {
   UI_INPUT,
 } from '~/components/ui/ui-styles'
 import { publicCategory } from '~/lib/quiz/quiz-content.server'
+import { loginUrl } from '~/lib/login-redirect'
 import { findQuizEdition } from '~/lib/quiz/quiz-editions'
 import { readQuizProgress, writeQuizProgress } from '~/lib/quiz/quiz-progress'
 import { isQuizReady, loadQuiz } from '~/lib/quiz/quiz-store.server'
@@ -29,6 +30,8 @@ export function meta({ data }: Route.MetaArgs) {
 export async function loader({ params, context }: Route.LoaderArgs) {
   const edition = findQuizEdition(params.edicao)
   if (!edition?.open) return redirect('/quiz')
+  if (!context.currentUser)
+    return redirect(loginUrl(`/quiz/${edition.edition}`))
   const quiz = await loadQuiz(context.prisma, edition.edition)
   if (!quiz || !isQuizReady(quiz)) return redirect('/quiz')
   const number = Number(params.categoria)

@@ -3,14 +3,16 @@ export type QuizEdition = {
   /** Usado no endereço: /quiz/1 */
   edition: string
   title: string
+  /** Ano em que a edição aconteceu (aparece junto do nome). */
+  year: number | null
   /** false = aparece como "Em construção" mesmo que haja conteúdo. */
   open: boolean
 }
 
 export const QUIZ_EDITIONS: QuizEdition[] = [
-  { edition: '1', title: 'Quiz Night 1.0', open: true },
-  { edition: '2', title: 'Quiz Night 2.0', open: false },
-  { edition: '3', title: 'Quiz Night 3.0', open: false },
+  { edition: '1', title: 'Quiz Night 1.0', year: 2024, open: true },
+  { edition: '2', title: 'Quiz Night 2.0', year: null, open: false },
+  { edition: '3', title: 'Quiz Night 3.0', year: null, open: false },
 ]
 
 /**

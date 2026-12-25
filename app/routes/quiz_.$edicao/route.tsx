@@ -9,6 +9,7 @@ import {
   UI_EYEBROW,
   UI_PAGE_TITLE,
 } from '~/components/ui/ui-styles'
+import { loginUrl } from '~/lib/login-redirect'
 import { findQuizEdition } from '~/lib/quiz/quiz-editions'
 import { clearQuizProgress, readQuizProgress } from '~/lib/quiz/quiz-progress'
 import { isQuizReady, loadQuiz } from '~/lib/quiz/quiz-store.server'
@@ -20,6 +21,9 @@ export function meta({ data }: Route.MetaArgs) {
 export async function loader({ params, context }: Route.LoaderArgs) {
   const edition = findQuizEdition(params.edicao)
   if (!edition?.open) return redirect('/quiz')
+  // Só joga quem está logado (para o ranking que vem depois).
+  if (!context.currentUser)
+    return redirect(loginUrl(`/quiz/${edition.edition}`))
   const quiz = await loadQuiz(context.prisma, edition.edition)
   if (!quiz || !isQuizReady(quiz)) return redirect('/quiz')
   const categories = quiz.content.categories.map((category) => ({
@@ -30,13 +34,14 @@ export async function loader({ params, context }: Route.LoaderArgs) {
   return {
     edition: edition.edition,
     title: edition.title,
+    year: edition.year,
     categories,
     maxScore,
   }
 }
 
 export default function Route({ loaderData }: Route.ComponentProps) {
-  const { edition, title, categories, maxScore } = loaderData
+  const { edition, title, year, categories, maxScore } = loaderData
   const navigate = useNavigate()
   const [resumeAt, setResumeAt] = useState(0)
 
@@ -56,6 +61,11 @@ export default function Route({ loaderData }: Route.ComponentProps) {
       <header className="mb-6 text-center">
         <p className={UI_EYEBROW}>Quiz Night</p>
         <h1 className={UI_PAGE_TITLE}>{title}</h1>
+        {year && (
+          <p className="text-foreground/60 mt-1 text-sm font-semibold">
+            Edição de {year}
+          </p>
+        )}
       </header>
 
       <section className={`${UI_CARD} space-y-5 p-6`}>
