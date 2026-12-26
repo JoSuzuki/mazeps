@@ -110,6 +110,8 @@ export default function EnigmaPhasePlay({
 }) {
   const fetcher = useFetcher<EnigmaPhasePlayActionResult>()
   const answerRef = useRef<HTMLInputElement>(null)
+  /** Última resposta enviada nesta fase (para o Ctrl+Z trazer de volta). */
+  const lastAnswerRef = useRef('')
   const whiteScreenDialogRef = useRef<HTMLDialogElement>(null)
   const sourceComment = loaderData.phase?.sourceComment ?? null
 
@@ -156,7 +158,38 @@ export default function EnigmaPhasePlay({
     if (answerRef.current) {
       answerRef.current.value = ''
     }
+    lastAnswerRef.current = ''
   }, [loaderData.phase?.id])
+
+  // Ctrl+Z (ou Cmd+Z) com a caixa vazia: devolve a última resposta enviada,
+  // sem enviar de novo. Com texto na caixa, o desfazer normal continua.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const isUndo =
+        (event.ctrlKey || event.metaKey) &&
+        !event.shiftKey &&
+        !event.altKey &&
+        event.key.toLowerCase() === 'z'
+      if (!isUndo) return
+      const input = answerRef.current
+      const last = lastAnswerRef.current
+      if (!input || input.disabled || !last || input.value !== '') return
+      const active = document.activeElement
+      const typingElsewhere =
+        active !== input &&
+        active instanceof HTMLElement &&
+        (active.isContentEditable ||
+          active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA')
+      if (typingElsewhere) return
+      event.preventDefault()
+      input.value = last
+      input.focus()
+      input.setSelectionRange(last.length, last.length)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   if (loaderData.isFinished) {
     if (loaderData.celebrationKind === 'interlude') {
@@ -311,6 +344,9 @@ export default function EnigmaPhasePlay({
 
       <fetcher.Form
         method="post"
+        onSubmit={() => {
+          lastAnswerRef.current = answerRef.current?.value ?? ''
+        }}
         className="flex shrink-0 flex-col items-center gap-2"
       >
         <label htmlFor="answer" className="block font-medium">
