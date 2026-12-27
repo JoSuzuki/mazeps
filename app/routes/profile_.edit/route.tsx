@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt'
 import { useState } from 'react'
-import { data, Form, redirect } from 'react-router'
+import { data, Form, redirect, useFetcher } from 'react-router'
 import type { Route } from './+types/route'
 import BackButtonPortal from '~/components/back-button-portal/back-button-portal.component'
 import Button from '~/components/button/button.component'
@@ -9,6 +9,7 @@ import LinkButton from '~/components/link-button/link-button.component'
 import TextInput from '~/components/text-input/text-input.component'
 import SupporterNameDisplay from '~/components/supporter-name-display/supporter-name-display.component'
 import { getAvatarUrl } from '~/lib/avatar'
+import { isUploadedAvatar } from '~/lib/avatar-upload.server'
 import { cookieUserFields, setSession } from '~/services/session'
 
 export async function loader({ context }: Route.LoaderArgs) {
@@ -39,6 +40,8 @@ export async function loader({ context }: Route.LoaderArgs) {
   return {
     currentUser: userWithoutPassword,
     avatarDisplayUrl: getAvatarUrl(user.avatarUrl, user.email),
+    hasUploadedPhoto: isUploadedAvatar(user.avatarUrl),
+    hasCustomPhoto: Boolean(user.avatarUrl?.trim()),
     hasPassword,
   }
 }
@@ -56,8 +59,23 @@ export default function Route({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const { currentUser, hasPassword, avatarDisplayUrl } = loaderData
+  const {
+    currentUser,
+    hasPassword,
+    avatarDisplayUrl,
+    hasUploadedPhoto,
+    hasCustomPhoto,
+  } = loaderData
   const [avatarError, setAvatarError] = useState(false)
+  const photoFetcher = useFetcher<{ ok?: true }>()
+  const removingPhoto = photoFetcher.state !== 'idle'
+  const removePhoto = () => {
+    if (!window.confirm('Remover a sua foto de perfil?')) return
+    void photoFetcher.submit(
+      { intent: 'remove' },
+      { method: 'post', action: `/users/${currentUser.id}/foto` },
+    )
+  }
 
   return (
     <>
@@ -139,19 +157,44 @@ export default function Route({
                     required={true}
                     defaultValue={currentUser.nickname}
                   />
-                  <TextInput
-                    id="avatarUrl"
-                    name="avatarUrl"
-                    label="Foto de perfil (URL)"
-                    type="url"
-                    required={false}
-                    defaultValue={currentUser.avatarUrl ?? ''}
-                    placeholder="https://exemplo.com/sua-foto.jpg"
-                  />
-                  <p className="text-foreground/50 text-sm">
-                    Cole o link <strong>direto</strong> da imagem (ex: Imgur use
-                    i.imgur.com/xxx.jpg). Deixe em branco para Gravatar.
-                  </p>
+                  {hasUploadedPhoto ? (
+                    // Foto enviada pelo Admin+: sem campo de link (o caminho
+                    // interno não é um endereço completo); dá para remover.
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold">Foto de perfil</p>
+                      <p className="text-foreground/60 text-sm">
+                        A sua foto foi colocada pela equipe do Mazeps. Se não
+                        quiser, é só remover; depois você pode usar um link ou o
+                        Gravatar.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <TextInput
+                        id="avatarUrl"
+                        name="avatarUrl"
+                        label="Foto de perfil (URL)"
+                        type="url"
+                        required={false}
+                        defaultValue={currentUser.avatarUrl ?? ''}
+                        placeholder="https://exemplo.com/sua-foto.jpg"
+                      />
+                      <p className="text-foreground/50 text-sm">
+                        Cole o link <strong>direto</strong> da imagem (ex: Imgur
+                        use i.imgur.com/xxx.jpg). Deixe em branco para Gravatar.
+                      </p>
+                    </>
+                  )}
+                  {hasCustomPhoto && (
+                    <button
+                      type="button"
+                      onClick={removePhoto}
+                      disabled={removingPhoto}
+                      className="text-error text-sm font-semibold underline-offset-2 hover:underline disabled:opacity-50"
+                    >
+                      {removingPhoto ? 'Removendo…' : 'Remover minha foto'}
+                    </button>
+                  )}
                   <TextInput
                     id="instagram"
                     name="instagram"
@@ -288,6 +331,8 @@ export async function action({ context, request }: Route.ActionArgs) {
   const email = formData.get('email') as string
   const nickname = formData.get('nickname') as string
   const instagram = (formData.get('instagram') as string)?.trim() || null
+  // Sem o campo (foto enviada pelo Admin+), a foto atual fica como está.
+  const keepAvatar = !formData.has('avatarUrl')
   const avatarUrl = (formData.get('avatarUrl') as string)?.trim() || null
   const ludopediaUrl = (formData.get('ludopediaUrl') as string)?.trim() || null
   const birthdayStr = (formData.get('birthday') as string)?.trim() || null
@@ -351,6 +396,10 @@ export async function action({ context, request }: Route.ActionArgs) {
     }
 
     updateData.password = await bcrypt.hash(newPassword, 10)
+  }
+
+  if (keepAvatar) {
+    delete (updateData as { avatarUrl?: string | null }).avatarUrl
   }
 
   const currentUser = await context.prisma.user.update({
