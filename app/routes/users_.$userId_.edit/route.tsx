@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { data, Form, redirect } from 'react-router'
 import type { Route } from './+types/route'
+import AvatarUploadPanel from '~/components/avatar-upload/avatar-upload-panel'
 import BackButtonPortal from '~/components/back-button-portal/back-button-portal.component'
 import Button from '~/components/button/button.component'
 import Center from '~/components/center/center.component'
@@ -9,6 +10,8 @@ import TextInput from '~/components/text-input/text-input.component'
 import ThemedCheckbox from '~/components/themed-checkbox/themed-checkbox.component'
 import SupporterNameDisplay from '~/components/supporter-name-display/supporter-name-display.component'
 import { Role } from '~/generated/prisma/enums'
+import { getAvatarUrl } from '~/lib/avatar'
+import { deleteAvatarFile } from '~/lib/avatar-upload.server'
 import { isPrismaMissingDbColumnError } from '~/lib/prisma-missing-column.server'
 import { forgetCurrentUser } from '~/lib/current-user.server'
 
@@ -43,7 +46,12 @@ export async function loader({ context, params }: Route.LoaderArgs) {
     return redirect(`/users/${user.id}`)
   }
 
-  return { user, currentUser: context.currentUser }
+  return {
+    user,
+    currentUser: context.currentUser,
+    avatarDisplayUrl: getAvatarUrl(user.avatarUrl, user.email),
+    hasCustomPhoto: Boolean(user.avatarUrl?.trim()),
+  }
 }
 
 function getInitials(name: string) {
@@ -56,7 +64,7 @@ function getInitials(name: string) {
 }
 
 export default function Route({ loaderData }: Route.ComponentProps) {
-  const { user, currentUser } = loaderData
+  const { user, currentUser, avatarDisplayUrl, hasCustomPhoto } = loaderData
   const isAdmin = currentUser.role === Role.ADMIN
   const actorIsOwner = Boolean(currentUser.isOwner)
   // Só o Admin+ dá ou tira a função de admin.
@@ -288,6 +296,20 @@ export default function Route({ loaderData }: Route.ComponentProps) {
             </div>
           </Form>
 
+          {actorIsOwner && (
+            <section className="border-foreground/10 bg-background/60 mt-8 rounded-2xl border p-6 shadow-sm">
+              <h2 className="text-foreground/60 mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
+                ★ Foto de perfil
+              </h2>
+              <AvatarUploadPanel
+                userId={user.id}
+                name={user.name}
+                displayUrl={avatarDisplayUrl}
+                hasCustomPhoto={hasCustomPhoto}
+              />
+            </section>
+          )}
+
           {/* Modal de confirmação de exclusão */}
           {showDeleteModal && canDeleteUser && (
             <div
@@ -393,6 +415,11 @@ export async function action({ context, request, params }: Route.ActionArgs) {
       })
     }
 
+    const { avatarUrl: oldAvatar } =
+      (await context.prisma.user.findUnique({
+        where: { id: userId },
+        select: { avatarUrl: true },
+      })) ?? {}
     await context.prisma.$transaction(async (tx) => {
       const tournamentPlayerIds = (
         await tx.tournamentPlayer.findMany({
@@ -409,6 +436,8 @@ export async function action({ context, request, params }: Route.ActionArgs) {
       await tx.eventParticipant.deleteMany({ where: { userId } })
       await tx.user.delete({ where: { id: userId } })
     })
+    // Foto enviada para o site: apaga o arquivo junto com a conta.
+    await deleteAvatarFile(oldAvatar)
 
     return redirect('/users')
   }
