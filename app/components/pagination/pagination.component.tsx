@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router'
 import LinkButton from '~/components/link-button/link-button.component'
 
 interface PaginationProps {
@@ -17,9 +18,12 @@ const Pagination = ({
   totalPages,
   baseUrl,
 }: PaginationProps): React.ReactNode => {
+  // Usa o endereço atual do React Router (funciona no servidor e no
+  // navegador; `window` não existe quando a página é montada no servidor).
+  const location = useLocation()
   const generatePageUrl = (page: number): string => {
-    const url = new URL(baseUrl, window.location.origin)
-    const currentParams = new URLSearchParams(window.location.search)
+    const url = new URL(baseUrl, 'http://mazeps.local')
+    const currentParams = new URLSearchParams(location.search)
     currentParams.forEach((value, key) => {
       url.searchParams.set(key, value)
     })
